@@ -288,6 +288,8 @@ model Employee {
   moneyCompStatement CompStatement[] @relation("CompStatementFor")
   moneyAllowanceChangeRequest AllowanceChangeRequest[] @relation("AllowanceChangeFor")
 
+  geoPunchAttempts GeoPunchAttempt[]
+
   @@unique([tenantId, employeeNumber])
   @@index([tenantId, status])
   @@index([tenantId, departmentId])

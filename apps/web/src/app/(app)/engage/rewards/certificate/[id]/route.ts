@@ -53,7 +53,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
   pg.text(cx, 640, `Awarded on ${on}${a.period ? ` · ${a.period}` : ""}`, { size: 11, align: "center", color: INK });
   pg.line(cx - 90, 720, cx + 90, 720, { width: 0.8, color: MUTED });
   pg.text(cx, 736, "People & Culture", { size: 10, align: "center", color: MUTED });
-  pg.text(cx, pg.height - 52, `Certificate ${a.id} · issued with BooS-HR`, { size: 7.5, align: "center", color: MUTED });
+  pg.text(cx, pg.height - 52, `Certificate ${a.id} · issued with BOSS-HR`, { size: 7.5, align: "center", color: MUTED });
 
   const pdf = doc.toBuffer();
   return new NextResponse(new Uint8Array(pdf), {

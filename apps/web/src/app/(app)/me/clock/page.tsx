@@ -4,6 +4,7 @@ import { prisma } from "@keka/db";
 import { resolveTimePolicy, localDateKey } from "@keka/services";
 import { requireViewer } from "@/lib/context";
 import { ClockPanel } from "../attendance/_parts/live";
+import { clockGeo } from "@/lib/clock-geo";
 
 /**
  * The phone clock-in page: the start page when the app is added to a home
@@ -16,6 +17,7 @@ export default async function MobileClockPage() {
   const employeeId = viewer.employee.id;
   const now = new Date();
   const policy = await resolveTimePolicy(employeeId, now);
+  const geo = await clockGeo(employeeId, { policy });
   const tz = policy.tzOffset;
   const dayKey = localDateKey(now, tz);
   const dayStart = new Date(new Date(`${dayKey}T00:00:00Z`).getTime() - tz * 60_000);
@@ -38,6 +40,7 @@ export default async function MobileClockPage() {
           tzOffset={tz} clockedInSince={openSince?.toISOString() ?? null} closedMinutes={Math.round(closed)}
           allowed={policy.allowMobileClockIn} requireComment={policy.requireClockInComment}
           requireLocation={policy.requireGeofence} requireSelfie={policy.requireSelfie} mode="mobile"
+          fences={geo.fences} maxAccuracyM={geo.maxAccuracyM}
         />
       </div>
       <div className="card" style={{ padding: 16, marginTop: 12 }}>

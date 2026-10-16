@@ -346,7 +346,7 @@ export async function sendPreboardingReminders(tenantId: string, now = new Date(
   const byEmp = new Map<string, typeof due>();
   for (const t of due) byEmp.set(t.employeeId, [...(byEmp.get(t.employeeId) ?? []), t]);
   for (const [emp, list] of byEmp) {
-    await sendPrejoinMessage(tenantId, { employeeId: emp, kind: "REMINDER", subject: "Reminder: {{first_name}}, a few things before you join", body: `Hi {{first_name}},\n\nThese are still open before you join on {{joining_date}}:\n${list.map((t) => `- ${t.title} (due ${isoKey(t.dueDate)})`).join("\n")}\n\nOpen BooS-HR to finish them.` });
+    await sendPrejoinMessage(tenantId, { employeeId: emp, kind: "REMINDER", subject: "Reminder: {{first_name}}, a few things before you join", body: `Hi {{first_name}},\n\nThese are still open before you join on {{joining_date}}:\n${list.map((t) => `- ${t.title} (due ${isoKey(t.dueDate)})`).join("\n")}\n\nOpen BOSS-HR to finish them.` });
     await prisma.preboardingTask.updateMany({ where: { id: { in: list.map((t) => t.id) } }, data: { remindersSent: { increment: 1 }, lastRemindedAt: now } });
   }
   return due.length;

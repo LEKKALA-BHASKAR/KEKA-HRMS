@@ -8,7 +8,7 @@ import { SpecForm } from "@/components/spec-form";
 import { GridForm } from "@/components/grid-form";
 import { managerSaveRosterAction, managerEditAttendanceAction } from "@/app/actions/core2-people";
 
-export const metadata = { title: "Team roster — BooS-HR" };
+export const metadata = { title: "Team roster — BOSS-HR" };
 
 const DAY = 86_400_000;
 const WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];

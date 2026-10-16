@@ -27,7 +27,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const pdf = renderTableReport({
     title: `Signature certificate ${esRef(env.number)}`,
     subtitle: env.title,
-    company: tenant?.name ?? "BooS-HR",
+    company: tenant?.name ?? "BOSS-HR",
     banner: `${ENVELOPE_STATUS_LABEL[env.status]} · document SHA-256 ${env.contentHash}`,
     sections: [
       {

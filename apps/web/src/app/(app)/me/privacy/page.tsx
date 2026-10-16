@@ -7,7 +7,7 @@ import { PageHead, Card, Badge, Empty, Callout } from "@/components/ui";
 import { SpecForm, ActionButton } from "@/components/spec-form";
 import { savePrivacySettingsAction, raisePrivacyRequestAction, withdrawPrivacyRequestAction, sendPersonalEmailCodeAction, verifyPersonalEmailAction } from "@/app/actions/core2-people";
 
-export const metadata = { title: "My privacy — BooS-HR" };
+export const metadata = { title: "My privacy — BOSS-HR" };
 
 /**
  * What colleagues see of me, a verified personal email, and requests about

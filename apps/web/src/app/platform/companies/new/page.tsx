@@ -7,7 +7,7 @@ import { PlatformShell } from "../../_shell";
 import { ActionForm, ModulePicker, SubdomainField } from "../../_ui";
 import s from "../../platform.module.css";
 
-export const metadata = { title: "Onboard a company — BooS-HR Platform" };
+export const metadata = { title: "Onboard a company — BOSS-HR Platform" };
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 

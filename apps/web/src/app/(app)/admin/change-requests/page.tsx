@@ -8,7 +8,7 @@ import { PageHead, Card, Badge, Empty } from "@/components/ui";
 import { DecideForm, ActionButton } from "@/components/spec-form";
 import { decideChangeRequestAction, withdrawChangeRequestAction } from "@/app/actions/core-hr-depth";
 
-export const metadata = { title: "Change requests — BooS-HR" };
+export const metadata = { title: "Change requests — BOSS-HR" };
 
 const CAT_LABEL: Record<string, string> = { CONFIG: "Settings", ORG: "Org structure", PROFILE: "Employee profile", CORRECTION: "Data correction" };
 const STATUSES = ["PENDING", "SCHEDULED", "APPLIED", "REJECTED", "WITHDRAWN", "FAILED"] as const;

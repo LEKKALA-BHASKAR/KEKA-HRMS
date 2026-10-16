@@ -257,6 +257,7 @@ export interface PolicyValues {
   id?: string; name?: string; description?: string | null;
   allowWebClockIn?: boolean; requireClockInComment?: boolean; ipAllowList?: string;
   requireGeofence?: boolean; requireSelfie?: boolean;
+  geofenceMaxAccuracyM?: number; geofenceExceptionAllowed?: boolean; geoAuditRetentionDays?: number;
   fullDayThresholdPct?: number; halfDayThresholdPct?: number; graceMinutes?: number;
   lateExemptPerMonth?: number; latePenaltyDays?: number;
   missingPunchExemptPerMonth?: number; missingPunchPenaltyDays?: number;
@@ -282,8 +283,18 @@ export function AttendancePolicyForm({ policy }: { policy?: PolicyValues }) {
           <div className="grid grid-2">
             <CheckboxInput name="allowWebClockIn" label="Allow web clock-in" defaultChecked={p.allowWebClockIn ?? true} />
             <CheckboxInput name="requireClockInComment" label="Require a comment on clock-in" defaultChecked={p.requireClockInComment} />
-            <CheckboxInput name="requireGeofence" label="Web and mobile clock-in only inside the office geo-fence" defaultChecked={p.requireGeofence} hint="Set each location's coordinates and radius under Organisation" />
+            <CheckboxInput name="requireGeofence" label="Web and mobile clock-in only inside an assigned geo-fence" defaultChecked={p.requireGeofence} hint="Workplaces and who they cover are set under Time › Geo-fencing. With no fence assigned, clock-in is refused." />
             <CheckboxInput name="requireSelfie" label="Require a selfie with each clock-in" defaultChecked={p.requireSelfie} />
+          </div>
+          <div className="text-xs strong subtle" style={{ margin: "4px 0 8px" }}>GEO-FENCE</div>
+          <div className="grid grid-3">
+            <Field label="Required GPS accuracy (m)" name="geofenceMaxAccuracyM" state={state} required hint="A fix vaguer than this is refused; the employee is asked to retry">
+              <TextInput name="geofenceMaxAccuracyM" type="number" state={state} defaultValue={p.geofenceMaxAccuracyM ?? 100} required />
+            </Field>
+            <Field label="Keep location records (days)" name="geoAuditRetentionDays" state={state} required hint="Punch attempts and their coordinates are deleted after this">
+              <TextInput name="geoAuditRetentionDays" type="number" state={state} defaultValue={p.geoAuditRetentionDays ?? 180} required />
+            </Field>
+            <CheckboxInput name="geofenceExceptionAllowed" label="Let a refused punch be sent for approval with a reason" defaultChecked={p.geofenceExceptionAllowed ?? true} />
           </div>
           <Field label="Allowed IP addresses" name="ipAllowList" state={state} hint="Comma or space separated. Empty allows any network.">
             <TextInput name="ipAllowList" state={state} defaultValue={p.ipAllowList} placeholder="203.0.113.10, 203.0.113.11" />

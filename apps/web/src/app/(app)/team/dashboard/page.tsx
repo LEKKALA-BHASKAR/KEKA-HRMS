@@ -9,7 +9,7 @@ import { SpecForm, SpecDisclosure, ActionButton, DecideForm } from "@/components
 import { decideTimeRequestAction } from "@/app/actions/time-requests";
 import { saveDashboardLayoutAction, sendManagerDigestAction } from "@/app/actions/core2-people";
 
-export const metadata = { title: "Manager dashboard — BooS-HR" };
+export const metadata = { title: "Manager dashboard — BOSS-HR" };
 
 const DAY = 86_400_000;
 const WIDGETS = [{ value: "approvals", label: "Waiting for your decision" }, { value: "team-today", label: "Away today" }, { value: "upcoming", label: "Coming up" }, { value: "profiles", label: "Profiles that need attention" }, { value: "team", label: "Your team" }];

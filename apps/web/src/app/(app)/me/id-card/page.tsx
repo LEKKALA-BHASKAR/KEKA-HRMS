@@ -10,7 +10,7 @@ import { ActionButton, SpecForm } from "@/components/spec-form";
 import { requestIdCardAction, withdrawIdCardRequestAction } from "@/app/actions/core2-people";
 import { issueIdCardAction, revokeIdCardAction } from "@/app/actions/self-service-depth";
 
-export const metadata = { title: "ID card — BooS-HR" };
+export const metadata = { title: "ID card — BOSS-HR" };
 
 const BLOOD: Record<string, string> = { A_POS: "A+", A_NEG: "A−", B_POS: "B+", B_NEG: "B−", AB_POS: "AB+", AB_NEG: "AB−", O_POS: "O+", O_NEG: "O−" };
 

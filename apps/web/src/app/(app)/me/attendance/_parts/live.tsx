@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useForm } from "@/components/form";
 import { clockAction } from "@/app/actions/time";
-import { ClockCapture } from "../../../_time/clock-capture";
+import { ClockCapture, GeoException, type ClockFence } from "../../../_time/clock-capture";
 import s from "./parts.module.css";
 
 /** The current instant, ticking. Null until mounted so server and client agree. */
@@ -34,9 +34,13 @@ function local(ms: number, tz: number) {
  */
 export function ClockPanel({
   tzOffset, clockedInSince, closedMinutes, allowed, requireComment, requireLocation = false, requireSelfie = false, mode = "web",
+  fences = null, maxAccuracyM = 100,
 }: {
   requireLocation?: boolean;
   requireSelfie?: boolean;
+  /** The employee's workplaces, for the "you are at…" hint. */
+  fences?: ClockFence[] | null;
+  maxAccuracyM?: number;
   /** "mobile" from the installable clock page. */
   mode?: "web" | "mobile";
   tzOffset: number;
@@ -69,7 +73,7 @@ export function ClockPanel({
         <form action={formAction} className={s.clockForm}>
           <input type="hidden" name="direction" value={since ? "out" : "in"} />
           {mode === "mobile" ? <input type="hidden" name="mode" value="mobile" /> : null}
-          <ClockCapture locate={requireLocation} selfie={requireSelfie} />
+          <ClockCapture locate={requireLocation} selfie={requireSelfie} fences={fences} maxAccuracyM={maxAccuracyM} />
           {requireComment ? (
             <input className="input" name="comment" required placeholder="Where are you working from?"
               aria-label="Clock-in comment" style={{ marginBottom: 8 }} />
@@ -89,6 +93,7 @@ export function ClockPanel({
               {state.message}
             </div>
           ) : null}
+          {!state.ok && state.data?.exceptionAllowed ? <GeoException key={state.message} direction={since ? "out" : "in"} /> : null}
         </form>
       ) : (
         <div className={s.clockMeta}>Web clock-in is turned off for your attendance policy — use the biometric device or the mobile app.</div>

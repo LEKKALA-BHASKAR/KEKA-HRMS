@@ -33,7 +33,7 @@ export default async function OnboardingCertificatePage({ params }: { params: Pr
           <div style={{ fontSize: 26, fontWeight: 600, margin: "10px 0" }}>{j.employee.displayName}</div>
           <div className="text-sm">{[j.employee.jobTitleName, j.employee.department?.name].filter(Boolean).join(" · ")} · {j.employee.employeeNumber}</div>
           <div className="text-sm muted" style={{ marginTop: 14 }}>joined on {fmtDay(j.employee.dateOfJoining)} and completed the onboarding programme ({p.total} task(s)) on {fmtDay(j.completedAt)}.</div>
-          <div className="text-xs subtle" style={{ marginTop: 24 }}>{j.certificateIssuedAt ? `Issued ${fmtDay(j.certificateIssuedAt)} · ` : "Not yet issued · "}Reference {j.id.slice(-8).toUpperCase()} · BooS-HR</div>
+          <div className="text-xs subtle" style={{ marginTop: 24 }}>{j.certificateIssuedAt ? `Issued ${fmtDay(j.certificateIssuedAt)} · ` : "Not yet issued · "}Reference {j.id.slice(-8).toUpperCase()} · BOSS-HR</div>
         </div>
       </Card>
     </>

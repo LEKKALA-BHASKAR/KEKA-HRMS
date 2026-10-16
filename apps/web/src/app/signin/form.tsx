@@ -30,7 +30,7 @@ const initial: SignInState = {};
  * not the account exists (lockout included). Two-factor still redirects to
  * /signin/verify from inside the action.
  */
-export function SignInForm({ product = "BooS-HR", next, company = null, blocked = null, sso, ssoError }: {
+export function SignInForm({ product = "BOSS-HR", next, company = null, blocked = null, sso, ssoError }: {
   product?: string; next?: string;
   /** The company this address belongs to; null on the bare domain, where people type a company code. */
   company?: { subdomain: string; name: string } | null;

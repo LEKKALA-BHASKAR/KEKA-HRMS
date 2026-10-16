@@ -537,7 +537,9 @@ export async function clockAction(_prev: ActionState, formData: FormData): Promi
   const viewer = await requireViewer();
   if (!viewer.employee) return { ok: false, message: "No employee record linked to this login." };
   const direction = String(formData.get("direction")) === "out" ? 1 : 0;
-  const comment = String(formData.get("comment") ?? "").trim().slice(0, 1024) || null;
+  // A punch the geo-fence refused, sent again for approval with a reason.
+  const exception = String(formData.get("exception") ?? "") === "1";
+  const comment = (exception ? String(formData.get("exceptionReason") ?? "") : String(formData.get("comment") ?? "")).trim().slice(0, 1024) || null;
   const mode = String(formData.get("mode") ?? "");
   const source = mode === "remote" ? "REMOTE" : mode === "mobile" ? "MOBILE" : "WEB";
   const h = await headers();
@@ -566,25 +568,33 @@ export async function clockAction(_prev: ActionState, formData: FormData): Promi
     employeeId: viewer.employee.id, direction: direction as 0 | 1, source,
     ipAddress: ip, comment,
     latitude: located ? lat : null, longitude: located ? lng : null,
-    accuracyM: Number.isFinite(accuracy) ? accuracy : null,
+    accuracyM: formData.get("accuracy") && Number.isFinite(accuracy) ? accuracy : null,
+    mocked: String(formData.get("mocked") ?? "") === "1",
+    userAgent: h.get("user-agent"),
+    geofenceException: exception,
     selfieUrl: selfie ? `/files/${selfie.id}` : null,
   });
   if (!res.ok) {
     if (selfie) await prisma.storedFile.delete({ where: { id: selfie.id } }).catch(() => undefined);
-    return { ok: false, message: res.message };
+    return {
+      ok: false, message: res.message,
+      ...(res.geoOutcome ? { data: { geoOutcome: res.geoOutcome, exceptionAllowed: !!res.exceptionAllowed } } : {}),
+      ...(exception && !comment ? { errors: { exceptionReason: "Say why" } } : {}),
+    };
   }
   if (res.pendingApproval && res.requestId) {
+    const req = await prisma.attendanceRequest.findUniqueOrThrow({ where: { id: res.requestId }, select: { fromDate: true, type: true } });
+    const geo = req.type === "GEOFENCE_EXCEPTION";
     await writeAudit(viewer, {
       module: "ATTENDANCE", action: "CREATE", entityType: "AttendanceRequest", entityId: res.requestId,
-      summary: `Remote clock-${direction === 0 ? "in" : "out"}${comment ? `: ${comment}` : ""}`,
+      summary: `${geo ? "Geo-fence exception" : "Remote"} clock-${direction === 0 ? "in" : "out"}${comment ? `: ${comment}` : ""}`,
     });
-    // The approver hears once per day, on the first remote punch.
+    // The approver hears once per day, on the first held punch.
     const punches = await prisma.attendanceLog.count({ where: { attendanceRequestId: res.requestId } });
     if (punches === 1) {
-      const req = await prisma.attendanceRequest.findUniqueOrThrow({ where: { id: res.requestId }, select: { fromDate: true } });
       await notifyTimeRequest({
         tenantId: viewer.tenantId, employeeId: viewer.employee.id, kind: "ATTENDANCE", event: "RAISED",
-        what: `a remote clock-in on ${formatDate(req.fromDate)}`, note: comment,
+        what: `${geo ? "a clock-in outside the geo-fence" : "a remote clock-in"} on ${formatDate(req.fromDate)}`, note: comment,
       });
     }
   }
@@ -823,6 +833,9 @@ const policySchema = z.object({
   id: zOptionalId(), name: zName(80), description: zOptional(300),
   allowWebClockIn: zBool(), requireClockInComment: zBool(),
   requireGeofence: zBool(), requireSelfie: zBool(),
+  geofenceMaxAccuracyM: zNumber({ min: 10, max: 1000 }),
+  geofenceExceptionAllowed: zBool(),
+  geoAuditRetentionDays: zNumber({ min: 7, max: 3650 }),
   ipAllowList: zOptional(1000),
   fullDayThresholdPct: zRequiredNumber({ min: 1, max: 100 }),
   halfDayThresholdPct: zRequiredNumber({ min: 1, max: 100 }),
@@ -844,7 +857,16 @@ export async function saveAttendancePolicy(_prev: ActionState, formData: FormDat
   const viewer = await requireAuth(P.ATTENDANCE_MANAGE);
   const parsed = parseForm(policySchema, formData);
   if (parsed.state) return parsed.state;
-  const { id, ipAllowList, ...d } = parsed.data;
+  const { id, ipAllowList, geofenceMaxAccuracyM, geofenceExceptionAllowed, geoAuditRetentionDays, ...d } = parsed.data;
+  // A form without the geo-fence section leaves those settings as they are;
+  // left blank, a new policy takes the defaults.
+  const geo = formData.has("geofenceMaxAccuracyM")
+    ? {
+        geofenceExceptionAllowed,
+        ...(geofenceMaxAccuracyM != null ? { geofenceMaxAccuracyM } : {}),
+        ...(geoAuditRetentionDays != null ? { geoAuditRetentionDays } : {}),
+      }
+    : {};
   const ips = (ipAllowList ?? "").split(/[\s,]+/).map((x) => x.trim()).filter(Boolean);
   const bad = ips.filter((ip) => !/^(\d{1,3}\.){3}\d{1,3}$/.test(ip) && !/^[0-9a-f:]+$/i.test(ip));
   if (bad.length > 0) {
@@ -854,7 +876,7 @@ export async function saveAttendancePolicy(_prev: ActionState, formData: FormDat
   try {
     const policyId = await prisma.$transaction(async (tx) => {
       if (d.isDefault) await tx.attendancePolicy.updateMany({ where: { tenantId: viewer.tenantId }, data: { isDefault: false } });
-      const data = { ...d, ipAllowList: ips };
+      const data = { ...d, ...geo, ipAllowList: ips };
       if (id) { await tx.attendancePolicy.updateMany({ where: { id, tenantId: viewer.tenantId }, data }); return id; }
       return (await tx.attendancePolicy.create({ data: { ...data, tenantId: viewer.tenantId } })).id;
     });

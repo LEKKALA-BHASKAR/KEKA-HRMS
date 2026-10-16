@@ -6,7 +6,7 @@ import { PageHead, Card, Badge, Empty, Callout } from "@/components/ui";
 import { SpecForm, ActionButton } from "@/components/spec-form";
 import { createDelegationAction, revokeDelegationAction } from "@/app/actions/self-service-depth";
 
-export const metadata = { title: "Delegation — BooS-HR" };
+export const metadata = { title: "Delegation — BOSS-HR" };
 
 /**
  * My Team › Delegation: while away, a manager hands their approvals (leave,

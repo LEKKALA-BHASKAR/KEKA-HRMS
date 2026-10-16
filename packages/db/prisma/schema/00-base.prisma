@@ -622,6 +622,9 @@ model Tenant {
   opsPayrollValidations         OpsPayrollValidation[]
   opsStatutoryExceptions        OpsStatutoryException[]
 
+  geofences                     Geofence[]
+  geoPunchAttempts              GeoPunchAttempt[]
+
   @@index([subdomain])
   @@map("tenants")
 }

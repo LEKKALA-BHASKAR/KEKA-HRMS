@@ -173,7 +173,7 @@ export default async function WelcomeCenterPage() {
                   {current.map((i, k) => <div key={k} className="text-sm row" style={{ justifyContent: "space-between" }}><span>{pretty(i.checkType)}</span><span className="text-xs">{pretty(i.status === "PENDING_REVIEW" ? "IN_PROGRESS" : i.status)}</span></div>)}
                 </div>
                 {["INITIATED", "IN_PROGRESS"].includes(c.status) && consent !== "VALID" ? (
-                  <div style={{ marginTop: 8 }}><SpecForm action={giveBgvConsentAction} hidden={{ id: c.id }} columns={1} submitLabel="Give consent" fields={[{ name: "agree", label: "Consent", type: "checkbox", required: true, placeholder: "I consent to BooS-HR and its verification partner checking the details I have shared" }]} /></div>
+                  <div style={{ marginTop: 8 }}><SpecForm action={giveBgvConsentAction} hidden={{ id: c.id }} columns={1} submitLabel="Give consent" fields={[{ name: "agree", label: "Consent", type: "checkbox", required: true, placeholder: "I consent to BOSS-HR and its verification partner checking the details I have shared" }]} /></div>
                 ) : null}
               </Card>
             );

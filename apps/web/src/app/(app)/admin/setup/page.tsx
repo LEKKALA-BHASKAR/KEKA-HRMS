@@ -16,7 +16,7 @@ import {
   installApprovalPolicyAction, importReferenceDataAction, saveIdCardPolicyAction,
 } from "@/app/actions/core2-setup";
 
-export const metadata = { title: "Company setup — BooS-HR" };
+export const metadata = { title: "Company setup — BOSS-HR" };
 
 const P = PERMISSIONS;
 const TABS = { health: "Setup health", config: "Configuration copies", reference: "Reference data", catalogs: "Catalogs", branding: "Branding", policies: "Approval policies" } as const;
@@ -386,7 +386,7 @@ async function Branding() {
     prisma.businessUnit.findMany({ where: { tenantId: t }, select: { id: true, name: true }, orderBy: { name: "asc" } }),
   ]);
   const fields = (b?: (typeof rows)[number]): FieldSpec[] => [
-    { name: "name", label: "Profile name", required: true, defaultValue: b?.name }, { name: "portalTitle", label: "Portal title", required: true, defaultValue: b?.portalTitle ?? "BooS-HR" },
+    { name: "name", label: "Profile name", required: true, defaultValue: b?.name }, { name: "portalTitle", label: "Portal title", required: true, defaultValue: b?.portalTitle ?? "BOSS-HR" },
     { name: "primaryColor", label: "Primary colour", kind: "color", defaultValue: b?.primaryColor ?? "#1266a8" }, { name: "accentColor", label: "Accent colour", kind: "color", defaultValue: b?.accentColor ?? "#0f8a5f" },
     { name: "logoText", label: "Logo text", defaultValue: b?.logoText }, { name: "welcomeMessage", label: "Welcome message", defaultValue: b?.welcomeMessage },
     { name: "legalEntityId", label: "For legal entity", kind: "select", options: opt(entities), defaultValue: b?.legalEntityId }, { name: "businessUnitId", label: "For business unit", kind: "select", options: opt(units), defaultValue: b?.businessUnitId },

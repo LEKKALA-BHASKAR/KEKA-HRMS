@@ -19,6 +19,8 @@ export interface ActionState {
   errors?: Record<string, string>;
   /** Echoed back so the form can repopulate after a failed submit. */
   values?: Record<string, string>;
+  /** Extra facts about the outcome for the form, e.g. which check refused a punch. */
+  data?: Record<string, string | number | boolean | null>;
 }
 
 export const EMPTY_STATE: ActionState = {};

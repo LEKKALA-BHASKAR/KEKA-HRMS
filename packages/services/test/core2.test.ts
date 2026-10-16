@@ -11,7 +11,7 @@ import {
 import { encodeQr, qrSvg, qrByteCapacity } from "../src/core2-qr";
 
 const d = (s: string) => new Date(`${s}T00:00:00Z`);
-const cfg = (sections: ConfigPayload["sections"]): ConfigPayload => ({ format: "boos-hr-config", version: 1, exportedAt: "2026-10-01T00:00:00Z", sections });
+const cfg = (sections: ConfigPayload["sections"]): ConfigPayload => ({ format: "boss-hr-config", version: 1, exportedAt: "2026-10-01T00:00:00Z", sections });
 
 test("core HR requests route to the right approvers by default", () => {
   assert.ok(isCore2WorkflowEntityType("PRIVACY_REQUEST"));
@@ -26,7 +26,7 @@ test("core HR requests route to the right approvers by default", () => {
 test("a configuration file is checked before it is applied", () => {
   assert.equal(validateConfigPayload(null).ok, false);
   assert.equal(validateConfigPayload({ format: "other", version: 1, sections: {} }).ok, false);
-  const newer = validateConfigPayload({ format: "boos-hr-config", version: 99, sections: {} });
+  const newer = validateConfigPayload({ format: "boss-hr-config", version: 99, sections: {} });
   assert.ok(!newer.ok && newer.issues.some((i) => i.includes("newer")));
   const bad = validateConfigPayload(cfg({ countries: "x" as unknown as [], organisation: { fyStartMonth: 13 }, workingRules: { workDays: [] } }));
   assert.ok(!bad.ok && bad.issues.length === 3);
@@ -242,12 +242,14 @@ test("reference data imports are checked row by row", () => {
 
 test("the ID card QR code matches a known-good encoding", () => {
   const expected = ["111111100001101111111", "100000100000101000001", "101110101001001011101", "101110101001001011101", "101110101100101011101", "100000101001001000001", "111111101010101111111", "000000001100000000000", "101111100001001111100", "000100010001111101001", "111010110110101101010", "101000001111111111101", "000110110100100100000", "000000001110100001000", "111111100111010001010", "100000101000000101111", "101110101101010111110", "101110101101111100100", "101110101000101001000", "100000100101111000100", "111111101010100010010"];
+  // A fixed test vector, not branding: the expected matrix above is a reference encoder's
+  // output for exactly this text, so it must not change with the product name.
   const qr = encodeQr("BooS-HR", { mask: 2 });
   assert.deepEqual([qr.version, qr.mask, qr.size], [1, 2, 21]);
   assert.deepEqual(qr.modules.map((r) => r.map((b) => (b ? "1" : "0")).join("")), expected);
   assert.equal(qrByteCapacity(1), 14);
-  const long = encodeQr("https://acme.boos-hr.test/verify/id/ACME-ID-2026-00042");
+  const long = encodeQr("https://acme.boss-hr.test/verify/id/ACME-ID-2026-00042");
   assert.ok(long.version >= 3 && long.size === 17 + 4 * long.version);
-  const svg = qrSvg("BooS-HR");
+  const svg = qrSvg("BOSS-HR");
   assert.ok(svg.startsWith("<svg") && svg.includes("</svg>"));
 });

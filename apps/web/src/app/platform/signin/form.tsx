@@ -9,8 +9,8 @@ export function PlatformSignInForm({ changed }: { changed: boolean }) {
   return (
     <div className={s.signin}>
       <div className={s.signinCard}>
-        <h1>BooS-HR Platform</h1>
-        <p>For the BooS-HR team. Company staff sign in at their company&apos;s own address.</p>
+        <h1>BOSS-HR Platform</h1>
+        <p>For the BOSS-HR team. Company staff sign in at their company&apos;s own address.</p>
         {changed ? <div className={s.info} style={{ marginTop: 0, marginBottom: 14 }}>Password changed. Sign in with the new one.</div> : null}
         <form action={action}>
           <div className="field">

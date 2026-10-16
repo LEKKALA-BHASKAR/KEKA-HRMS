@@ -168,7 +168,7 @@ export async function sendPersonalEmailCodeAction(_prev: ActionState, _formData:
   const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
   const data = { emailCodeHash: hashCode(viewer.employee.id, code), emailCodeExpires: new Date(Date.now() + 10 * 60_000), emailCodeAttempts: 0 };
   await prisma.employeeProfileExtra.upsert({ where: { employeeId: viewer.employee.id }, create: { tenantId: viewer.tenantId, employeeId: viewer.employee.id, ...data }, update: data });
-  await prisma.emailOutbox.create({ data: { tenantId: viewer.tenantId, toAddress: emp.personalEmail, subject: "Your BooS-HR verification code", textBody: `Your code to verify this email address in BooS-HR is ${code}. It expires in 10 minutes. If you did not ask for it, ignore this email.`, relatedType: "PersonalEmailVerification", relatedId: viewer.employee.id } });
+  await prisma.emailOutbox.create({ data: { tenantId: viewer.tenantId, toAddress: emp.personalEmail, subject: "Your BOSS-HR verification code", textBody: `Your code to verify this email address in BOSS-HR is ${code}. It expires in 10 minutes. If you did not ask for it, ignore this email.`, relatedType: "PersonalEmailVerification", relatedId: viewer.employee.id } });
   await writeAudit(viewer, { module: "EMPLOYEE", action: "UPDATE", entityType: "EmployeeProfileExtra", entityId: viewer.employee.id, summary: "Sent a personal email verification code" });
   return done(["/me/privacy"], `We emailed a code to ${emp.personalEmail.replace(/^(.).*(@.*)$/, "$1…$2")}.`);
 }

@@ -4,7 +4,7 @@ import { serviceTimeline, formatCompanyDate, type ServiceTimelineEvent } from "@
 import { requireViewer } from "@/lib/context";
 import { PageHead, Card, Badge, Empty } from "@/components/ui";
 
-export const metadata = { title: "My timeline — BooS-HR" };
+export const metadata = { title: "My timeline — BOSS-HR" };
 
 const LABEL: Record<string, string> = { NEW_HIRE: "Joined as", PROMOTION: "Promoted", TRANSFER: "Transferred", DEPARTMENT_CHANGE: "Moved department", LOCATION_CHANGE: "Moved office", MANAGER_CHANGE: "New manager", CONFIRMATION: "Confirmed", DEMOTION: "Role change", WORKER_TYPE_CHANGE: "Employment type changed" };
 

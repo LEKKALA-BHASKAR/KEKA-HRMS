@@ -135,7 +135,7 @@ log "Running the app as a service"
 # ---------------------------------------------------------------------------
 cat > /etc/systemd/system/keka-web.service <<EOF
 [Unit]
-Description=BooS-HR web app
+Description=BOSS-HR web app
 After=network.target postgresql.service
 Requires=postgresql.service
 

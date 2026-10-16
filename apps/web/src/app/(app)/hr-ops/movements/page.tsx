@@ -9,7 +9,7 @@ import { PageHead, Card, Badge, Empty, Stat } from "@/components/ui";
 import { SpecForm, SpecDisclosure } from "@/components/spec-form";
 import { editScheduledMoveAction } from "@/app/actions/core2-people";
 
-export const metadata = { title: "Employee movements — BooS-HR" };
+export const metadata = { title: "Employee movements — BOSS-HR" };
 
 const P = PERMISSIONS;
 const REASONS = ["NEW_HIRE", "PROMOTION", "TRANSFER", "DEPARTMENT_CHANGE", "LOCATION_CHANGE", "MANAGER_CHANGE", "CONFIRMATION", "DEMOTION", "WORKER_TYPE_CHANGE"];

@@ -4,7 +4,7 @@ import { idCardStatus } from "@keka/services";
 import { requireViewer } from "@/lib/context";
 import { PageHead, Card, Badge, Empty, Avatar } from "@/components/ui";
 
-export const metadata = { title: "Verify an ID card — BooS-HR" };
+export const metadata = { title: "Verify an ID card — BOSS-HR" };
 
 /**
  * Check an ID card number: anyone signed in to the company (reception,

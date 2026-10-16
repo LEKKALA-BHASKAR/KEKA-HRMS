@@ -7,7 +7,7 @@ import { managedTeam, teamTime } from "@/lib/core-hr";
 import { PageHead, Card, Badge, Empty } from "@/components/ui";
 import { ApprovalsView, type ApprovalParams } from "../../_time/approvals-view";
 
-export const metadata = { title: "Team leave — BooS-HR" };
+export const metadata = { title: "Team leave — BOSS-HR" };
 
 const DAY = 86_400_000;
 const LINK_LABEL = { DIRECT: "Direct", INDIRECT: "Indirect", DOTTED: "Dotted line", ACTING: "Acting for" } as const;

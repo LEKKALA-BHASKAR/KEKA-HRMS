@@ -10,7 +10,7 @@ import { SpecForm, ActionButton } from "@/components/spec-form";
 import { runHrOpsChecksAction, resolveHrOpsAlertAction } from "@/app/actions/core2-people";
 import { saveSlaPolicyAction } from "@/app/actions/core2-setup";
 
-export const metadata = { title: "HR desk — BooS-HR" };
+export const metadata = { title: "HR desk — BOSS-HR" };
 
 const P = PERMISSIONS;
 const TABS = { queue: "Queue & SLAs", calendar: "Operations calendar", workload: "Workload", alerts: "Exception alerts" } as const;

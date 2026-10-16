@@ -11,7 +11,7 @@ import { SpecForm, ActionButton } from "@/components/spec-form";
 import { drawQcSampleAction, reviewQcSampleAction, completePrivacyRequestAction } from "@/app/actions/core2-people";
 import { saveCompletenessRuleAction, deleteCompletenessRuleAction } from "@/app/actions/core2-setup";
 
-export const metadata = { title: "HR data quality — BooS-HR" };
+export const metadata = { title: "HR data quality — BOSS-HR" };
 
 const P = PERMISSIONS;
 const TABS = { duplicates: "Duplicates", completeness: "Completeness", compare: "Compare profiles", reconcile: "Reconciliation", qc: "QC sampling", privacy: "Privacy requests" } as const;

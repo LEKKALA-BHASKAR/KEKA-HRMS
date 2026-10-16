@@ -7,10 +7,10 @@ import { PageHead, Card, Callout } from "@/components/ui";
 import { SpecForm, ActionButton } from "@/components/spec-form";
 import { savePreferencesAction, sendManagerDigestAction } from "@/app/actions/core2-people";
 
-export const metadata = { title: "My preferences — BooS-HR" };
+export const metadata = { title: "My preferences — BOSS-HR" };
 
 /**
- * How BooS-HR talks to me and looks to me: which notifications arrive by
+ * How BOSS-HR talks to me and looks to me: which notifications arrive by
  * email or in the app, a team digest for managers, text size, contrast,
  * motion and link underlines, and how numbers are written.
  */

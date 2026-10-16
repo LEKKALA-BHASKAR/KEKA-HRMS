@@ -57,6 +57,13 @@ model AttendancePolicy {
   /// Web and mobile punches must come from inside the work location's
   /// geo-fence (when the location has coordinates set).
   requireGeofence            Boolean @default(false)
+  /// A geo-fenced punch whose GPS fix is less accurate than this is refused as too uncertain.
+  geofenceMaxAccuracyM       Int     @default(100)
+  /// A punch the geo-fence refuses may be sent for approval with a reason instead.
+  geofenceExceptionAllowed   Boolean @default(true)
+  /// Days geo-fence punch attempts, with their coordinates, are kept. The
+  /// longest retention among a tenant's policies applies to the tenant.
+  geoAuditRetentionDays      Int     @default(180)
   /// Every web, mobile or remote punch must carry a selfie.
   requireSelfie              Boolean @default(false)
   allowHalfDayRemoteWork     Boolean @default(true)
@@ -148,6 +155,8 @@ enum AttendanceRequestType {
   ON_DUTY
   /// One per employee per day of Remote Clock-In punches awaiting approval.
   REMOTE_CLOCK_IN
+  /// Punches made outside the geo-fence, held for approval with the employee's reason.
+  GEOFENCE_EXCEPTION
 }
 
 enum AttendanceRequestStatus {

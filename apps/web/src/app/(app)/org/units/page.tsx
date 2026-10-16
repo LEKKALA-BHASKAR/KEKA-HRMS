@@ -13,7 +13,7 @@ import {
 } from "@/app/actions/core-hr-depth";
 import { createDelegationAction, revokeDelegationAction } from "@/app/actions/self-service-depth";
 
-export const metadata = { title: "Divisions & teams — BooS-HR" };
+export const metadata = { title: "Divisions & teams — BOSS-HR" };
 
 const P = PERMISSIONS;
 const TABS = { divisions: "Divisions", teams: "Teams", managers: "Dotted-line & acting managers", changes: "Scheduled org changes", health: "Structure health" } as const;

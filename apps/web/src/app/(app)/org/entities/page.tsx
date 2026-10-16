@@ -13,7 +13,7 @@ import {
   submitEntityTransitionAction, applyEntityTransitionAction, setNumberSeriesEntityAction,
 } from "@/app/actions/core2-org";
 
-export const metadata = { title: "Entity operations — BooS-HR" };
+export const metadata = { title: "Entity operations — BOSS-HR" };
 
 const P = PERMISSIONS;
 const TABS = { entity: "Entity workspace", intercompany: "Intercompany", rules: "Transfer rules", transitions: "Mergers & acquisitions", reconcile: "Cost centre check" } as const;

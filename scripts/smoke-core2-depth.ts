@@ -122,7 +122,7 @@ async function main() {
     // Export the configuration, change it in the file, check the import, apply it, then roll back.
     let out = await csv("configuration-json");
     const payload = JSON.parse(out.body) as { format: string; sections: { organisation: { name: string } } };
-    check("the configuration exports as JSON", out.status === 200 && payload.format === "boos-hr-config" && out.type.includes("json"));
+    check("the configuration exports as JSON", out.status === 200 && payload.format === "boss-hr-config" && out.type.includes("json"));
     payload.sections.organisation.name = `Acme ${TAG}`;
     r = await setup.importConfigAction({}, fdl({ json: JSON.stringify(payload), intent: "check" }, { sections: ["organisation"] }));
     check("checking an import lists what would change and writes nothing", r.ok === true && /1 setting/.test(r.message ?? "") && (await prisma.tenant.findUniqueOrThrow({ where: { id: t } })).name === before.tenantName, r.message);

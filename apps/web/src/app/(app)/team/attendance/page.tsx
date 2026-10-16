@@ -7,7 +7,7 @@ import { managedTeam, teamTime } from "@/lib/core-hr";
 import { PageHead, Card, Badge, Empty } from "@/components/ui";
 import { ApprovalsView, type ApprovalParams } from "../../_time/approvals-view";
 
-export const metadata = { title: "Team attendance — BooS-HR" };
+export const metadata = { title: "Team attendance — BOSS-HR" };
 
 const DAY = 86_400_000;
 const LABEL: Record<string, string> = { PRESENT: "Present", ABSENT: "Absent", HALF_DAY: "Half day", ON_LEAVE: "On leave", WEEKLY_OFF: "Weekly off", HOLIDAY: "Holiday", WORK_FROM_HOME: "WFH", ON_DUTY: "On duty", NO_ATTENDANCE: "No attendance" };

@@ -80,6 +80,7 @@ async function main() {
     check("Another employee cannot", peer.status === 404, String(peer.status));
   } finally {
     await prisma.attendanceLog.deleteMany({ where: { employeeId: meera.id, createdAt: { gte: since } } });
+    await prisma.geoPunchAttempt.deleteMany({ where: { employeeId: meera.id, at: { gte: since } } });
     await prisma.storedFile.deleteMany({ where: { employeeId: meera.id, relatedType: "AttendanceSelfie", createdAt: { gte: since } } });
     await prisma.employeeTimePolicy.delete({ where: { id: assignment.id } });
     await prisma.attendancePolicy.delete({ where: { id: policy.id } });

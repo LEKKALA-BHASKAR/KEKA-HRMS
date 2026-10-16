@@ -4,7 +4,7 @@ import { requireViewer } from "@/lib/context";
 import { managedTeam } from "@/lib/core-hr";
 import { PageHead, Card, Badge, Empty, Progress } from "@/components/ui";
 
-export const metadata = { title: "Team comparison — BooS-HR" };
+export const metadata = { title: "Team comparison — BOSS-HR" };
 
 /**
  * My Team › Compare: side by side for everyone a manager looks after —

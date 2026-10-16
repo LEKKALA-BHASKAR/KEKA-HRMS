@@ -4,7 +4,7 @@ import { platformChangePassword } from "@/app/actions/platform";
 import { PlatformShell } from "../_shell";
 import { ActionForm } from "../_ui";
 
-export const metadata = { title: "My account — BooS-HR Platform" };
+export const metadata = { title: "My account — BOSS-HR Platform" };
 
 export default async function PlatformAccountPage({ searchParams }: { searchParams: Promise<{ required?: string }> }) {
   const admin = await requirePlatformAdmin({ allowPasswordChange: true });

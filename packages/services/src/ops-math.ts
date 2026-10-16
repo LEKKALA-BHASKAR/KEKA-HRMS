@@ -288,9 +288,9 @@ export function opsAttendanceIcs(name: string, days: Array<{ date: Date; summary
   const esc = (s: string) => s.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
   const d8 = (d: Date) => opsYmd(d).replace(/-/g, "");
   const stamp = now.toISOString().replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z");
-  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//BooS-HR//Attendance//EN", "CALSCALE:GREGORIAN", `X-WR-CALNAME:${esc(name)}`];
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//BOSS-HR//Attendance//EN", "CALSCALE:GREGORIAN", `X-WR-CALNAME:${esc(name)}`];
   for (const d of days) {
-    lines.push("BEGIN:VEVENT", `UID:${d8(d.date)}-${esc(name).replace(/\s+/g, "")}@boos-hr`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${d8(d.date)}`, `DTEND;VALUE=DATE:${d8(opsAddDays(d.date, 1))}`, `SUMMARY:${esc(d.summary)}`);
+    lines.push("BEGIN:VEVENT", `UID:${d8(d.date)}-${esc(name).replace(/\s+/g, "")}@boss-hr`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${d8(d.date)}`, `DTEND;VALUE=DATE:${d8(opsAddDays(d.date, 1))}`, `SUMMARY:${esc(d.summary)}`);
     if (d.description) lines.push(`DESCRIPTION:${esc(d.description)}`);
     lines.push("END:VEVENT");
   }

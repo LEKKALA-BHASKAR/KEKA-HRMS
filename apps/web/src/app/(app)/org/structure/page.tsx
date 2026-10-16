@@ -13,7 +13,7 @@ import {
   submitReorgScenarioAction, withdrawReorgScenarioAction, applyReorgScenarioAction, splitDepartmentAction, mergeDepartmentAction,
 } from "@/app/actions/core2-org";
 
-export const metadata = { title: "Org hierarchy — BooS-HR" };
+export const metadata = { title: "Org hierarchy — BOSS-HR" };
 
 const P = PERMISSIONS;
 const TABS = { hierarchy: "Hierarchy", ownership: "Ownership", functions: "Business functions", metadata: "Unit fields", policies: "Policy packs", history: "History & as-of", reorg: "Reorganise" } as const;

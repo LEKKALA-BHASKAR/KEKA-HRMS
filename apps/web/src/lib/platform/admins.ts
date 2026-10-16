@@ -3,7 +3,7 @@ import { prisma } from "@keka/db";
 import { temporaryPassword, type Actor, type Result } from "./tenants";
 
 /**
- * Platform administrators: the BooS-HR team. Kept free of server-only
+ * Platform administrators: the BOSS-HR team. Kept free of server-only
  * imports so the command line (scripts/platform-admin.ts) and smoke tests
  * can use it.
  */

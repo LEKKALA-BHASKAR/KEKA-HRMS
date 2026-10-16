@@ -8,7 +8,7 @@ import { SubTabs } from "@/components/subtabs";
 import { PageHead, Card, Badge, Empty } from "@/components/ui";
 import { DIRECTORY_TABS } from "../tabs";
 
-export const metadata = { title: "Expertise — BooS-HR" };
+export const metadata = { title: "Expertise — BOSS-HR" };
 
 /**
  * Who knows what: every skill and certification with the colleagues who

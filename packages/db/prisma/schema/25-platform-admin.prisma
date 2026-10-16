@@ -1,5 +1,5 @@
 // ============================================================================
-//  Platform administration — the people who run BooS-HR itself and onboard
+//  Platform administration — the people who run BOSS-HR itself and onboard
 //  companies. Separate from tenant users: a platform admin belongs to no
 //  company and signs in at /platform.
 // ============================================================================

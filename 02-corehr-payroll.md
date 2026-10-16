@@ -339,7 +339,7 @@ F&F settlement is covered in Part B (it is a payroll function).
 - **Polls** — "Using polls to engage your employees"; "How can we edit an already released Poll?"
 - **Surveys** — "Surveys in Keka HR"
 - **Pulse / Pulse 2.0** — "Introduction to Pulse 2.0", "Launching and Managing Pulse for your Organization", "Gathering Employee Responses for Pulse", "Analyzing Pulse Data" (**Growth plan** per pricing: "Employee Pulse Surveys")
-- **Feedback & Praise (praise wall)** — "Boosting Your Success Journey: Feedback and Praise"; "How to Give Praise to an Employee in Keka?" (`https://help.keka.com/hc/en-us/articles/39838176470289-How-to-Give-Praise-to-an-Employee-in-Keka`); mobile app variants; "How to fetch a report on the praises given to an employee". Pricing lists **"Public Praise"** and **"Employee Expression Wall"** under the **Growth** plan **[DOC]**
+- **Feedback & Praise (praise wall)** — "BOSSting Your Success Journey: Feedback and Praise"; "How to Give Praise to an Employee in Keka?" (`https://help.keka.com/hc/en-us/articles/39838176470289-How-to-Give-Praise-to-an-Employee-in-Keka`); mobile app variants; "How to fetch a report on the praises given to an employee". Pricing lists **"Public Praise"** and **"Employee Expression Wall"** under the **Growth** plan **[DOC]**
 - **Articles / posts** — "Creating articles to engage your employees"; "How to create a post?"
 - **Org Dashboard** — "Org Dashboard Overview"; homepage widgets are customisable ("How can an admin customize the homepage widgets on Keka?"); **quicklinks** to other portals can be added to the homepage
 - **Daily Email Digest** — enable/disable and customise
@@ -1645,7 +1645,7 @@ Other reviewer sources exist (G2, Capterra, hrone.cloud, peoplemanagingpeople.co
 - Tracking Growth, Exits and Retention using Analytics — https://help.keka.com/admin/tracking-growth-exits-and-retention-using-analytics
 - Keka's New Report Emailing Automation — https://help.keka.com/hc/en-us/articles/39946790828433-Keka-s-New-Report-Emailing-Automation
 - How to Give Praise to an Employee in Keka? — https://help.keka.com/hc/en-us/articles/39838176470289-How-to-Give-Praise-to-an-Employee-in-Keka
-- Boosting Your Success Journey: Feedback and Praise — https://help.keka.com/admin/boosting-your-success-journey-feedback-and-praise
+- BOSSting Your Success Journey: Feedback and Praise — https://help.keka.com/admin/boosting-your-success-journey-feedback-and-praise
 - Ongrid Integration with Keka — https://help.keka.com/hc/en-us/articles/39946713812881-Ongrid-Integration-with-Keka
 - Integrating SpringVerify with Keka — https://help.keka.com/admin/integrating-springverify-with-keka-2
 - Adding and Managing Custom BGV Vendors in Keka — https://help.keka.com/hc/en-us/articles/39946693819537-Adding-and-Managing-Custom-BGV-Vendors-in-Keka

@@ -21,7 +21,7 @@ export default async function CompensationPage({ searchParams }: { searchParams:
   const editing = sp.template ? templates.find((x) => x.id === sp.template) : undefined;
   return (
     <>
-      <PageHead title="Compensation planning" subtitle="Merit, promotion and market increases in BooS-HR"
+      <PageHead title="Compensation planning" subtitle="Merit, promotion and market increases in BOSS-HR"
         actions={<><Link className="btn" href="/payroll/compensation/ranges">Pay ranges</Link><Link className="btn" href="/payroll/compensation/equity">Pay equity</Link></>} />
       <Card tight title="Plans">
         {plans.length === 0 ? <Empty title="No compensation plans yet" /> : (

@@ -1,5 +1,7 @@
 export * from "./payroll-run";
 export * from "./time";
+export * from "./geofence-math";
+export * from "./geofence";
 export * from "./lifecycle";
 export * from "./loans";
 export * from "./payroll-close";

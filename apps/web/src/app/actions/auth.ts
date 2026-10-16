@@ -78,7 +78,7 @@ export async function signIn(_prev: SignInState, formData: FormData): Promise<Si
   }
   if (!tenant.isActive) {
     await logLogin({ tenantId: tenant.id, email, ip, userAgent, success: false, outcome: "DISABLED" });
-    return { error: "This company's BooS-HR account is suspended. Contact your administrator." };
+    return { error: "This company's BOSS-HR account is suspended. Contact your administrator." };
   }
   const policy = await securityPolicy(tenant.id);
 

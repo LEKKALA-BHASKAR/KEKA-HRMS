@@ -8,6 +8,8 @@ import {
   shiftForDate, awolKeys, remoteWorkIssues, regularisationIssue,
 } from "@keka/time";
 import { type LeaveApprovalActor, manualDayValues } from "./leave-policy-math";
+import { DEFAULT_MAX_ACCURACY_M, geoRefusalMessage, formatDistance, type GeoFix, type GeoVerdict } from "./geofence-math";
+import { judgePunchLocation, recordGeoAttempt } from "./geofence";
 
 /**
  * Leave and attendance operations against the database.
@@ -65,6 +67,10 @@ export interface ResolvedTimePolicy {
   allowRemoteClockIn: boolean;
   remoteClockInNeedsApproval: boolean;
   requireGeofence: boolean;
+  /** A geo-fenced punch whose GPS fix is vaguer than this is refused. */
+  geofenceMaxAccuracyM: number;
+  /** A punch the geo-fence refuses may be sent for approval with a reason. */
+  geofenceExceptionAllowed: boolean;
   requireSelfie: boolean;
   allowMobileClockIn: boolean;
   allowHalfDayRemoteWork: boolean;
@@ -199,6 +205,8 @@ export async function resolveTimePolicy(employeeId: string, at: Date): Promise<R
     allowRemoteClockIn: policy?.allowRemoteClockIn ?? false,
     remoteClockInNeedsApproval: policy?.remoteClockInNeedsApproval ?? true,
     requireGeofence: policy?.requireGeofence ?? false,
+    geofenceMaxAccuracyM: policy?.geofenceMaxAccuracyM ?? DEFAULT_MAX_ACCURACY_M,
+    geofenceExceptionAllowed: policy?.geofenceExceptionAllowed ?? true,
     allowMobileClockIn: policy?.allowMobileClockIn ?? true,
     requireSelfie: policy?.requireSelfie ?? false,
     allowHalfDayRemoteWork: policy?.allowHalfDayRemoteWork ?? true,
@@ -957,20 +965,18 @@ export interface PunchInput {
   selfieUrl?: string | null;
   /** Reported GPS accuracy in metres, used as tolerance at the fence edge. */
   accuracyM?: number | null;
+  /** The device reported its location as simulated (mobile apps can tell). */
+  mocked?: boolean;
+  userAgent?: string | null;
+  /** The geo-fence refused this punch before; send it for approval with `comment` as the reason. */
+  geofenceException?: boolean;
 }
 
-/** Great-circle distance in metres. */
-export function distanceMetres(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
-  const R = 6_371_000, rad = Math.PI / 180;
-  const dLat = (b.lat - a.lat) * rad, dLng = (b.lng - a.lng) * rad;
-  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLng / 2) ** 2;
-  return 2 * R * Math.asin(Math.sqrt(h));
-}
-
-/** The largest GPS error we will give the benefit of the doubt for. */
-const MAX_ACCURACY_TOLERANCE_M = 100;
-
-export async function recordPunch(input: PunchInput): Promise<{ ok: boolean; message: string; pendingApproval?: boolean; requestId?: string }> {
+export async function recordPunch(input: PunchInput): Promise<{
+  ok: boolean; message: string; pendingApproval?: boolean; requestId?: string;
+  /** Why the geo-fence refused, and whether the punch may be sent for approval instead. */
+  geoOutcome?: string; exceptionAllowed?: boolean;
+}> {
   const at = input.at ?? new Date();
   const emp = await prisma.employee.findUniqueOrThrow({
     where: { id: input.employeeId }, select: { tenantId: true, status: true },
@@ -989,22 +995,42 @@ export async function recordPunch(input: PunchInput): Promise<{ ok: boolean; mes
     }
   }
   if (source === "MOBILE" && !policy.allowMobileClockIn) return { ok: false, message: "Mobile clock-in is not enabled for your attendance policy." };
-  // Geo-fence: web and mobile punches from inside the work location's radius,
-  // when the location has one set. A fix's own accuracy, up to a limit, is
-  // given as tolerance so someone at the door is not turned away.
-  if ((source === "WEB" || source === "MOBILE") && policy.requireGeofence) {
-    const office = await prisma.employee.findUnique({
-      where: { id: input.employeeId },
-      select: { location: { select: { name: true, latitude: true, longitude: true, geofenceRadiusM: true } } },
-    }).then((e) => e?.location);
-    if (office?.latitude != null && office.longitude != null && office.geofenceRadiusM) {
-      if (input.latitude == null || input.longitude == null) {
-        return { ok: false, message: "Your attendance policy needs your location to clock in. Allow location access and try again." };
-      }
-      const d = distanceMetres({ lat: input.latitude, lng: input.longitude }, { lat: Number(office.latitude), lng: Number(office.longitude) });
-      const slack = Math.min(Math.max(input.accuracyM ?? 0, 0), MAX_ACCURACY_TOLERANCE_M);
-      if (d - slack > office.geofenceRadiusM) {
-        return { ok: false, message: `You are about ${d >= 1000 ? `${(d / 1000).toFixed(1)} km` : `${Math.round(d)} m`} from ${office.name}. Clock in within ${office.geofenceRadiusM} m of the office, or use remote clock-in.` };
+  // Geo-fence: a web or mobile punch must come from inside a fence that
+  // applies to the employee — an assigned workplace, or their office
+  // location's own fence. Nothing to check against is a refusal, not a pass.
+  // Every checked attempt leaves an audit row, accepted or not.
+  const geoChecked = (source === "WEB" || source === "MOBILE") && policy.requireGeofence;
+  const fix: GeoFix | null = input.latitude != null && input.longitude != null
+    ? { lat: input.latitude, lng: input.longitude, accuracyM: input.accuracyM ?? null, mocked: !!input.mocked }
+    : null;
+  let geo: { verdict: GeoVerdict; mockSuspected: boolean } | null = null;
+  let geoException: string | null = null;
+  const audit = async (
+    outcome: "ACCEPTED" | "EXCEPTION_REQUESTED" | "REJECTED_DUPLICATE" | Extract<GeoVerdict, { ok: false }>["outcome"],
+    reason: string, links: { attendanceLogId?: string; attendanceRequestId?: string | null } = {},
+  ) => {
+    if (!geo) return;
+    await recordGeoAttempt({
+      tenantId: emp.tenantId, employeeId: input.employeeId, at, direction: input.direction, source, fix, outcome, reason,
+      fence: geo.verdict.ok ? geo.verdict.fence : geo.verdict.nearest, distanceM: geo.verdict.distanceM,
+      mockSuspected: geo.mockSuspected, ipAddress: input.ipAddress, userAgent: input.userAgent, ...links,
+    });
+  };
+  if (geoChecked) {
+    geo = await judgePunchLocation({ employeeId: input.employeeId, at, shiftId: policy.defaultShiftId, maxAccuracyM: policy.geofenceMaxAccuracyM, fix });
+    const v = geo.verdict;
+    if (!v.ok) {
+      const refusal = geoRefusalMessage(v, policy.geofenceMaxAccuracyM);
+      // Refused punches may go for approval instead, with a reason; a simulated location may not.
+      const exceptionAllowed = policy.geofenceExceptionAllowed && v.outcome !== "REJECTED_MOCK_LOCATION";
+      const reason = input.comment?.trim();
+      if (input.geofenceException && exceptionAllowed && reason) {
+        const where = v.nearest && v.distanceM != null ? ` (about ${formatDistance(v.distanceM)} from ${v.nearest.name})` : "";
+        geoException = `Clock-${input.direction === 0 ? "in" : "out"} outside the geo-fence${where}: ${reason}`;
+      } else {
+        const message = input.geofenceException && exceptionAllowed ? "Say why you are clocking in outside your workplace." : refusal;
+        await audit(v.outcome, message);
+        return { ok: false, message, geoOutcome: v.outcome, exceptionAllowed };
       }
     }
   }
@@ -1030,30 +1056,34 @@ export async function recordPunch(input: PunchInput): Promise<{ ok: boolean; mes
     },
   });
   if (near) {
+    await audit("REJECTED_DUPLICATE", "Already recorded a moment ago.");
     return { ok: false, message: "Already recorded a moment ago." };
   }
 
   const local = new Date(`${localDateKey(at, policy.tzOffset)}T00:00:00Z`);
-  const held = source === "REMOTE" && policy.remoteClockInNeedsApproval;
+  const holdType = source === "REMOTE" && policy.remoteClockInNeedsApproval ? "REMOTE_CLOCK_IN" as const
+    : geoException ? "GEOFENCE_EXCEPTION" as const
+    : null;
+  const held = holdType !== null;
 
-  // A day's remote punches travel together as one REMOTE_CLOCK_IN request,
-  // so the approver decides the day, not each punch.
+  // A day's held punches travel together as one request (REMOTE_CLOCK_IN, or
+  // GEOFENCE_EXCEPTION), so the approver decides the day, not each punch.
   let requestId: string | null = null;
   if (held) {
     const open = await prisma.attendanceRequest.findFirst({
-      where: { employeeId: input.employeeId, type: "REMOTE_CLOCK_IN", status: "PENDING", fromDate: local },
+      where: { employeeId: input.employeeId, type: holdType, status: "PENDING", fromDate: local },
       select: { id: true },
     });
     requestId = open?.id ?? (await prisma.attendanceRequest.create({
       data: {
-        tenantId: emp.tenantId, employeeId: input.employeeId, type: "REMOTE_CLOCK_IN",
-        fromDate: local, toDate: local, reason: input.comment?.trim() || "Remote clock-in",
+        tenantId: emp.tenantId, employeeId: input.employeeId, type: holdType,
+        fromDate: local, toDate: local, reason: geoException ?? (input.comment?.trim() || "Remote clock-in"),
       },
       select: { id: true },
     })).id;
   }
 
-  await prisma.attendanceLog.create({
+  const log = await prisma.attendanceLog.create({
     data: {
       tenantId: emp.tenantId, employeeId: input.employeeId,
       timestamp: at, direction: input.direction, source,
@@ -1064,12 +1094,20 @@ export async function recordPunch(input: PunchInput): Promise<{ ok: boolean; mes
       status: held ? "PENDING" : "VALID",
       attendanceRequestId: requestId,
     },
+    select: { id: true },
   });
+  if (geo?.verdict.ok) {
+    await audit("ACCEPTED", `Inside ${geo.verdict.fence.name}, ${formatDistance(geo.verdict.distanceM)} from its centre`, { attendanceLogId: log.id });
+  } else if (geoException) {
+    await audit("EXCEPTION_REQUESTED", geoException, { attendanceLogId: log.id, attendanceRequestId: requestId });
+  }
 
   if (held) {
     return {
       ok: true, pendingApproval: true, requestId: requestId!,
-      message: `${input.direction === 0 ? "Clocked in" : "Clocked out"} remotely — awaiting your manager's approval.`,
+      message: holdType === "GEOFENCE_EXCEPTION"
+        ? `${input.direction === 0 ? "Clock-in" : "Clock-out"} outside your workplace sent to your manager for approval. It counts once approved.`
+        : `${input.direction === 0 ? "Clocked in" : "Clocked out"} remotely — awaiting your manager's approval.`,
     };
   }
   await reprocessRange(input.employeeId, local, local);
@@ -1525,8 +1563,8 @@ export async function decideAttendanceRequest(opts: {
         ],
       });
     }
-    // A remote clock-in day: its held punches count, or never will.
-    if (req.type === "REMOTE_CLOCK_IN") {
+    // A remote clock-in or geo-fence exception day: its held punches count, or never will.
+    if (req.type === "REMOTE_CLOCK_IN" || req.type === "GEOFENCE_EXCEPTION") {
       await tx.attendanceLog.updateMany({
         where: { attendanceRequestId: req.id, status: "PENDING" },
         data: { status: opts.decision === "APPROVE" ? "VALID" : "REJECTED" },

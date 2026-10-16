@@ -1,0 +1,117 @@
+// ============================================================================
+//  Geo-fenced attendance
+//  Workplaces drawn as a circle on the map, who may punch at each, and an
+//  audit row for every punch the geo-fence checked — accepted or not.
+//  The office Location's own latitude/longitude/radius (01-org) still counts
+//  as a fence for the people based there.
+// ============================================================================
+
+enum GeofenceKind {
+  OFFICE
+  BRANCH
+  WAREHOUSE
+  PROJECT_SITE
+  CLIENT_SITE
+  OTHER
+}
+
+/// Who a fence applies to. The target is an employee, department, business
+/// unit, location, shift or — for TEAM — the manager whose direct reports it
+/// covers; EVERYONE uses "*".
+enum GeofenceScope {
+  EVERYONE
+  EMPLOYEE
+  DEPARTMENT
+  BUSINESS_UNIT
+  LOCATION
+  SHIFT
+  TEAM
+}
+
+enum GeoPunchOutcome {
+  ACCEPTED
+  /// Refused by the fence, then sent for approval with a reason.
+  EXCEPTION_REQUESTED
+  REJECTED_OUTSIDE
+  REJECTED_NO_LOCATION
+  REJECTED_INACCURATE
+  /// Geo-fencing is required but no fence applies to the employee.
+  REJECTED_NO_GEOFENCE
+  REJECTED_MOCK_LOCATION
+  REJECTED_DUPLICATE
+}
+
+model Geofence {
+  id        String       @id @default(cuid())
+  tenantId  String
+  tenant    Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  name      String
+  kind      GeofenceKind @default(OFFICE)
+  address   String?
+  latitude  Decimal      @db.Decimal(10, 7)
+  longitude Decimal      @db.Decimal(10, 7)
+  radiusM   Int
+  /// An inactive fence keeps its assignments but admits no punches.
+  isActive  Boolean      @default(true)
+  createdBy String?
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  assignments GeofenceAssignment[]
+
+  @@unique([tenantId, name])
+  @@index([tenantId, isActive])
+  @@map("geofences")
+}
+
+model GeofenceAssignment {
+  id         String        @id @default(cuid())
+  tenantId   String
+  geofenceId String
+  geofence   Geofence      @relation(fields: [geofenceId], references: [id], onDelete: Cascade)
+  scope      GeofenceScope
+  /// Never null, so the unique index holds (Postgres treats NULLs as distinct).
+  targetId   String
+  createdBy  String?
+  createdAt  DateTime      @default(now())
+
+  @@unique([geofenceId, scope, targetId])
+  @@index([tenantId, scope, targetId])
+  @@map("geofence_assignments")
+}
+
+/// One row per geo-fence-checked punch attempt. Coordinates are kept only as
+/// long as the attendance policy's retention allows (scripts/jobs.ts).
+model GeoPunchAttempt {
+  id            String          @id @default(cuid())
+  tenantId      String
+  tenant        Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  employeeId    String
+  employee      Employee        @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  at            DateTime        @default(now())
+  /// 0 = IN, 1 = OUT.
+  direction     Int
+  source        CaptureSource
+  latitude      Decimal?        @db.Decimal(10, 7)
+  longitude     Decimal?        @db.Decimal(10, 7)
+  accuracyM     Int?
+  outcome       GeoPunchOutcome
+  reason        String
+  /// The fence the punch fell inside, or the nearest one when it did not.
+  /// No foreign key: the audit outlives a deleted fence, so its name is kept too.
+  geofenceId    String?
+  geofenceName  String?
+  distanceM     Int?
+  /// The device reported a simulated location, or the move since the last
+  /// attempt was faster than travel allows.
+  mockSuspected Boolean         @default(false)
+  attendanceLogId     String?
+  attendanceRequestId String?
+  ipAddress     String?
+  userAgent     String?
+
+  @@index([tenantId, at])
+  @@index([tenantId, outcome, at])
+  @@index([employeeId, at])
+  @@map("geo_punch_attempts")
+}

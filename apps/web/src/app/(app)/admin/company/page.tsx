@@ -10,7 +10,7 @@ import {
   saveCompanyProfileAction, saveFiscalYearAction, deleteFiscalYearAction, saveWorkingRulesAction, saveChangeApprovalSettingAction,
 } from "@/app/actions/core-hr-depth";
 
-export const metadata = { title: "Company setup — BooS-HR" };
+export const metadata = { title: "Company setup — BOSS-HR" };
 
 const P = PERMISSIONS;
 const TABS = { profile: "Company profile", years: "Fiscal years", rules: "Working rules", approvals: "Change approval" } as const;

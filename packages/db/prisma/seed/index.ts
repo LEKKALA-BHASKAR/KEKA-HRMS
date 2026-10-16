@@ -21,6 +21,7 @@ import { seedProjects } from "./projects";
 import { seedSelfService } from "./self-service";
 import { seedFinances } from "./finances";
 import { seedToday } from "./today";
+import { seedGeofences } from "./geofence";
 import { seedEngageLearn } from "./engage-learn";
 import { seedProbation } from "./probation";
 import { seedAccountingOpening, seedAccountingActivity } from "./accounting";
@@ -40,7 +41,7 @@ function log(step: string, detail = "") {
 }
 
 async function main() {
-  console.log("\nSeeding BooS-HR platform\n" + "-".repeat(64));
+  console.log("\nSeeding BOSS-HR platform\n" + "-".repeat(64));
 
   // ---------------------------------------------------------------------
   //  Reference data (tenant-independent statutory tables)
@@ -899,6 +900,9 @@ async function main() {
 
   const td = await seedToday(prisma, { tenantId: tenant.id });
   log("Today", td.skipped ? "outside the demo year — left as seeded" : `attendance brought up to ${td.today}: ${td.punches} punches, ${td.days} days processed; leave, WFH, on-duty and a birthday today`);
+
+  const gf = await seedGeofences(prisma, { tenantId: tenant.id });
+  log("Geo-fencing", `${gf.fences} workplaces, ${gf.assignments} assignments; ${gf.onPolicy} employees (Suresh Babu, Shreya Banerjee) on the geo-fenced policy`);
 
   // ---------------------------------------------------------------------
   //  Summary

@@ -66,15 +66,18 @@ export type ConfigSection = keyof typeof CONFIG_SECTIONS;
 export const CONFIG_ENVIRONMENTS = ["PRODUCTION", "SANDBOX", "UAT", "TEMPLATE"] as const;
 export const CONFIG_FORMAT_VERSION = 1;
 
-export interface ConfigPayload { format: "boos-hr-config"; version: number; exportedAt: string; sections: Partial<Record<ConfigSection, unknown>> }
+/** Exports made before the brand was spelled BOSS carry the old marker; both are accepted on import. */
+export const LEGACY_CONFIG_FORMATS = ["boos-hr-config"];
+
+export interface ConfigPayload { format: "boss-hr-config"; version: number; exportedAt: string; sections: Partial<Record<ConfigSection, unknown>> }
 
 /** Check an uploaded configuration file before it is applied. */
 export function validateConfigPayload(raw: unknown): { ok: true; payload: ConfigPayload } | { ok: false; issues: string[] } {
   const issues: string[] = [];
-  if (!raw || typeof raw !== "object") return { ok: false, issues: ["The file is not a BooS-HR configuration export."] };
+  if (!raw || typeof raw !== "object") return { ok: false, issues: ["The file is not a BOSS-HR configuration export."] };
   const p = raw as Record<string, unknown>;
-  if (p.format !== "boos-hr-config") issues.push("The file is not a BooS-HR configuration export.");
-  if (typeof p.version !== "number" || p.version > CONFIG_FORMAT_VERSION) issues.push("The file was made by a newer version of BooS-HR.");
+  if (p.format !== "boss-hr-config" && !LEGACY_CONFIG_FORMATS.includes(String(p.format))) issues.push("The file is not a BOSS-HR configuration export.");
+  if (typeof p.version !== "number" || p.version > CONFIG_FORMAT_VERSION) issues.push("The file was made by a newer version of BOSS-HR.");
   const sections = p.sections;
   if (!sections || typeof sections !== "object") issues.push("The file has no settings in it.");
   else {

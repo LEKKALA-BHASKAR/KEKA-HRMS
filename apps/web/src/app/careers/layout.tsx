@@ -28,7 +28,7 @@ export default async function CareersLayout({ children }: { children: ReactNode 
   return (
     <div style={{ minHeight: "100vh", background: "var(--bg, #f7f7f8)", ...brand, ...a11y }} data-careers-a11y={[config.highContrast && "contrast", config.largeText && "large", config.reduceMotion && "calm"].filter(Boolean).join(" ") || undefined}>
       {config.reduceMotion ? <style>{"[data-careers-a11y~='calm'] *{animation:none!important;transition:none!important;scroll-behavior:auto!important}"}</style> : null}
-      {config.analyticsTagId ? <meta name="boos-analytics-tag" content={config.analyticsTagId} /> : null}
+      {config.analyticsTagId ? <meta name="boss-analytics-tag" content={config.analyticsTagId} /> : null}
       <a href="#careers-main" className="sr-only" style={{ position: "absolute", left: -10000 }} data-testid="skip-link">Skip to content</a>
       <header style={{ background: "#fff", borderBottom: `3px solid ${primary ?? "var(--border, #e4e4e7)"}` }}>
         <div style={{ maxWidth: 880, margin: "0 auto", padding: "16px", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>

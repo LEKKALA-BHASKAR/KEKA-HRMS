@@ -14,7 +14,7 @@ import {
 } from "@/app/actions/hr-ops";
 import { saveDocumentRequestTypeAction, decideDocumentRequestAction, requestDataCorrectionAction } from "@/app/actions/self-service-depth";
 
-export const metadata = { title: "HR operations — BooS-HR" };
+export const metadata = { title: "HR operations — BOSS-HR" };
 
 const P = PERMISSIONS;
 const TABS = { mass: "Mass update", checklists: "HR checklists", documents: "Letter requests", corrections: "Data corrections", searches: "People searches" } as const;

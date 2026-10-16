@@ -22,13 +22,17 @@ const config: NextConfig = {
   // The dev-only Next badge defaults to bottom-left, on top of the user menu.
   devIndicators: { position: "bottom-right" },
   async headers() {
+    // Geo-fence maps load tiles from OpenStreetMap unless a tile server is
+    // configured; "{s}" subdomains become a wildcard host.
+    const tileTemplate = process.env.NEXT_PUBLIC_MAP_TILE_URL || "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+    const tileHost = (/^(https:\/\/[^/]+)/.exec(tileTemplate)?.[1] ?? "https://tile.openstreetmap.org").replace("{s}", "*");
     // Next inlines its bootstrap scripts, so script-src needs 'unsafe-inline'
     // until nonces are wired through; everything else is locked to self.
     const csp = [
       "default-src 'self'",
       `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "production" ? "" : " 'unsafe-eval'"}`,
       "style-src 'self' 'unsafe-inline'",
-      "img-src 'self' data: blob:",
+      `img-src 'self' data: blob: ${tileHost}`,
       "font-src 'self' data:",
       "connect-src 'self'",
       // Course videos: YouTube's privacy-enhanced player only.

@@ -1,5 +1,5 @@
 // ============================================================================
-//  BooS-HR — Workforce: job architecture and positions, workforce planning
+//  BOSS-HR — Workforce: job architecture and positions, workforce planning
 //  and budgeting, contingent workforce
 // ============================================================================
 //  Job architecture: JobFamily (nested) × JobLevel → JobProfile (the job

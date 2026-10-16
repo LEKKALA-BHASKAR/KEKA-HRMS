@@ -7,7 +7,7 @@ import { MODULES } from "@keka/rbac";
 import { PlatformShell } from "./_shell";
 import s from "./platform.module.css";
 
-export const metadata = { title: "Companies — BooS-HR Platform" };
+export const metadata = { title: "Companies — BOSS-HR Platform" };
 
 const date = (d: Date | null) => (d ? d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "Never");
 
@@ -25,7 +25,7 @@ export default async function PlatformHome({ searchParams }: { searchParams: Pro
       <div className="page-head">
         <div className="page-title-group">
           <h1>Companies</h1>
-          <div className="page-subtitle">Every company on BooS-HR. Open one to change its plan, modules, admins or status.</div>
+          <div className="page-subtitle">Every company on BOSS-HR. Open one to change its plan, modules, admins or status.</div>
         </div>
         <Link href="/platform/companies/new" className="btn primary">Onboard a company</Link>
       </div>

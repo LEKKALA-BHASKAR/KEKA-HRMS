@@ -32,7 +32,7 @@ export default async function MyBenefitsPage() {
   const pendingExc = new Set(exceptions.filter((x) => x.status === "PENDING").map((x) => x.planId));
   return (
     <>
-      <PageHead title="Benefits" subtitle="Your insurance and retirement cover in BooS-HR" />
+      <PageHead title="Benefits" subtitle="Your insurance and retirement cover in BOSS-HR" />
       {windows.length === 0 ? <Callout title="Enrolment is closed">You can enrol during open enrolment, in your first 30 days, or within 30 days of a life event such as marriage or a birth.</Callout> : (
         windows.map((w) => (
           <Card key={w.id} title={w.name} description={`Open until ${formatDate(w.closesOn)}. Choose cover for each plan or waive it.`}>

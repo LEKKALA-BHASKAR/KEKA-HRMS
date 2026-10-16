@@ -6,7 +6,7 @@ import { tenantFromHost, hostSubdomain } from "@/lib/tenant-host";
 import { SSO_ERRORS } from "../auth/sso/_lib";
 import { SignInForm } from "./form";
 
-export const metadata = { title: "Sign in — BooS-HR" };
+export const metadata = { title: "Sign in — BOSS-HR" };
 
 
 export default async function SignInPage({ searchParams }: { searchParams: Promise<{ next?: string | string[]; sso?: string }> }) {
@@ -17,8 +17,8 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
   const tenant = await tenantFromHost({ includeSuspended: true });
   const sub = await hostSubdomain();
   // An address no company owns, or a suspended company: say so instead of offering a form that cannot work.
-  const blocked = sub && !tenant ? "There is no BooS-HR company at this address. Check the link your administrator sent you."
-    : tenant && !tenant.isActive ? `${tenant.name}'s BooS-HR account is suspended${tenant.suspendedReason ? `: ${tenant.suspendedReason}` : "."} Contact your administrator.`
+  const blocked = sub && !tenant ? "There is no BOSS-HR company at this address. Check the link your administrator sent you."
+    : tenant && !tenant.isActive ? `${tenant.name}'s BOSS-HR account is suspended${tenant.suspendedReason ? `: ${tenant.suspendedReason}` : "."} Contact your administrator.`
     : null;
   const conn = tenant?.isActive ? await prisma.ssoConnection.findUnique({ where: { tenantId: tenant.id }, select: { enabled: true, enforced: true, providerName: true } }) : null;
   const ssoError = sp.sso && sp.sso in SSO_ERRORS ? SSO_ERRORS[sp.sso as keyof typeof SSO_ERRORS] : null;

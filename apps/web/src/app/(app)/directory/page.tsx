@@ -13,7 +13,7 @@ import { DirectoryFilters } from "./filters";
 import { CardMenu } from "./card-menu";
 import s from "./directory.module.css";
 
-export const metadata = { title: "Employee Directory — BooS-HR" };
+export const metadata = { title: "Employee Directory — BOSS-HR" };
 
 const PAGE_SIZE = 60;
 const MAX_SHOWN = 3000;

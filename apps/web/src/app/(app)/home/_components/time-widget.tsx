@@ -5,6 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import { useForm } from "@/components/form";
 import { clockAction } from "@/app/actions/time";
 import { IconChevronDown } from "@/components/icons";
+import type { ClockGeo } from "@/lib/clock-geo";
+import { ClockCapture, GeoException } from "../../_time/clock-capture";
 import d from "../dash.module.css";
 
 const parts = (date: Date) => {
@@ -24,9 +26,10 @@ export function LiveTime({ initialIso }: { initialIso: string }) {
 /**
  * Web Clock-In / Clock-out with Keka's "Other" menu (Remote Clock-In, Work
  * From Home, On Duty). Clocking out asks once more, showing time since the
- * last clock-in. Punches go through Me → Attendance's own action.
+ * last clock-in. Punches go through Me → Attendance's own action, carrying
+ * the device's location when the policy geo-fences clock-in.
  */
-export function ClockControls({ clockedIn, sinceIso }: { clockedIn: boolean; sinceIso: string | null }) {
+export function ClockControls({ clockedIn, sinceIso, geo = null }: { clockedIn: boolean; sinceIso: string | null; geo?: ClockGeo | null }) {
   const [state, action, pending] = useForm(clockAction);
   const [confirm, setConfirm] = useState(false);
   const [menu, setMenu] = useState(false);
@@ -42,24 +45,35 @@ export function ClockControls({ clockedIn, sinceIso }: { clockedIn: boolean; sin
 
   const since = sinceIso ? Math.max(0, Date.now() - new Date(sinceIso).getTime()) : 0;
   const sinceLabel = `${Math.floor(since / 3_600_000)}h${since % 3_600_000 >= 60_000 ? ` ${Math.floor((since % 3_600_000) / 60_000)}m` : ""}`;
+  const capture = geo?.requireLocation
+    ? <ClockCapture locate selfie={false} fences={geo.fences} maxAccuracyM={geo.maxAccuracyM} compact />
+    : null;
+  const exception = !state.ok && state.data?.exceptionAllowed ? <GeoException key={state.message} direction={clockedIn ? "out" : "in"} /> : null;
 
   return (
     <div className={d.timeBtns} ref={menuRef}>
       {clockedIn && confirm ? (
         <form action={action} style={{ display: "contents" }}>
           <input type="hidden" name="direction" value="out" />
+          {capture}
           <button type="submit" className={`${d.wBtn} ${d.out}`} disabled={pending}>{pending ? "Recording…" : "Clock-out"}</button>
           <button type="button" className={d.wBtn} onClick={() => setConfirm(false)} disabled={pending}>Cancel</button>
           <span className={d.since}><strong>{sinceLabel}:</strong> Since Last Login</span>
+          {exception}
         </form>
       ) : (
         <>
-          {clockedIn ? (
+          {geo?.requireSelfie ? (
+            // A selfie needs the camera form on Me › Attendance.
+            <Link className={`${d.wBtn}${clockedIn ? ` ${d.out}` : ""}`} href="/me/attendance">{clockedIn ? "Clock-out" : "Web Clock-In"}</Link>
+          ) : clockedIn ? (
             <button type="button" className={`${d.wBtn} ${d.out}`} onClick={() => setConfirm(true)}>Clock-out</button>
           ) : (
             <form action={action} style={{ display: "contents" }}>
               <input type="hidden" name="direction" value="in" />
+              {capture}
               <button type="submit" className={d.wBtn} disabled={pending}>{pending ? "Recording…" : "Web Clock-In"}</button>
+              {exception}
             </form>
           )}
           <button type="button" className={d.wBtn} aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu((m) => !m)}>

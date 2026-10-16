@@ -5,7 +5,7 @@ import { requireViewer } from "@/lib/context";
 import { managedTeam } from "@/lib/core-hr";
 import { PageHead, Card, Badge, Empty } from "@/components/ui";
 
-export const metadata = { title: "Team activity — BooS-HR" };
+export const metadata = { title: "Team activity — BOSS-HR" };
 
 /**
  * My Team › Activity: the last 30 days of changes to my team's records

@@ -541,7 +541,7 @@ async function main() {
     check("An employee cannot open time settings", await denied(() => settings(sp({ tab: "kiosks" }))) || !/Smoke kiosk/.test(await html(await settings(sp({ tab: "kiosks" })))));
     const kPage = (await import("../apps/web/src/app/kiosk/[token]/page")).default;
     const kp = await html(await kPage({ params: Promise.resolve({ token: newToken }) }));
-    check("The kiosk page renders for a valid link", /Smoke kiosk/.test(kp) && /BooS-HR/.test(kp));
+    check("The kiosk page renders for a valid link", /Smoke kiosk/.test(kp) && /BOSS-HR/.test(kp));
     const kBad = await html(await kPage({ params: Promise.resolve({ token: "not-a-real-token" }) }));
     check("…and says so for an invalid one", /not valid/.test(kBad));
   } finally {

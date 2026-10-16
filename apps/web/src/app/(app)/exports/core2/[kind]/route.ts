@@ -349,7 +349,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ kind
     if (!can(viewer, P.ORG_SETTINGS_MANAGE)) return new NextResponse("Forbidden.", { status: 403 });
     const payload = await captureConfig(viewer.tenantId);
     await audit(viewer, kind, "Exported the configuration (JSON)");
-    return new NextResponse(JSON.stringify(payload, null, 2), { headers: { "Content-Type": "application/json; charset=utf-8", "Content-Disposition": `attachment; filename="boos-hr-configuration-${stamp}.json"`, "Cache-Control": "no-store" } });
+    return new NextResponse(JSON.stringify(payload, null, 2), { headers: { "Content-Type": "application/json; charset=utf-8", "Content-Disposition": `attachment; filename="boss-hr-configuration-${stamp}.json"`, "Cache-Control": "no-store" } });
   }
   // A blank import template for one kind of reference data.
   if (kind === "reference-template") {

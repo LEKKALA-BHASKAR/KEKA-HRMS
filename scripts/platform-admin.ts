@@ -1,5 +1,5 @@
 /**
- * Create a BooS-HR platform admin, or reset one's password, from the server.
+ * Create a BOSS-HR platform admin, or reset one's password, from the server.
  * This is how the first person gets into /platform; after that, admins add
  * each other from the panel's "Platform team" page.
  *

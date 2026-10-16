@@ -1,5 +1,5 @@
 // ============================================================================
-//  BooS-HR — Core HR depth, second pass: configuration snapshots (export,
+//  BOSS-HR — Core HR depth, second pass: configuration snapshots (export,
 //  import, checkpoints and rollback), branding profiles, country
 //  availability, status catalog and master dictionaries; org hierarchy
 //  extras (business functions, unit metadata, policy packs, org snapshots,
@@ -579,7 +579,7 @@ model NomineeAllocation {
 //  Employee self-service: preferences, privacy, ID cards
 // ---------------------------------------------------------------------------
 
-/// A person's own preferences: how they want to hear from BooS-HR, which
+/// A person's own preferences: how they want to hear from BOSS-HR, which
 /// categories they mute, manager digests, accessibility, and their own
 /// dashboard choices.
 model UserPreference {

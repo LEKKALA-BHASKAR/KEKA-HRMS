@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { getPlatformAdmin } from "@/lib/platform/session";
 import { PlatformSignInForm } from "./form";
 
-export const metadata = { title: "Platform sign in — BooS-HR" };
+export const metadata = { title: "Platform sign in — BOSS-HR" };
 
 export default async function PlatformSignInPage({ searchParams }: { searchParams: Promise<{ changed?: string }> }) {
   if (await getPlatformAdmin()) redirect("/platform");

@@ -63,7 +63,7 @@ export default async function BenefitsAdminPage({ searchParams }: { searchParams
   ];
   return (
     <>
-      <PageHead title="Benefits" subtitle="Plans, enrolment windows and eligibility for BooS-HR benefits"
+      <PageHead title="Benefits" subtitle="Plans, enrolment windows and eligibility for BOSS-HR benefits"
         actions={<><Link className="btn" href="/payroll/benefits/enrolment">Enrolments &amp; payroll</Link><Link className="btn" href="/payroll/benefits/reports">Reports</Link></>} />
       <div className="grid grid-4" style={{ marginBottom: 12 }}>
         <Stat label="Active plans" value={active.length} meta={`${plans.filter((p) => p.status === "PENDING_APPROVAL").length} awaiting approval`} />

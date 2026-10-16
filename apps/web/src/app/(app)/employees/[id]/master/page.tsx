@@ -12,7 +12,7 @@ import { SpecForm, SpecDisclosure, ActionButton } from "@/components/spec-form";
 import { saveProfileExtraAction, changeNationalityAction, saveEmployeeIdentifierAction, deleteEmployeeIdentifierAction } from "@/app/actions/core2-people";
 import { setEmployeeStatusTagAction } from "@/app/actions/core2-setup";
 
-export const metadata = { title: "Master data — BooS-HR" };
+export const metadata = { title: "Master data — BOSS-HR" };
 
 const P = PERMISSIONS;
 

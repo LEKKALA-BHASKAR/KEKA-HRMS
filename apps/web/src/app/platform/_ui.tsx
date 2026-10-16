@@ -17,7 +17,7 @@ export function PlatformNav({ name }: { name: string }) {
   );
   return (
     <header className={s.top}>
-      <Link href="/platform" className={s.brand}>BooS-HR<span>Platform</span></Link>
+      <Link href="/platform" className={s.brand}>BOSS-HR<span>Platform</span></Link>
       <nav className={s.nav} aria-label="Platform">
         {link("/platform", "Companies", (p) => p === "/platform" || p.startsWith("/platform/companies"))}
         {link("/platform/team", "Platform team")}

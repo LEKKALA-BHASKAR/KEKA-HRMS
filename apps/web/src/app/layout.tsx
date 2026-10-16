@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "BooS-HR — HR & Payroll",
+  title: "BOSS-HR — HR & Payroll",
   description: "Multi-tenant HR and payroll platform with Indian statutory compliance",
 };
 

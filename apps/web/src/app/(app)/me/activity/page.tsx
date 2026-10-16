@@ -5,10 +5,10 @@ import { requireViewer } from "@/lib/context";
 import { PageHead, Card, Badge, Empty } from "@/components/ui";
 import { SubTabs } from "@/components/subtabs";
 
-export const metadata = { title: "My activity — BooS-HR" };
+export const metadata = { title: "My activity — BOSS-HR" };
 
 /**
- * Everything I did in BooS-HR, and every change someone else made to my
+ * Everything I did in BOSS-HR, and every change someone else made to my
  * record — who, when and what — for the last 90 days.
  */
 export default async function MyActivityPage({ searchParams }: { searchParams: Promise<{ view?: string }> }) {

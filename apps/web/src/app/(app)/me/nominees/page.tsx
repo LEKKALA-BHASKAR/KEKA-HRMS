@@ -6,7 +6,7 @@ import { PageHead, Card, Empty, Callout } from "@/components/ui";
 import { GridForm } from "@/components/grid-form";
 import { saveNomineeSharesAction } from "@/app/actions/core2-people";
 
-export const metadata = { title: "My nominees — BooS-HR" };
+export const metadata = { title: "My nominees — BOSS-HR" };
 
 /**
  * Who receives each benefit if something happens to me, and in what share:

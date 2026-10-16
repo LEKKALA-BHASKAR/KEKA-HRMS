@@ -156,7 +156,7 @@ export async function createErCase(input: NewErCase): Promise<R & { id?: string;
       },
     });
     if (owner) await grant(tx, t, c.id, owner, "OWNER", input.createdByUserId ?? null);
-    await note(tx, t, c.id, "SYSTEM", `${ER_KINDS[input.kind as keyof typeof ER_KINDS]} ${anonymous ? "reported anonymously" : input.source === "WEB" ? "raised by the employee" : "logged by HR"}`, anonymous ? null : input.createdByUserId ?? null, anonymous ? "Anonymous" : "BooS-HR");
+    await note(tx, t, c.id, "SYSTEM", `${ER_KINDS[input.kind as keyof typeof ER_KINDS]} ${anonymous ? "reported anonymously" : input.source === "WEB" ? "raised by the employee" : "logged by HR"}`, anonymous ? null : input.createdByUserId ?? null, anonymous ? "Anonymous" : "BOSS-HR");
     return c;
   });
   const managers = await usersWithPermission(t, ER_MANAGE);

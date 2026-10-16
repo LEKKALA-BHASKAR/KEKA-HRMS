@@ -1,0 +1,54 @@
+.map {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--surface-sunken);
+  /* Leaflet's panes sit at z-index 400+; keep them under the app's menus and modals. */
+  position: relative;
+  z-index: 0;
+  isolation: isolate;
+}
+
+/* Leaflet draws fences as SVG; CSS (unlike SVG attributes) can read the theme's variables. */
+.fence {
+  stroke: var(--brand-600);
+  fill: var(--brand-400);
+  fill-opacity: 0.18;
+  transition: fill-opacity 160ms ease;
+}
+.fence:hover { fill-opacity: 0.28; }
+.inactive {
+  stroke: var(--text-subtle);
+  fill: var(--text-subtle);
+  stroke-dasharray: 6 6;
+}
+
+.pinWrap { background: none; border: 0; }
+.pin {
+  display: block;
+  width: 24px;
+  height: 24px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  background: var(--brand-600);
+  border: 2px solid #fff;
+  box-shadow: var(--shadow-sm);
+}
+
+.inside { stroke: #fff; fill: var(--success); fill-opacity: 1; }
+.outside { stroke: #fff; fill: var(--danger); fill-opacity: 1; }
+.you {
+  stroke: #fff;
+  fill: var(--info);
+  fill-opacity: 1;
+  animation: pulse 1.6s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { stroke-width: 2; }
+  50% { stroke-width: 6; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .you { animation: none; }
+  .fence { transition: none; }
+}

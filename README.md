@@ -258,6 +258,41 @@ A reporting manager reviews but cannot decide.
 `scripts/smoke-probation.ts` drives all of it through the real actions and the job, then
 restores the seeded probations exactly. **42 checks**, rerunnable.
 
+## Geo-fenced attendance
+
+Employees on a geo-fenced attendance policy can clock in from the web or mobile app only from
+inside a workplace assigned to them. The server enforces it; the screen only gives guidance.
+
+- **Workplaces** — *Time › Geo-fencing*: offices, branches, warehouses, project and client sites,
+  each placed on a map (click, drag the pin, use your current location, or type coordinates) with a
+  radius of 25 m – 10 km. An office location's own coordinates still count as a fence for its staff.
+- **Who may clock in where** — assign a workplace to everyone, a department, business unit,
+  location, shift, a manager's team, or individual employees. Anyone covered by several may use any.
+- **Rules** — on the attendance policy: *Web and mobile clock-in only inside an assigned geo-fence*,
+  the GPS accuracy required (default 100 m), whether a refused punch may be sent for approval, and
+  how long location records are kept (default 180 days).
+- **Never silently accepted** — no workplace assigned, no location, a fix vaguer than the threshold,
+  a device-reported simulated location, or a fix outside every fence is refused with a reason. At
+  the edge, the fix's own accuracy is the tolerance. Kiosk and biometric punches are not fenced.
+- **Exceptions** — a refused punch can be sent with a reason; it is held as a *geo-fence exception*
+  request and counts once the manager approves it under *Time › Approvals*.
+- **Audit** — every checked attempt, accepted or not, is kept with its coordinates, accuracy,
+  nearest workplace and distance; *Time › Geo-fencing › Attempts log* filters and exports it (the
+  export is itself audited). `tsx scripts/jobs.ts geo-retention` (part of `nightly`) deletes
+  attempts past retention. A jump from the previous fix faster than 300 km/h is flagged for review.
+- **Who sees what** — attendance managers configure; anyone whose attendance view reaches beyond
+  themselves (HR, or a manager for their team) sees the dashboard and log for those people only.
+
+Browser GPS can be spoofed: treat a fence as strong evidence, not proof, of presence. Only native
+apps can report a mock location (the `mocked` field). Maps use OpenStreetMap's tile servers, which
+are not meant for production traffic: set `NEXT_PUBLIC_MAP_TILE_URL` to your tile provider (the
+content-security policy follows it).
+
+Tests: `packages/services/test/geofence.test.ts` (31 unit tests of the rules) and
+`scripts/smoke-geofence.ts` (configuration, tenant isolation, every outcome, exceptions, audit,
+export scoping, retention). `npm run db:seed` adds a workplace for each Acme office, a client site
+for Customer Success, and puts Shreya Banerjee and Suresh Babu on the geo-fenced policy.
+
 ## Known limitations
 
 - **Statutory reference tables need verification before go-live.** PT slabs, LWF rules and

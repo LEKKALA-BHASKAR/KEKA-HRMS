@@ -6,7 +6,7 @@ import { PageHead, Card, Badge, Empty, Progress, Callout } from "@/components/ui
 import { SpecForm } from "@/components/spec-form";
 import { saveProfileExtraAction } from "@/app/actions/core2-people";
 
-export const metadata = { title: "Complete my profile — BooS-HR" };
+export const metadata = { title: "Complete my profile — BOSS-HR" };
 
 /** Where each missing item is filled in. */
 const WHERE: Record<string, { href: string; hint: string }> = {

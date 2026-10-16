@@ -73,7 +73,7 @@ export async function captureConfig(tenantId: string): Promise<ConfigPayload> {
     slaPolicies: slas.map((s) => ({ transactionType: s.transactionType, targetHours: s.targetHours })),
     completenessRules: completeness.map((c) => ({ field: c.field, workerType: c.workerTypeId ? wt.get(c.workerTypeId) ?? null : null, severity: c.severity, isActive: c.isActive })),
   };
-  return { format: "boos-hr-config", version: CONFIG_FORMAT_VERSION, exportedAt: new Date().toISOString(), sections };
+  return { format: "boss-hr-config", version: CONFIG_FORMAT_VERSION, exportedAt: new Date().toISOString(), sections };
 }
 
 /** Save a copy of the current configuration. */
@@ -554,7 +554,7 @@ export async function queueManagerDigest(tenantId: string, userId: string, to: s
   const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
   if (await prisma.emailOutbox.count({ where: { tenantId, relatedType: "ManagerDigest", relatedId: userId, createdAt: { gte: start } } })) return false;
   const lines = await buildManagerDigest(tenantId, team, sections, now);
-  await prisma.emailOutbox.create({ data: { tenantId, toAddress: to, subject: `Your BooS-HR team digest (${team.length} people)`, textBody: `${lines.join("\n")}\n\nOpen BooS-HR to act on them.`, relatedType: "ManagerDigest", relatedId: userId } });
+  await prisma.emailOutbox.create({ data: { tenantId, toAddress: to, subject: `Your BOSS-HR team digest (${team.length} people)`, textBody: `${lines.join("\n")}\n\nOpen BOSS-HR to act on them.`, relatedType: "ManagerDigest", relatedId: userId } });
   return true;
 }
 

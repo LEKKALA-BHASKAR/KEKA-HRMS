@@ -127,7 +127,7 @@ export async function preboardingTaskOpAction(_prev: ActionState, f: FormData): 
     if (!due) return NO("Pick a due date.");
     await prisma.preboardingTask.update({ where: { id: t.id }, data: { dueDate: due } });
   } else if (op === "remind") {
-    await sendPrejoinMessage(viewer.tenantId, { employeeId: t.employeeId, kind: "REMINDER", subject: `Reminder: ${t.title}`, body: `Hi {{first_name}},\n\nPlease finish "${t.title}" (due ${t.dueDate.toISOString().slice(0, 10)}) in BooS-HR before you join on {{joining_date}}.`, sentBy: viewer.user.id });
+    await sendPrejoinMessage(viewer.tenantId, { employeeId: t.employeeId, kind: "REMINDER", subject: `Reminder: ${t.title}`, body: `Hi {{first_name}},\n\nPlease finish "${t.title}" (due ${t.dueDate.toISOString().slice(0, 10)}) in BOSS-HR before you join on {{joining_date}}.`, sentBy: viewer.user.id });
     await prisma.preboardingTask.update({ where: { id: t.id }, data: { remindersSent: { increment: 1 }, lastRemindedAt: new Date() } });
   } else if (op === "delete") {
     await prisma.preboardingTask.delete({ where: { id: t.id } });

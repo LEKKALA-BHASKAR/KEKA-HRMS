@@ -10,7 +10,7 @@ import { withdrawChangeRequestAction } from "@/app/actions/core-hr-depth";
 import { requestProfileChangeAction, requestDataCorrectionAction, requestDocumentAction, withdrawDocumentRequestAction } from "@/app/actions/self-service-depth";
 import { toggleChecklistItemAction } from "@/app/actions/hr-ops";
 
-export const metadata = { title: "My requests — BooS-HR" };
+export const metadata = { title: "My requests — BOSS-HR" };
 
 const TABS = { profile: "Update my details", requests: "My change requests", documents: "Letters", corrections: "Report a mistake", checklists: "My checklist items" } as const;
 type Tab = keyof typeof TABS;

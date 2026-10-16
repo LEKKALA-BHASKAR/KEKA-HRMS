@@ -15,6 +15,7 @@ import { WIDGET_BY_TYPE, type WidgetType } from "../_lib/widgets";
 import type { WidgetSlot } from "../_lib/wall";
 import type { QuickItem } from "./quick-access";
 import { LiveTime, ClockControls } from "./time-widget";
+import { clockGeo } from "@/lib/clock-geo";
 import { HolidaySlides } from "./holiday-widget";
 import { IconHouse, IconCase } from "./icons";
 import d from "../dash.module.css";
@@ -30,7 +31,7 @@ const P = PERMISSIONS;
 export async function buildQuickAccess(viewer: Viewer, slots: WidgetSlot[], today: Today, opts: { editing: boolean; locationId: string | null | undefined }): Promise<QuickItem[]> {
   const has = (t: WidgetType) => slots.some((s) => s.type === t);
   const me = !!viewer.employee;
-  const [punches, offToday, balances, holidays, inbox, remote, feedback, project, team, ops, policy] = await Promise.all([
+  const [punches, offToday, balances, holidays, inbox, remote, feedback, project, team, ops, policy, geo] = await Promise.all([
     has("TIME_TODAY") && me ? myPunchesToday(viewer, today) : Promise.resolve([]),
     has("ON_LEAVE_TODAY") ? onLeaveToday(viewer, today) : Promise.resolve([]),
     has("LEAVE_BALANCES") && me ? myLeaveBalances(viewer, today) : Promise.resolve([]),
@@ -44,6 +45,7 @@ export async function buildQuickAccess(viewer: Viewer, slots: WidgetSlot[], toda
     has("TIME_TODAY") && me
       ? prisma.employeeTimePolicy.count({ where: { employeeId: viewer.employee!.id, effectiveFrom: { lte: today.date }, OR: [{ effectiveTo: null }, { effectiveTo: { gte: today.date } }] } })
       : Promise.resolve(1),
+    has("TIME_TODAY") && me ? clockGeo(viewer.employee!.id) : Promise.resolve(null),
   ]);
 
   const out: QuickItem[] = [];
@@ -128,7 +130,7 @@ export async function buildQuickAccess(viewer: Viewer, slots: WidgetSlot[], toda
                 <div className={d.timeLabel}>Current Time</div>
                 <div className={d.timeRow}>
                   <LiveTime initialIso={new Date().toISOString()} />
-                  <ClockControls clockedIn={clockedIn} sinceIso={clockedIn ? last.timestamp.toISOString() : null} />
+                  <ClockControls clockedIn={clockedIn} sinceIso={clockedIn ? last.timestamp.toISOString() : null} geo={geo} />
                 </div>
               </>
             )}

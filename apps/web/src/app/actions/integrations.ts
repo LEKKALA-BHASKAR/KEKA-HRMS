@@ -103,7 +103,7 @@ export async function webhookOpAction(_prev: ActionState, formData: FormData): P
   if ((op === "resume" || op === "ping") && ep.approvalStatus !== "APPROVED") return { ok: false, message: ep.approvalStatus === "REJECTED" ? "This endpoint was rejected; add it again to resubmit." : "This endpoint is waiting for approval." };
   let res: { ok: boolean; message: string };
   if (op === "ping") {
-    const queued = await emitEvent(viewer.tenantId, "ping", { message: "Test event from BooS-HR" }, id);
+    const queued = await emitEvent(viewer.tenantId, "ping", { message: "Test event from BOSS-HR" }, id);
     res = queued ? { ok: true, message: "Test event queued. It is sent within a few minutes." } : { ok: false, message: "Resume the webhook before sending a test." };
   } else if (op === "pause" || op === "resume") res = await setWebhookActive(viewer.tenantId, id, op === "resume");
   else if (op === "delete") res = await deleteWebhook(viewer.tenantId, id);

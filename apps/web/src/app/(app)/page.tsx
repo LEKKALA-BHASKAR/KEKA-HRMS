@@ -24,7 +24,7 @@ import { SignInPulse } from "./home/_components/pulse-card";
 import { IconInfo, IconChevronLeft, IconChevronRight } from "./home/_components/icons";
 import d from "./home/dash.module.css";
 
-export const metadata = { title: "Dashboard — BooS-HR" };
+export const metadata = { title: "Dashboard — BOSS-HR" };
 
 const P = PERMISSIONS;
 const MONTH = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEPT", "OCT", "NOV", "DEC"];

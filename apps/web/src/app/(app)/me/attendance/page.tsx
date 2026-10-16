@@ -21,9 +21,10 @@ import { PolicyDetails } from "./_parts/policy";
 import { KioskPinForm } from "../../_time/depth-forms";
 import { BreaksPanel } from "./_parts/breaks";
 import { reasonCodes } from "@keka/services";
+import { clockGeo } from "@/lib/clock-geo";
 import s from "./attendance.module.css";
 
-export const metadata = { title: "My Attendance — BooS-HR" };
+export const metadata = { title: "My Attendance — BOSS-HR" };
 
 type Params = { view?: string; range?: string; month?: string; type?: string; request?: string; date?: string; policy?: string; kiosk?: string };
 
@@ -63,6 +64,7 @@ export default async function MyAttendancePage({ searchParams }: { searchParams:
       select: { dateOfJoining: true, reportingManagerId: true },
     }),
   ]);
+  const geo = await clockGeo(employeeId, { policy });
   const tz = policy.tzOffset;
   const todayKey = localDateKey(now, tz);
   const today = fromKey(todayKey);
@@ -292,6 +294,7 @@ export default async function MyAttendancePage({ searchParams }: { searchParams:
                 tzOffset={tz} clockedInSince={openSince} closedMinutes={Math.round(closedToday)}
                 allowed={policy.allowWebClockIn} requireComment={policy.requireClockInComment}
                 requireLocation={policy.requireGeofence} requireSelfie={policy.requireSelfie}
+                fences={geo.fences} maxAccuracyM={geo.maxAccuracyM}
               />
               <nav className={s.links} aria-label="Attendance actions">
                 <Link href={href({ request: "WFH", date: null })} scroll={false} className={s.link}>

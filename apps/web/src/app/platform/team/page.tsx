@@ -6,7 +6,7 @@ import { PlatformShell } from "../_shell";
 import { ActionForm } from "../_ui";
 import s from "../platform.module.css";
 
-export const metadata = { title: "Platform team — BooS-HR Platform" };
+export const metadata = { title: "Platform team — BOSS-HR Platform" };
 
 const when = (d: Date | null) => (d ? d.toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "Never");
 

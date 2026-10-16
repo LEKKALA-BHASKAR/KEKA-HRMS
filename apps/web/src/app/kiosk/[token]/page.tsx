@@ -19,7 +19,7 @@ function Shell({ title, subtitle, children }: { title: string; subtitle?: string
             {subtitle ? <div className="muted text-sm">{subtitle}</div> : null}
           </div>
           {children}
-          <div className="text-xs subtle" style={{ marginTop: 18, textAlign: "center" }}>BooS-HR attendance kiosk</div>
+          <div className="text-xs subtle" style={{ marginTop: 18, textAlign: "center" }}>BOSS-HR attendance kiosk</div>
         </div>
       </div>
     </div>
