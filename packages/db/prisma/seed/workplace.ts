@@ -116,14 +116,14 @@ export async function seedWorkplace(
       data: {
         tenantId, name: "Spot Recognition", cadence: "SPOT",
         description: "Immediate recognition for exceptional work.",
-        icon: "zap", color: "#3b82f6", cashAmount: 5000, points: 500,
+        icon: "zap", color: "#b8732f", cashAmount: 5000, points: 500,
       },
     }),
     prisma.awardType.create({
       data: {
         tenantId, name: "Long Service — 10 Years", cadence: "ANNUAL",
         description: "A decade with Acme.",
-        icon: "award", color: "#8b5cf6", cashAmount: 50000,
+        icon: "award", color: "#6c4fa3", cashAmount: 50000,
       },
     }),
   ]);

@@ -84,7 +84,7 @@ export default async function MyCoursesPage() {
           })}
           {programmes.filter((p) => p.status !== "COMPLETED").map((p) => (
             <Link key={p.id} href={`/learn/courses/${p.programId}`} className="k-panel course-card">
-              <div className="course-cover" style={{ background: "var(--brand-500)" }}><span>{p.program.category ?? "Course"}</span></div>
+              <div className="course-cover" style={{ background: "var(--brand-600)" }}><span>{p.program.category ?? "Course"}</span></div>
               <div style={{ padding: 14 }}>
                 <div className="strong" style={{ marginBottom: 8 }}>{p.program.title}</div>
                 <Progress value={p.progressPercent} max={100} />

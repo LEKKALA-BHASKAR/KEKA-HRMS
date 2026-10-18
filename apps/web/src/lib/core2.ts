@@ -29,7 +29,7 @@ export function appearanceCss(brand: { primaryColor: string; accentColor: string
   if (brand && HEX.test(brand.primaryColor)) rules.push(`:root{--brand-500:${brand.primaryColor};--brand-600:${brand.primaryColor};--brand-700:${brand.primaryColor};}`);
   if (pref) {
     if ([100, 115, 130].includes(pref.fontScale) && pref.fontScale !== 100) rules.push(`html{font-size:${pref.fontScale}%;}`);
-    if (pref.highContrast) rules.push(":root{--text:#000000;--text-muted:#1f2430;--text-subtle:#2e3442;--border:#4a5263;}");
+    if (pref.highContrast) rules.push(":root{--text:#000000;--text-muted:#2a1910;--text-subtle:#3b2416;--border:#5f4837;}");
     if (pref.reducedMotion) rules.push("*,*::before,*::after{animation-duration:0s!important;transition-duration:0s!important;scroll-behavior:auto!important;}");
     if (pref.underlineLinks) rules.push("a{text-decoration:underline;}");
   }

@@ -14,9 +14,9 @@ const ym = (d: Date) => d.toISOString().slice(0, 7);
 // ---- Pipeline set-up --------------------------------------------------------------
 
 export const DEFAULT_OPPORTUNITY_STAGES = [
-  { name: "Prospecting", color: "#94a3b8", winProbability: 10, kind: "OPEN" as const },
-  { name: "Qualification", color: "#3b82f6", winProbability: 25, kind: "OPEN" as const },
-  { name: "Proposal", color: "#8b5cf6", winProbability: 50, kind: "OPEN" as const },
+  { name: "Prospecting", color: "#b29d86", winProbability: 10, kind: "OPEN" as const },
+  { name: "Qualification", color: "#b8732f", winProbability: 25, kind: "OPEN" as const },
+  { name: "Proposal", color: "#6c4fa3", winProbability: 50, kind: "OPEN" as const },
   { name: "Negotiation", color: "#f59e0b", winProbability: 75, kind: "OPEN" as const },
   { name: "Closed Won", color: "#22c55e", winProbability: 100, kind: "WON" as const },
   { name: "Closed Lost", color: "#ef4444", winProbability: 0, kind: "LOST" as const },

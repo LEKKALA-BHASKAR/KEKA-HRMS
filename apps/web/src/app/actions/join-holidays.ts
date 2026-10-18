@@ -198,7 +198,7 @@ export async function saveDayTypeAction(_prev: ActionState, f: FormData): Promis
   const name = str(f, "name");
   if (!code || !name) return { ok: false, message: "Give the day type a code and a name.", errors: { code: code ? "" : "Required", name: name ? "" : "Required" } };
   const color = str(f, "color");
-  if (color && !/^#[0-9a-fA-F]{6}$/.test(color)) return NO("Colour must be like #1f6feb.");
+  if (color && !/^#[0-9a-fA-F]{6}$/.test(color)) return NO("Colour must be like #b8732f.");
   const t = await prisma.holidayDayType.upsert({ where: { tenantId_code: { tenantId: viewer.tenantId, code } }, create: { tenantId: viewer.tenantId, code, name: name.slice(0, 60), color: color || null, description: str(f, "description") || null }, update: { name: name.slice(0, 60), color: color || null, description: str(f, "description") || null } });
   await writeAudit(viewer, { module: "LEAVE", action: "UPDATE", entityType: "HolidayDayType", entityId: t.id, summary: `Saved day type ${code} — ${t.name}` });
   return done(PATHS, "Day type saved.");

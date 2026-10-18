@@ -111,7 +111,7 @@ export async function importConfigAction(_prev: ActionState, formData: FormData)
 //  Branding profiles and country availability
 // ---------------------------------------------------------------------------
 
-const color = () => z.string().regex(/^#[0-9a-fA-F]{6}$/, "Use a colour like #1266a8");
+const color = () => z.string().regex(/^#[0-9a-fA-F]{6}$/, "Use a colour like #3b2416");
 const brandSchema = z.object({
   id: zOptionalId(), name: zName(80), portalTitle: zName(80), primaryColor: color(), accentColor: color(), logoText: zOptional(40),
   welcomeMessage: zOptional(300), legalEntityId: zOptionalId(), businessUnitId: zOptionalId(), isDefault: zBool(), isActive: zBool(),
@@ -173,7 +173,7 @@ export async function deleteCountryAvailabilityAction(_prev: ActionState, formDa
 
 const BASE_STATUSES = ["ONBOARDING", "PROBATION", "CONFIRMED", "NOTICE_PERIOD", "ON_LEAVE", "SUSPENDED", "EXITED"] as const;
 const code = () => z.string().trim().regex(/^[A-Z0-9_]{2,30}$/, "Capital letters, digits and _ (2–30)");
-const statusSchema = z.object({ id: zOptionalId(), code: code(), label: zName(60), baseStatus: z.enum(BASE_STATUSES), description: zOptional(300), color: color().default("#6b7280"), isActive: zBool() });
+const statusSchema = z.object({ id: zOptionalId(), code: code(), label: zName(60), baseStatus: z.enum(BASE_STATUSES), description: zOptional(300), color: color().default("#7d6450"), isActive: zBool() });
 
 export async function saveStatusCatalogAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const viewer = await requireAuth(P.ORG_SETTINGS_MANAGE);

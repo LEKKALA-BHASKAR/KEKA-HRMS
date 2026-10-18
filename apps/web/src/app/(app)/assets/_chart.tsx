@@ -11,7 +11,7 @@ import s from "./assets.module.css";
  */
 
 export const CONDITION_COLOUR: Record<string, string> = {
-  NEW: "#008300", GOOD: "#2a78d6", FAIR: "#1baf7a", POOR: "#eda100", DAMAGED: "#4a3aa7", UNUSABLE: "#eb6834",
+  NEW: "#1f8a70", GOOD: "#b8732f", FAIR: "#b38a14", POOR: "#d0643c", DAMAGED: "#6c4fa3", UNUSABLE: "#b5482a",
 };
 
 function niceMax(v: number): number {
@@ -62,7 +62,7 @@ export function ConditionChart({ categories, data, empty }: { categories: string
                 return (
                   <g key={k}>
                     <path d={path} fill={CONDITION_COLOUR[k]}><title>{`${c} · ${ASSET_CONDITION_LABEL[k]}: ${v}`}</title></path>
-                    {h >= 18 ? <text x={cx} y={yTop + h / 2 + 4.5} textAnchor="middle" fontSize={12.5} fill={k === "FAIR" || k === "POOR" ? "#10131a" : "#fff"} fontWeight={600} pointerEvents="none">{v}</text> : null}
+                    {h >= 18 ? <text x={cx} y={yTop + h / 2 + 4.5} textAnchor="middle" fontSize={12.5} fill={"#fff"} fontWeight={600} pointerEvents="none">{v}</text> : null}
                   </g>
                 );
               })}

@@ -26,11 +26,11 @@ export default async function CareersLayout({ children }: { children: ReactNode 
     ...(config.highContrast ? { background: "#fff", color: "#000", ["--text-muted" as string]: "#222", ["--text-subtle" as string]: "#333", ["--border" as string]: "#000" } : {}),
   };
   return (
-    <div style={{ minHeight: "100vh", background: "var(--bg, #f7f7f8)", ...brand, ...a11y }} data-careers-a11y={[config.highContrast && "contrast", config.largeText && "large", config.reduceMotion && "calm"].filter(Boolean).join(" ") || undefined}>
+    <div style={{ minHeight: "100vh", background: "var(--bg, #f8f1e7)", ...brand, ...a11y }} data-careers-a11y={[config.highContrast && "contrast", config.largeText && "large", config.reduceMotion && "calm"].filter(Boolean).join(" ") || undefined}>
       {config.reduceMotion ? <style>{"[data-careers-a11y~='calm'] *{animation:none!important;transition:none!important;scroll-behavior:auto!important}"}</style> : null}
       {config.analyticsTagId ? <meta name="boss-analytics-tag" content={config.analyticsTagId} /> : null}
       <a href="#careers-main" className="sr-only" style={{ position: "absolute", left: -10000 }} data-testid="skip-link">Skip to content</a>
-      <header style={{ background: "#fff", borderBottom: `3px solid ${primary ?? "var(--border, #e4e4e7)"}` }}>
+      <header style={{ background: "#fff", borderBottom: `3px solid ${primary ?? "var(--border, #ecdfcd)"}` }}>
         <div style={{ maxWidth: 880, margin: "0 auto", padding: "16px", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
           <Link href="/careers" className="strong" style={{ fontSize: 18, display: "inline-flex", alignItems: "center", gap: 10, color: primary ?? undefined }}>
             {site?.logoFileId ? <img src={`/careers/asset/${site.logoFileId}`} alt={`${tenant.name} logo`} style={{ height: 32, width: "auto" }} /> : null}

@@ -1,4 +1,4 @@
-/* Home → Dashboard and Welcome. Light palette only: white panels, brand blues. */
+/* Home → Dashboard and Welcome. Light palette only: white panels, BOSS HR caramel and espresso. */
 
 .page { display: flex; flex-direction: column; gap: 26px; max-width: 1640px; }
 
@@ -12,7 +12,7 @@
 .bannerArt { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: -1; }
 .bannerTitle {
   margin: 0; font-size: 28px; font-weight: 500; letter-spacing: -0.012em; line-height: 1.2;
-  text-shadow: 0 1px 10px rgba(5, 20, 60, .35);
+  text-shadow: 0 1px 10px rgba(42, 25, 16, .35);
 }
 
 /* ---------- Dashboard columns -------------------------------------------- */
@@ -77,7 +77,7 @@
 .carousel { position: relative; z-index: 1; display: flex; align-items: center; gap: 12px; }
 .slide { flex: 1; min-width: 0; padding: 2px 4px; }
 .holidayName { font-size: 30px; font-weight: 400; line-height: 1.15; letter-spacing: -0.015em; color: var(--brand-600); overflow-wrap: anywhere; }
-.holidayDate { margin-top: 8px; font-size: 15px; color: var(--brand-500); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.holidayDate { margin-top: 8px; font-size: 15px; color: var(--brand-600); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .holidayMeta { margin-top: 6px; font-size: 12.5px; color: var(--text-subtle); }
 .optional { font-size: 10.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; padding: 2px 7px; border-radius: 10px; background: var(--warning-bg); color: var(--warning); }
 .navBtn {
@@ -168,13 +168,13 @@
   min-height: 240px; display: flex; align-items: center; gap: 26px; flex-wrap: wrap;
   padding: 36px 48px; border-radius: 6px; background: var(--brand-700); color: #fff;
 }
-.heroAvatar { border-radius: 50%; border: 4px solid #fff; box-shadow: 0 8px 22px rgba(5, 20, 60, .25); display: inline-grid; flex-shrink: 0; }
+.heroAvatar { border-radius: 50%; border: 4px solid #fff; box-shadow: 0 8px 22px rgba(42, 25, 16, .25); display: inline-grid; flex-shrink: 0; }
 .heroText { min-width: 0; flex: 1; }
-.heroName { margin: 0; font-size: 36px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.15; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; text-shadow: 0 1px 10px rgba(5, 20, 60, .3); }
+.heroName { margin: 0; font-size: 36px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.15; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; text-shadow: 0 1px 10px rgba(42, 25, 16, .3); }
 .heroLink { color: #fff; display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; }
 .heroLink:hover, .heroLink:focus-visible { background: rgba(255, 255, 255, .16); }
 .heroLink svg { width: 24px; height: 24px; }
-.heroMeta { margin-top: 8px; font-size: 16.5px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; text-shadow: 0 1px 8px rgba(5, 20, 60, .3); }
+.heroMeta { margin-top: 8px; font-size: 16.5px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; text-shadow: 0 1px 8px rgba(42, 25, 16, .3); }
 .heroDot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
 .completion {
   margin-left: auto; display: flex; align-items: center; gap: 16px; max-width: 380px;

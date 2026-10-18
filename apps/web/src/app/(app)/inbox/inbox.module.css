@@ -240,8 +240,8 @@
 }
 .bulkStack { position: relative; width: 130px; height: 120px; }
 .bulkStack::before, .bulkStack::after {
-  content: ""; position: absolute; inset: 0; border-radius: 6px; background: var(--brand-100, #dbe4ff);
-  border: 1px solid var(--brand-200, #c2d0fb);
+  content: ""; position: absolute; inset: 0; border-radius: 6px; background: var(--brand-100);
+  border: 1px solid var(--brand-200);
 }
 .bulkStack::before { transform: rotate(-6deg); }
 .bulkStack::after { transform: rotate(5deg); }
@@ -292,7 +292,7 @@
   width: min(700px, calc(100vw - 32px)); padding: 0; border: 1px solid var(--border); border-radius: 6px;
   background: var(--surface); color: var(--text); box-shadow: var(--shadow-lg);
 }
-.confirm::backdrop { background: rgba(16, 19, 26, .5); }
+.confirm::backdrop { background: rgba(42, 25, 16, .5); }
 .confirmHead { position: relative; display: flex; align-items: center; justify-content: space-between; padding: 18px 22px; border-bottom: 1px solid var(--border); }
 .confirmHead h2 { font-size: 19px; font-weight: 500; }
 .confirmBody { padding: 22px; font-size: 14.5px; }

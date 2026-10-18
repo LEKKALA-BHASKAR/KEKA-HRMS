@@ -18,7 +18,7 @@ import { decideTimeRequest, isTimeEntity, loadTimeRequest, reachesEmployee, ENTI
  * time request. Each re-checks who may act on the server.
  */
 
-const PATHS = ["/me/attendance", "/me/leave", "/inbox", "/time", "/time/approvals", "/team/leave", "/team/attendance"];
+const PATHS = ["/", "/me/attendance", "/me/leave", "/inbox", "/time", "/time/approvals", "/team/leave", "/team/attendance"];
 
 /** Colleagues the employee copied ("Notify"), kept to real people in the tenant. */
 async function notifyIds(viewer: Viewer, formData: FormData): Promise<string[]> {

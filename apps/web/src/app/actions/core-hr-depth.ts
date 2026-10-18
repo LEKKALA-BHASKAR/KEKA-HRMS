@@ -58,7 +58,7 @@ const companySchema = z.object({
   legalName: zOptional(200), brandName: zOptional(120), industry: zOptional(80), website: zOptional(200), email: zEmail(), phone: zOptional(30),
   addressLine1: zOptional(200), addressLine2: zOptional(200), city: zOptional(80), state: zOptional(80), postalCode: zOptional(12),
   foundedYear: zNumber({ min: 1800, max: 2100 }), about: zOptional(2000),
-  brandColor: z.string().regex(/^#[0-9a-fA-F]{6}$/, "Use a colour like #1266a8").default("#1266a8"),
+  brandColor: z.string().regex(/^#[0-9a-fA-F]{6}$/, "Use a colour like #3b2416").default("#3b2416"),
   locale: z.enum(["en-IN", "en-US", "en-GB"]).default("en-IN"),
   dateFormat: z.enum(["DD/MM/YYYY", "MM/DD/YYYY", "YYYY-MM-DD", "DD MMM YYYY"]).default("DD/MM/YYYY"),
 });

@@ -125,7 +125,7 @@ function People({ list, wish }: { list: Celebrant[]; wish?: { occasion: "BIRTHDA
           {wish && p.id !== wish.selfId ? (
             wish.done.has(`${wish.occasion}:${p.id}`)
               ? <span className={s.celebrantWhen}>Wished</span>
-              : <Link href={`/?wish=${p.id}&for=${wish.occasion}`} scroll={false} className={s.wishLink} title={`Wish ${p.name}`}>Wish</Link>
+              : <Link href={`/wall?wish=${p.id}&for=${wish.occasion}`} scroll={false} className={s.wishLink} title={`Wish ${p.name}`}>Wish</Link>
           ) : (
             <span className={s.celebrantWhen}>{p.when}{p.note ? <><br />{p.note}</> : null}</span>
           )}

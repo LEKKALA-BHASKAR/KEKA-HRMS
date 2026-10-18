@@ -2,7 +2,7 @@
  * A person's picture, or their initials on a colour picked from their name —
  * the same person always gets the same colour, on every page.
  */
-const COLOURS = ["#4fc3a1", "#3d8fe6", "#8bc34a", "#ff9f1c", "#9b7ede", "#ef6f8f", "#36b8c9", "#e5735a", "#5c7cfa", "#26a69a"];
+const COLOURS = ["#b8732f", "#6c4fa3", "#1f8a70", "#b38a14", "#b5482a", "#5562a8", "#d0643c", "#8e4c8f"];
 
 export function avatarColour(name: string): string {
   let h = 0;

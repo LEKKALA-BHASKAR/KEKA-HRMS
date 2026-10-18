@@ -1,5 +1,5 @@
 /**
- * The abstract, brush-stroked banner behind "Welcome …!" — blue waves and
+ * The abstract, brush-stroked banner behind "Welcome …!" — caramel waves and
  * short swirling strokes along a flow field, drawn as SVG from the brand
  * tokens. Seeded, so every render (server or client) draws the same picture.
  */
@@ -53,8 +53,8 @@ export function BannerArt({ id, className }: { id: string; className?: string })
           <stop offset="1" style={{ stopColor: "var(--brand-300)" }} />
         </linearGradient>
         <linearGradient id={g("scrim")} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#0a1a4a" stopOpacity="0.5" />
-          <stop offset="0.5" stopColor="#0a1a4a" stopOpacity="0" />
+          <stop offset="0" stopColor="#2a1910" stopOpacity="0.5" />
+          <stop offset="0.5" stopColor="#2a1910" stopOpacity="0" />
         </linearGradient>
         <radialGradient id={g("glow")} cx="0.78" cy="0.3" r="0.45">
           <stop offset="0" stopColor="#ffffff" stopOpacity="0.32" />

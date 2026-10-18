@@ -1,14 +1,14 @@
 /* My Team → Summary. Light palette tokens; day markers use soft tints with dark numerals. */
 
 .page {
-  --c-wfh: #e6dcfa;   --c-wfh-fg: #5a3ea6;
+  --c-wfh: #ebe4f3;   --c-wfh-fg: #4f3a7a;
   --c-od: #fbd6e3;    --c-od-fg: #a3284b;
-  --c-paid: #cbeef3;  --c-paid-fg: #0c6571;
+  --c-paid: #f6e7d3;  --c-paid-fg: #744422;
   --c-unpaid: #efe0cc; --c-unpaid-fg: #7a5427;
   --c-noatt: #fdd6d6; --c-noatt-fg: #b42323;
   --c-woff: #fde6ad;  --c-woff-fg: #855700;
   --c-hldy: #d9efc4;  --c-hldy-fg: #3b6912;
-  --dot-leave: #e5484d; --dot-multi: #8e1d22; --dot-remote: #8a63d2;
+  --dot-leave: #e5484d; --dot-multi: #8e1d22; --dot-remote: #5562a8;
   display: flex; flex-direction: column; gap: 22px;
 }
 
@@ -54,7 +54,7 @@ a.face:hover span:last-child { color: var(--brand-700); }
   background: var(--surface); color: var(--text); box-shadow: var(--shadow-lg);
 }
 .modal:popover-open { display: flex; flex-direction: column; }
-.modal::backdrop { background: rgba(10, 20, 36, .38); }
+.modal::backdrop { background: rgba(42, 25, 16, .4); }
 .modalHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--border); }
 .modalHead h3 { font-size: 16px; font-weight: 600; }
 .modalClose { border: 0; background: none; cursor: pointer; font-size: 22px; line-height: 1; color: var(--text-subtle); padding: 2px 6px; border-radius: 4px; }

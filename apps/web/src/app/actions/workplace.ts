@@ -51,7 +51,7 @@ export async function acknowledgeAnnouncement(formData: FormData): Promise<void>
     update: { acknowledgedAt: new Date() },
   });
 
-  safeRevalidate("/announcements", "/", `/announcements/${announcementId}`);
+  safeRevalidate("/announcements", "/", "/wall", `/announcements/${announcementId}`);
 }
 
 /** Records a view without acknowledging, so read stats are honest. */

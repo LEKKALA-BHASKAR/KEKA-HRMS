@@ -8,7 +8,7 @@ import { PageHead, Card, Empty, Badge } from "@/components/ui";
 import { ResourceTabs, iso } from "./nav";
 import { AllocateForm, AllocationOps } from "./forms";
 
-const TONE = { free: "var(--surface-sunken)", part: "#cfe3f7", full: "#9fd3a5", over: "#f4b4a8" } as const;
+const TONE = { free: "var(--surface-sunken)", part: "#f6e7d3", full: "#9fd3a5", over: "#f4b4a8" } as const;
 
 /** Projects › Resources: who is on what, week by week, and who is free. */
 export default async function ResourcePlanner({ searchParams }: { searchParams: Promise<{ q?: string; from?: string; weeks?: string; bench?: string }> }) {

@@ -36,7 +36,7 @@ export default async function UtilisationPage({ searchParams }: { searchParams: 
           <Stat label="Not logged" value={`${n1(totals.gap)} h`} meta="Available but no time entered" tone={totals.gap > 0 ? "neg" : undefined} />
           <Stat label="Below target" value={below} meta={`of ${rows.filter((r) => r.target !== null).length} people with a target`} />
         </div>
-        <Card title="Last six months"><Bars data={trend.map((t) => ({ label: t.label, value: t.pct, title: `${t.label}: ${t.pct}%` }))} height={110} colour="#5bc0d0" /></Card>
+        <Card title="Last six months"><Bars data={trend.map((t) => ({ label: t.label, value: t.pct, title: `${t.label}: ${t.pct}%` }))} height={110} colour="#b8732f" /></Card>
         <Card tight title="By person">
           {rows.length === 0 ? <Empty title="Nobody was allocated or logged time this month" /> : (
             <div className="table-wrap">

@@ -19,9 +19,9 @@ export interface PayslipData {
 }
 
 const inr = (v: number) => v.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const BRAND: RGB = [0.11, 0.32, 0.72];
-const MUTED: RGB = [0.42, 0.45, 0.52];
-const SHADE: RGB = [0.95, 0.96, 0.98];
+const BRAND: RGB = [0.58, 0.35, 0.16];
+const MUTED: RGB = [0.42, 0.33, 0.26];
+const SHADE: RGB = [0.97, 0.95, 0.91];
 
 const ONES = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen"];
 const TENS = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];
@@ -47,7 +47,7 @@ function header(pg: PdfPage, company: { name: string; address?: string | null },
   if (company.address) pg.text(40, 62, company.address, { size: 8.5, color: MUTED });
   pg.text(pg.width - 40, 46, title, { size: 12, bold: true, align: "right", color: BRAND });
   pg.text(pg.width - 40, 62, period, { size: 9.5, align: "right", color: MUTED });
-  pg.line(40, 76, pg.width - 40, 76, { color: [0.85, 0.87, 0.9] });
+  pg.line(40, 76, pg.width - 40, 76, { color: [0.89, 0.83, 0.75] });
 }
 
 export function renderPayslip(d: PayslipData, opts: { password?: string } = {}): Buffer {
@@ -100,7 +100,7 @@ function drawPayslip(pg: PdfPage, d: PayslipData): void {
 
   // Net pay band.
   y += 28;
-  pg.rect(L, y, W, 44, { fill: [0.93, 0.96, 1] });
+  pg.rect(L, y, W, 44, { fill: [0.96, 0.91, 0.83] });
   pg.text(L + 12, y + 18, "Net pay", { size: 10, bold: true });
   pg.text(L + 12, y + 33, d.netInWords ?? rupeesInWords(d.netPay), { size: 8.5, color: MUTED });
   pg.text(R - 12, y + 27, `Rs. ${inr(d.netPay)}`, { size: 15, bold: true, align: "right", color: BRAND });
@@ -149,7 +149,7 @@ export function renderForm16(d: Form16Data, opts: { password?: string } = {}): B
     y += 16;
     pg.text(L + 8 + (r.indent ?? 0) * 14, y, r.label, { size: 9, bold: r.bold });
     pg.text(R - 8, y, inr(r.amount), { size: 9, bold: r.bold, align: "right" });
-    if (r.bold) pg.line(L, y + 5, R, y + 5, { color: [0.9, 0.9, 0.92] });
+    if (r.bold) pg.line(L, y + 5, R, y + 5, { color: [0.93, 0.87, 0.8] });
   }
   y += 28;
   pg.text(L, y, "Quarterly summary of tax deducted", { size: 9, bold: true });
@@ -225,7 +225,7 @@ export function renderForm12BB(d: Form12BBData, opts: { password?: string } = {}
     if (amount !== null) pg.text(C3, y, inr(amount), { size: 9, bold: o.bold, align: "right" });
     const pAfter = particulars ? pg.paragraph(C4, y, particulars, R - C4, { size: 8.5, color: MUTED }) : y;
     y = Math.max(after, pAfter) - 11;
-    pg.line(L, y + 6, R, y + 6, { color: [0.92, 0.93, 0.95] });
+    pg.line(L, y + 6, R, y + 6, { color: [0.95, 0.91, 0.86] });
   };
 
   const h = d.hra;

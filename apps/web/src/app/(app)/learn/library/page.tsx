@@ -90,7 +90,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
             const mine = Array.isArray(c.enrolments) ? c.enrolments.find((e) => e.status !== "WITHDRAWN") : undefined;
             return (
               <div key={c.id} className="k-panel course-card">
-                <div className="course-cover" style={{ background: "var(--brand-500)" }}><span>{c.category ?? "Course"}</span>{c.isMandatory ? <span className="course-flag">Mandatory</span> : null}</div>
+                <div className="course-cover" style={{ background: "var(--brand-600)" }}><span>{c.category ?? "Course"}</span>{c.isMandatory ? <span className="course-flag">Mandatory</span> : null}</div>
                 <div style={{ padding: 14 }}>
                   <Link href={`/learn/courses/${c.id}`} className="strong">{c.title}</Link>
                   {c.description ? <div className="text-sm muted" style={{ margin: "4px 0 8px" }}>{c.description.slice(0, 160)}</div> : null}

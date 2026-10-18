@@ -75,10 +75,10 @@ export const IconWalletLine = (p: P) => (
 export function GhostFigure({ size = 72 }: { size?: number }) {
   return (
     <svg width={size} height={size * 1.15} viewBox="0 0 64 74" aria-hidden="true" fill="none">
-      <ellipse cx="32" cy="69" rx="20" ry="3.5" fill="var(--surface-sunken, #eef1f6)" />
-      <path d="M12 60V30a20 20 0 0 1 40 0v30l-6.6-5-6.7 5-6.7-5-6.7 5-6.7-5z" fill="var(--surface, #fff)" stroke="var(--border-strong, #c9d1de)" strokeWidth="2" strokeLinejoin="round" />
-      <circle cx="25" cy="31" r="3.3" stroke="var(--border-strong, #c9d1de)" strokeWidth="2" />
-      <circle cx="39" cy="31" r="3.3" stroke="var(--border-strong, #c9d1de)" strokeWidth="2" />
+      <ellipse cx="32" cy="69" rx="20" ry="3.5" fill="var(--surface-sunken, #f5ece0)" />
+      <path d="M12 60V30a20 20 0 0 1 40 0v30l-6.6-5-6.7 5-6.7-5-6.7 5-6.7-5z" fill="var(--surface, #fff)" stroke="var(--border-strong, #d9c6ae)" strokeWidth="2" strokeLinejoin="round" />
+      <circle cx="25" cy="31" r="3.3" stroke="var(--border-strong, #d9c6ae)" strokeWidth="2" />
+      <circle cx="39" cy="31" r="3.3" stroke="var(--border-strong, #d9c6ae)" strokeWidth="2" />
     </svg>
   );
 }

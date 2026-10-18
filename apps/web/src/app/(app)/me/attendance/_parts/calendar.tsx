@@ -40,7 +40,7 @@ export function MonthCalendar({
           const worked = d.punches.length > 0;
           const first = d.punches.find((p) => p.dir === 0)?.m;
           const last = [...d.punches].reverse().find((p) => p.dir === 1)?.m;
-          const tint = d.tint === "woff" ? "#f8f3ea" : d.tint === "hldy" ? "#f0f7e6" : d.tint === "leave" ? "#f3effc" : undefined;
+          const tint = d.tint === "woff" ? "#f1e8dc" : d.tint === "hldy" ? "#f0f7e6" : d.tint === "leave" ? "#f3eef8" : undefined;
           return (
             <div
               key={d.key}

@@ -1,8 +1,8 @@
 import { PdfDoc, PdfPage, A4, textWidth, type RGB } from "./pdf";
 
-const MUTED: RGB = [0.42, 0.45, 0.52];
-const RULE: RGB = [0.85, 0.87, 0.9];
-const BAND: RGB = [0.95, 0.96, 0.98];
+const MUTED: RGB = [0.42, 0.33, 0.26];
+const RULE: RGB = [0.89, 0.83, 0.75];
+const BAND: RGB = [0.97, 0.95, 0.91];
 const WARN: RGB = [0.6, 0.35, 0.0];
 
 export type ReportCell = string | number;

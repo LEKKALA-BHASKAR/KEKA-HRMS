@@ -259,7 +259,7 @@ export async function idCardView(tenantId: string, employeeId: string) {
     prisma.companyProfile.findUnique({ where: { tenantId } }),
     prisma.tenant.findUniqueOrThrow({ where: { id: tenantId }, select: { name: true, subdomain: true } }),
   ]);
-  return { employee, card, company: { name: profile?.brandName ?? profile?.legalName ?? tenant.name, color: profile?.brandColor ?? "#1266a8", address: [profile?.addressLine1, profile?.city].filter(Boolean).join(", "), phone: profile?.phone ?? null }, subdomain: tenant.subdomain };
+  return { employee, card, company: { name: profile?.brandName ?? profile?.legalName ?? tenant.name, color: profile?.brandColor ?? "#3b2416", address: [profile?.addressLine1, profile?.city].filter(Boolean).join(", "), phone: profile?.phone ?? null }, subdomain: tenant.subdomain };
 }
 
 // ---------------------------------------------------------------------------

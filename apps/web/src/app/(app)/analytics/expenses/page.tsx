@@ -71,8 +71,8 @@ export default async function ExpenseDashboard({ searchParams }: { searchParams:
             <Bars data={spendByMonth(lines, lastMonths(today, months)).map((m) => ({ ...m, title: `${m.label}: ${formatINR(m.value)}` }))} height={140} colour="#f0a35e" />
           </Panel>
           <div className="grid grid-2">
-            <Panel title="By category"><HBars rows={spendBy(lines, (l) => l.category).slice(0, 10)} color="#5b9bd5" format={(n) => formatINRCompact(n)} /></Panel>
-            <Panel title="By department"><HBars rows={spendBy(lines, (l) => l.department).slice(0, 10)} color="#9b87c4" format={(n) => formatINRCompact(n)} /></Panel>
+            <Panel title="By category"><HBars rows={spendBy(lines, (l) => l.category).slice(0, 10)} color="#b8732f" format={(n) => formatINRCompact(n)} /></Panel>
+            <Panel title="By department"><HBars rows={spendBy(lines, (l) => l.department).slice(0, 10)} color="#b8732f" format={(n) => formatINRCompact(n)} /></Panel>
           </div>
           <Panel title="Highest claimants" subtitle="Approved value in the window">
             {top.length ? <HBars rows={top.map((t) => ({ label: t.name, value: Math.round(t.value) }))} color="#ef8f7d" format={(n) => formatINRCompact(n)} /> : <EmptyState title="No approved claims" />}

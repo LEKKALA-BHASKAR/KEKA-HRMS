@@ -77,7 +77,7 @@ export default async function CalibrationPage({ params, searchParams }: { params
                   const a = [...after].reverse()[i];
                   return (
                     <div key={b.band} style={{ flex: 1, display: "flex", alignItems: "flex-end", justifyContent: "center", gap: 4, height: "100%", position: "relative" }}>
-                      <div title={`Before: ${b.count} (${pct(b.actual)})`} style={{ width: "34%", height: `${(b.actual / curveMax) * 100}%`, background: "var(--surface-3, #c7ccd6)", borderRadius: "4px 4px 0 0" }} />
+                      <div title={`Before: ${b.count} (${pct(b.actual)})`} style={{ width: "34%", height: `${(b.actual / curveMax) * 100}%`, background: "var(--border-strong)", borderRadius: "4px 4px 0 0" }} />
                       <div title={`After: ${a.count} (${pct(a.actual)})`} style={{ width: "34%", height: `${(a.actual / curveMax) * 100}%`, background: color.get(a.band), borderRadius: "4px 4px 0 0" }} />
                       {a.target !== null ? <div title={`Target ${a.target}%`} style={{ position: "absolute", left: "8%", right: "8%", bottom: `${(a.target / curveMax) * 100}%`, borderTop: "2px dashed var(--text)" }} /> : null}
                     </div>
@@ -87,7 +87,7 @@ export default async function CalibrationPage({ params, searchParams }: { params
               <div className="row gap-3" style={{ padding: "6px 4px 0" }}>
                 {[...before].reverse().map((b, i) => <div key={b.band} className="text-xs" style={{ flex: 1, textAlign: "center" }}>{b.band}<div className="subtle">{pct(b.actual)} → {pct([...after].reverse()[i].actual)}</div></div>)}
               </div>
-              <div className="row gap-3 text-xs subtle" style={{ marginTop: 8 }}><span><span style={{ display: "inline-block", width: 10, height: 10, background: "var(--surface-3, #c7ccd6)" }} /> before</span><span><span style={{ display: "inline-block", width: 10, height: 10, background: "var(--brand-500)" }} /> after</span><span>- - target</span></div>
+              <div className="row gap-3 text-xs subtle" style={{ marginTop: 8 }}><span><span style={{ display: "inline-block", width: 10, height: 10, background: "var(--border-strong)" }} /> before</span><span><span style={{ display: "inline-block", width: 10, height: 10, background: "var(--brand-500)" }} /> after</span><span>- - target</span></div>
             </div>
           )}
         </Card>

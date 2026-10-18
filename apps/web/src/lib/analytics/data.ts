@@ -245,10 +245,10 @@ export function growthPage(pop: PopEmployee[], w: Window, asOf: Date): { kpis: P
   const r1 = (x: number) => Math.round(x * 10) / 10;
   const net = k.closing - k.opening;
   const kpis: PageKpi[] = [
-    { key: "headcount", label: "Headcount", value: String(k.closing), meta: `${k.opening} at the start · ${net >= 0 ? "+" : ""}${net}`, info: "People on the books on the last day of the range.", color: "#5bc0d0" },
-    { key: "growth", label: "Net Growth", value: `${r1(k.growthRate * 100)}%`, meta: `${k.joiners} joined · ${k.leavers} left`, info: "(Closing − opening) ÷ opening headcount.", color: "#9b87c4", rawKey: "gr-leavers", rawText: "View leavers" },
+    { key: "headcount", label: "Headcount", value: String(k.closing), meta: `${k.opening} at the start · ${net >= 0 ? "+" : ""}${net}`, info: "People on the books on the last day of the range.", color: "#b8732f" },
+    { key: "growth", label: "Net Growth", value: `${r1(k.growthRate * 100)}%`, meta: `${k.joiners} joined · ${k.leavers} left`, info: "(Closing − opening) ÷ opening headcount.", color: "#6c4fa3", rawKey: "gr-leavers", rawText: "View leavers" },
     { key: "retention", label: "Retention Rate", value: `${r1(k.retentionRate * 100)}%`, meta: `${k.retained} of ${k.opening} still here`, info: "Share of the people on the books at the start of the range who are still on the books at its end.", color: "#7cc47f", rawKey: "gr-retained", rawText: "View employees" },
-    { key: "newhire", label: `New-hire ${NEW_HIRE_DAYS}-day Retention`, value: nh.ratePct === null ? "—" : `${nh.ratePct}%`, meta: nh.matured ? `${nh.retained} of ${nh.matured} hires · ${nh.pending} too recent` : `${nh.pending} hire${nh.pending === 1 ? "" : "s"} too recent to judge`, info: `Hires in the range still on the books ${NEW_HIRE_DAYS} days after joining.`, color: "#f2c744", rawKey: "gr-newhire", rawText: "View hires" },
+    { key: "newhire", label: `New-hire ${NEW_HIRE_DAYS}-day Retention`, value: nh.ratePct === null ? "—" : `${nh.ratePct}%`, meta: nh.matured ? `${nh.retained} of ${nh.matured} hires · ${nh.pending} too recent` : `${nh.pending} hire${nh.pending === 1 ? "" : "s"} too recent to judge`, info: `Hires in the range still on the books ${NEW_HIRE_DAYS} days after joining.`, color: "#b38a14", rawKey: "gr-newhire", rawText: "View hires" },
   ];
   return { kpis, charts: [g.growthChart, g.flowChart, retention, newHire, tenure] };
 }
@@ -378,9 +378,9 @@ export function attritionPageKpis(pop: PopEmployee[], w: Window, f: AnalyticsFil
   const regretted = regrettedLeavers(leavers).length;
   return [
     { key: "rate", label: "Annualised Attrition", value: `${annualisedRate(leavers.length, avg, n)}%`, meta: `${leavers.length} left · average headcount ${Math.round(avg)}`, info: `Leavers ÷ average headcount, scaled to a year (× 12 ÷ ${n}).`, color: "#e8735a", rawKey: "at-overall", rawText: "View leavers" },
-    { key: "voluntary", label: "Voluntary Attrition", value: `${annualisedRate(vol, avg, n)}%`, meta: `${vol} voluntary · ${invol} involuntary · ${leavers.length - vol - invol} other`, info: "Exits the person chose (by exit reason, else resignations), annualised.", color: "#9b87c4", rawKey: "at-kind", rawText: "View exits" },
-    { key: "monthly", label: "Average Monthly Rate", value: `${Math.round((annualisedRate(leavers.length, avg, n) / 12) * 10) / 10}%`, meta: `${Math.round((leavers.length / n) * 10) / 10} leavers a month`, info: "Leavers ÷ average headcount, per month of the range.", color: "#5bc0d0" },
-    { key: "regretted", label: "Regretted Exits", value: String(regretted), meta: vol ? `${Math.round((regretted / vol) * 100)}% of voluntary exits` : "No voluntary exits", info: `Voluntary exits by people whose last final rating was ${REGRET_RATING} or higher.`, color: "#f2c744", rawKey: "at-regretted", rawText: "View exits" },
+    { key: "voluntary", label: "Voluntary Attrition", value: `${annualisedRate(vol, avg, n)}%`, meta: `${vol} voluntary · ${invol} involuntary · ${leavers.length - vol - invol} other`, info: "Exits the person chose (by exit reason, else resignations), annualised.", color: "#6c4fa3", rawKey: "at-kind", rawText: "View exits" },
+    { key: "monthly", label: "Average Monthly Rate", value: `${Math.round((annualisedRate(leavers.length, avg, n) / 12) * 10) / 10}%`, meta: `${Math.round((leavers.length / n) * 10) / 10} leavers a month`, info: "Leavers ÷ average headcount, per month of the range.", color: "#b8732f" },
+    { key: "regretted", label: "Regretted Exits", value: String(regretted), meta: vol ? `${Math.round((regretted / vol) * 100)}% of voluntary exits` : "No voluntary exits", info: `Voluntary exits by people whose last final rating was ${REGRET_RATING} or higher.`, color: "#b38a14", rawKey: "at-regretted", rawText: "View exits" },
   ];
 }
 

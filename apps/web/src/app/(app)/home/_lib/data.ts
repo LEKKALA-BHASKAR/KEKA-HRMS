@@ -122,7 +122,7 @@ export async function myLeaveBalances(viewer: Viewer, today: Today): Promise<Bal
 
 // --- Holidays -------------------------------------------------------------------
 
-export interface HolidaySlide { id: string; name: string; date: string; optional: boolean; inDays: number }
+export interface HolidaySlide { id: string; name: string; date: string; optional: boolean; inDays: number; /** The day as UTC midnight, ISO. */ iso: string }
 
 /** Upcoming holidays on the calendar that applies to the viewer's location (else the default one). */
 export async function upcomingHolidays(viewer: Viewer, today: Today, locationId: string | null | undefined): Promise<HolidaySlide[]> {
@@ -141,7 +141,7 @@ export async function upcomingHolidays(viewer: Viewer, today: Today, locationId:
     take: 15,
   });
   return rows.map((h) => ({
-    id: h.id, name: h.name, date: longDayLabel(h.date), optional: h.isOptional,
+    id: h.id, name: h.name, date: longDayLabel(h.date), optional: h.isOptional, iso: h.date.toISOString(),
     inDays: Math.round((h.date.getTime() - today.date.getTime()) / DAY),
   }));
 }

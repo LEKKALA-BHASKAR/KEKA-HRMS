@@ -84,7 +84,7 @@ export function LogTable({
                     </td>
                     <td>
                       <span className={s.eff} title={d.shift.required > 0 ? `${Math.round(ratio * 100)}% of ${hm(d.shift.required)} required` : undefined}>
-                        <span className={s.pie} style={{ background: `conic-gradient(#2aa5bd ${ratio * 360}deg, #d9eff4 0)` }} aria-hidden="true" />
+                        <span className={s.pie} style={{ background: `conic-gradient(#b8732f ${ratio * 360}deg, #f6e7d3 0)` }} aria-hidden="true" />
                         <span className={s.num}>{hm(t.effective)}{d.open ? <span className="subtle"> +</span> : null}</span>
                       </span>
                     </td>

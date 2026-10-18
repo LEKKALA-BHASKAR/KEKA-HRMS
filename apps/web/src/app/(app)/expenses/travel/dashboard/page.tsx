@@ -27,7 +27,7 @@ export default async function TravelDashboardPage({ searchParams }: { searchPara
   const max = Math.max(1, ...spend.byMonth.map((b) => b.spend));
   const bars = (rows: Array<{ key: string; trips: number; spend: number }>) => rows.length === 0 ? <Empty title="No trips" /> : (
     <div className="stack gap-1">{rows.map((r) => (
-      <div key={r.key} className="row gap-2 text-sm"><span style={{ width: 150 }} className="truncate">{r.key}</span><div style={{ flex: 1, background: "var(--surface-2, #eee)", borderRadius: 4 }}><div style={{ width: `${(r.spend / Math.max(1, ...rows.map((x) => x.spend))) * 100}%`, background: "var(--primary, #4f46e5)", height: 10, borderRadius: 4 }} /></div><span className="num" style={{ width: 110, textAlign: "right" }}>{formatINR(r.spend)}</span><span className="subtle text-xs" style={{ width: 50 }}>{r.trips} trip{r.trips === 1 ? "" : "s"}</span></div>
+      <div key={r.key} className="row gap-2 text-sm"><span style={{ width: 150 }} className="truncate">{r.key}</span><div style={{ flex: 1, background: "var(--surface-2, #eee)", borderRadius: 4 }}><div style={{ width: `${(r.spend / Math.max(1, ...rows.map((x) => x.spend))) * 100}%`, background: "var(--primary, #d2995a)", height: 10, borderRadius: 4 }} /></div><span className="num" style={{ width: 110, textAlign: "right" }}>{formatINR(r.spend)}</span><span className="subtle text-xs" style={{ width: 50 }}>{r.trips} trip{r.trips === 1 ? "" : "s"}</span></div>
     ))}</div>
   );
   return (
@@ -41,7 +41,7 @@ export default async function TravelDashboardPage({ searchParams }: { searchPara
       </div>
       <div className="grid grid-2" style={{ marginTop: 12, alignItems: "start" }}>
         <Card title="Spend by month">
-          {spend.byMonth.length === 0 ? <Empty title="No trips this year" /> : <div className="row gap-1" style={{ alignItems: "flex-end", height: 140 }}>{spend.byMonth.map((b) => <div key={b.key} title={`${b.key}: ${formatINR(b.spend)}`} style={{ flex: 1, textAlign: "center" }}><div style={{ height: `${(b.spend / max) * 110}px`, background: "var(--primary, #4f46e5)", borderRadius: 3 }} /><div className="text-xs subtle">{b.key.slice(5)}</div></div>)}</div>}
+          {spend.byMonth.length === 0 ? <Empty title="No trips this year" /> : <div className="row gap-1" style={{ alignItems: "flex-end", height: 140 }}>{spend.byMonth.map((b) => <div key={b.key} title={`${b.key}: ${formatINR(b.spend)}`} style={{ flex: 1, textAlign: "center" }}><div style={{ height: `${(b.spend / max) * 110}px`, background: "var(--primary, #d2995a)", borderRadius: 3 }} /><div className="text-xs subtle">{b.key.slice(5)}</div></div>)}</div>}
         </Card>
         <Card title="Who is where today" description="Travellers on an approved or booked trip today">
           {away.length === 0 ? <Empty title="Nobody is travelling today" /> : <div className="stack gap-2">{away.map((t) => <div key={t.id} className="row gap-2" style={{ justifyContent: "space-between" }}><Person name={t.employee.displayName ?? ""} meta={t.employee.employeeNumber} /><Link className="text-sm" href={`/expenses/travel/${t.id}`}>{t.toCity}{t.destinationCountry ? `, ${t.destinationCountry}` : ""}</Link>{t.riskLevel && t.riskLevel !== "LOW" ? <Badge tone="warning">{t.riskLevel.toLowerCase()} risk</Badge> : null}</div>)}</div>}

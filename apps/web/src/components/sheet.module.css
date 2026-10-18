@@ -9,7 +9,7 @@
   box-shadow: var(--shadow-lg);
   overflow: hidden;
 }
-.dialog::backdrop { background: rgba(10, 20, 36, .42); }
+.dialog::backdrop { background: rgba(42, 25, 16, .45); }
 
 /* Right-hand drawer. */
 .side {

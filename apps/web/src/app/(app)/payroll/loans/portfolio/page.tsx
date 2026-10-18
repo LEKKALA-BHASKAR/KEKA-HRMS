@@ -51,7 +51,7 @@ export default async function LoanPortfolioPage({ searchParams }: { searchParams
           {p.next12.map((m) => (
             <div key={m.label} className="row gap-2" style={{ alignItems: "center" }}>
               <span className="text-xs" style={{ width: 64 }}>{m.label}</span>
-              <div style={{ flex: 1, background: "var(--surface-2, #eee)", borderRadius: 4, height: 10 }}><div style={{ width: `${(m.amount / peak) * 100}%`, background: "var(--brand, #4f46e5)", height: 10, borderRadius: 4 }} /></div>
+              <div style={{ flex: 1, background: "var(--surface-2, #eee)", borderRadius: 4, height: 10 }}><div style={{ width: `${(m.amount / peak) * 100}%`, background: "var(--brand-500)", height: 10, borderRadius: 4 }} /></div>
               <span className="text-xs num" style={{ width: 100, textAlign: "right" }}>{formatINR(m.amount)}</span>
             </div>
           ))}

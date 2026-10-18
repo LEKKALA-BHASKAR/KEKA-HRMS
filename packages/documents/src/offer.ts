@@ -1,7 +1,7 @@
 import { PdfDoc, type PdfPage, type RGB } from "./pdf";
 
-const MUTED: RGB = [0.42, 0.45, 0.52];
-const ACCENT: RGB = [0.11, 0.32, 0.72];
+const MUTED: RGB = [0.42, 0.33, 0.26];
+const ACCENT: RGB = [0.58, 0.35, 0.16];
 
 export type OfferLetterBlock = { kind: "p"; text: string; bold?: boolean } | { kind: "table"; rows: Array<{ name: string; monthly: number; annual: number }> };
 
@@ -53,7 +53,7 @@ export function renderOfferLetter(d: {
     } else {
       ensure(20 * Math.min(b.rows.length + 2, 8));
       const head = () => {
-        pg.rect(L, y - 11, W, 18, { fill: [0.93, 0.95, 0.98] });
+        pg.rect(L, y - 11, W, 18, { fill: [0.96, 0.93, 0.88] });
         pg.text(L + 8, y + 1, "Component", { size: 9, bold: true });
         pg.text(L + W - 128, y + 1, "Monthly", { size: 9, bold: true, align: "right" });
         pg.text(L + W - 8, y + 1, "Annual", { size: 9, bold: true, align: "right" });
@@ -66,7 +66,7 @@ export function renderOfferLetter(d: {
         pg.text(L + 8, y + 1, r.name, { size: 9.5 });
         pg.text(L + W - 128, y + 1, rs(r.monthly), { size: 9.5, align: "right" });
         pg.text(L + W - 8, y + 1, rs(r.annual), { size: 9.5, align: "right" });
-        pg.line(L, y + 7, L + W, y + 7, { color: [0.9, 0.9, 0.92] });
+        pg.line(L, y + 7, L + W, y + 7, { color: [0.93, 0.87, 0.8] });
         total.m += r.monthly; total.a += r.annual;
         y += 18;
       }
@@ -80,7 +80,7 @@ export function renderOfferLetter(d: {
   if (d.signed) {
     ensure(110);
     y += 12;
-    pg.line(L, y, L + W, y, { color: [0.75, 0.75, 0.78] });
+    pg.line(L, y, L + W, y, { color: [0.81, 0.73, 0.64] });
     y += 20;
     pg.text(L, y, "Accepted and signed electronically", { size: 10, bold: true, color: ACCENT });
     y += 18;

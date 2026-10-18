@@ -41,17 +41,19 @@ export const WIDGET_BY_TYPE = new Map(WIDGETS.map((w) => [w.type, w]));
 export type WidgetColor = "plain" | "violet" | "sand" | "teal" | "magenta" | "coral" | "amber";
 
 /**
- * Keka's card hues, darkened where white text would fail WCAG AA. `ink` is
- * the text colour that sits on the card.
+ * BOSS HR card hues, from the boss-hr.in palette (espresso, caramel, cocoa,
+ * terracotta, olive, honey). Each passes WCAG AA with its `ink`, the text
+ * colour that sits on the card. The keys are stored on saved widgets, so they
+ * stay as they were; only the colours and labels changed.
  */
 export const WIDGET_COLORS: Record<WidgetColor, { label: string; bg: string; ink: string }> = {
-  plain:   { label: "White",   bg: "#ffffff", ink: "#10131a" },
-  violet:  { label: "Violet",  bg: "#7a66ae", ink: "#ffffff" },
-  sand:    { label: "Sand",    bg: "#7d6d4b", ink: "#ffffff" },
-  teal:    { label: "Teal",    bg: "#1f7a8c", ink: "#ffffff" },
-  magenta: { label: "Magenta", bg: "#a2549a", ink: "#ffffff" },
-  coral:   { label: "Coral",   bg: "#d23a58", ink: "#ffffff" },
-  amber:   { label: "Amber",   bg: "#fbbf2b", ink: "#1f2937" },
+  plain:   { label: "White",      bg: "#ffffff", ink: "#2a1910" },
+  violet:  { label: "Espresso",   bg: "#3b2416", ink: "#ffffff" },
+  sand:    { label: "Caramel",    bg: "#935a2a", ink: "#ffffff" },
+  teal:    { label: "Olive",      bg: "#56703a", ink: "#ffffff" },
+  magenta: { label: "Cocoa",      bg: "#6c5442", ink: "#ffffff" },
+  coral:   { label: "Terracotta", bg: "#a4432a", ink: "#ffffff" },
+  amber:   { label: "Honey",      bg: "#deb07c", ink: "#2a1910" },
 };
 
 export const isWidgetColor = (c: unknown): c is WidgetColor => typeof c === "string" && c in WIDGET_COLORS;

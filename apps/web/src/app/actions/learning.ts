@@ -46,7 +46,7 @@ export async function saveCourseAction(_prev: ActionState, formData: FormData): 
   const values = Object.fromEntries([...formData.entries()].map(([k, v]) => [k, String(v)]));
   if (d.skillId && !(await prisma.skill.count({ where: { id: d.skillId, tenantId: viewer.tenantId } }))) return { ok: false, message: "That skill was not found.", values };
   if (d.prerequisiteCourseId && (d.prerequisiteCourseId === id || !(await prisma.course.count({ where: { id: d.prerequisiteCourseId, tenantId: viewer.tenantId } })))) return { ok: false, message: "Choose another course as the prerequisite.", errors: { prerequisiteCourseId: "Invalid" }, values };
-  const data = { ...d, passPercent: d.passPercent ?? 70, skillLevel: d.skillLevel ?? 1, coverColour: d.coverColour ?? "#3b6fe0", credits: d.credits ?? 0 };
+  const data = { ...d, passPercent: d.passPercent ?? 70, skillLevel: d.skillLevel ?? 1, coverColour: d.coverColour ?? "#b8732f", credits: d.credits ?? 0 };
   try {
     if (id) {
       const c = await courseOf(viewer, id);

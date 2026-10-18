@@ -21,7 +21,7 @@ const P = PERMISSIONS;
 const DAY = 86_400_000;
 const WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const TABS = { swaps: "Swaps", open: "Open shifts", rules: "Staffing & conflicts", coverage: "Coverage", publish: "Publish & history", cost: "Cost forecast", adherence: "Adherence", library: "Shift library", changes: "Workweek & cycle changes", settings: "Rules & settings", reports: "Reports" };
-const HEAT = ["#f3f4f6", "#fecaca", "#fde68a", "#bbf7d0", "#93c5fd"];
+const HEAT = ["#f1e8dc", "#fecaca", "#fde68a", "#bbf7d0", "#ecd0ac"];
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 
 /** Roster operations: swaps, open shifts, staffing rules and conflict detection, coverage, publication, cost, adherence, the shift library, and approval-gated workweek / cycle changes. */

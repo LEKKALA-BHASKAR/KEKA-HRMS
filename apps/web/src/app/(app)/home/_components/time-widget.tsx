@@ -29,7 +29,11 @@ export function LiveTime({ initialIso }: { initialIso: string }) {
  * last clock-in. Punches go through Me → Attendance's own action, carrying
  * the device's location when the policy geo-fences clock-in.
  */
-export function ClockControls({ clockedIn, sinceIso, geo = null }: { clockedIn: boolean; sinceIso: string | null; geo?: ClockGeo | null }) {
+export function ClockControls({ clockedIn, sinceIso, geo = null, look = "widget" }: {
+  clockedIn: boolean; sinceIso: string | null; geo?: ClockGeo | null;
+  /** "widget" sits on a coloured Quick Access card; "app" uses the app's own buttons (Home). */
+  look?: "widget" | "app";
+}) {
   const [state, action, pending] = useForm(clockAction);
   const [confirm, setConfirm] = useState(false);
   const [menu, setMenu] = useState(false);
@@ -48,6 +52,10 @@ export function ClockControls({ clockedIn, sinceIso, geo = null }: { clockedIn: 
   const capture = geo?.requireLocation
     ? <ClockCapture locate selfie={false} fences={geo.fences} maxAccuracyM={geo.maxAccuracyM} compact />
     : null;
+  const app = look === "app";
+  const btn = (kind: "in" | "out" | "plain") => app
+    ? (kind === "in" ? "btn primary lg" : kind === "out" ? "btn danger lg" : "btn lg")
+    : `${d.wBtn}${kind === "out" ? ` ${d.out}` : ""}`;
   const exception = !state.ok && state.data?.exceptionAllowed ? <GeoException key={state.message} direction={clockedIn ? "out" : "in"} /> : null;
 
   return (
@@ -56,8 +64,8 @@ export function ClockControls({ clockedIn, sinceIso, geo = null }: { clockedIn: 
         <form action={action} style={{ display: "contents" }}>
           <input type="hidden" name="direction" value="out" />
           {capture}
-          <button type="submit" className={`${d.wBtn} ${d.out}`} disabled={pending}>{pending ? "Recording…" : "Clock-out"}</button>
-          <button type="button" className={d.wBtn} onClick={() => setConfirm(false)} disabled={pending}>Cancel</button>
+          <button type="submit" className={btn("out")} disabled={pending}>{pending ? "Recording…" : "Clock-out"}</button>
+          <button type="button" className={btn("plain")} onClick={() => setConfirm(false)} disabled={pending}>Cancel</button>
           <span className={d.since}><strong>{sinceLabel}:</strong> Since Last Login</span>
           {exception}
         </form>
@@ -65,18 +73,18 @@ export function ClockControls({ clockedIn, sinceIso, geo = null }: { clockedIn: 
         <>
           {geo?.requireSelfie ? (
             // A selfie needs the camera form on Me › Attendance.
-            <Link className={`${d.wBtn}${clockedIn ? ` ${d.out}` : ""}`} href="/me/attendance">{clockedIn ? "Clock-out" : "Web Clock-In"}</Link>
+            <Link className={btn(clockedIn ? "out" : "in")} href="/me/attendance">{clockedIn ? "Clock-out" : "Web Clock-In"}</Link>
           ) : clockedIn ? (
-            <button type="button" className={`${d.wBtn} ${d.out}`} onClick={() => setConfirm(true)}>Clock-out</button>
+            <button type="button" className={btn("out")} onClick={() => setConfirm(true)}>Clock-out</button>
           ) : (
             <form action={action} style={{ display: "contents" }}>
               <input type="hidden" name="direction" value="in" />
               {capture}
-              <button type="submit" className={d.wBtn} disabled={pending}>{pending ? "Recording…" : "Web Clock-In"}</button>
+              <button type="submit" className={btn("in")} disabled={pending}>{pending ? "Recording…" : app ? "Clock in" : "Web Clock-In"}</button>
               {exception}
             </form>
           )}
-          <button type="button" className={d.wBtn} aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
+          <button type="button" className={btn("plain")} aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
             Other <IconChevronDown width={14} height={14} />
           </button>
           {menu ? (

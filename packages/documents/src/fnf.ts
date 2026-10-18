@@ -23,9 +23,9 @@ export interface FnfStatementData {
 }
 
 const inr = (v: number) => v.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const BRAND: RGB = [0.11, 0.32, 0.72];
-const MUTED: RGB = [0.42, 0.45, 0.52];
-const SHADE: RGB = [0.95, 0.96, 0.98];
+const BRAND: RGB = [0.58, 0.35, 0.16];
+const MUTED: RGB = [0.42, 0.33, 0.26];
+const SHADE: RGB = [0.97, 0.95, 0.91];
 const DANGER: RGB = [0.75, 0.15, 0.15];
 
 /** The full-and-final settlement statement: one or more A4 pages. */
@@ -39,7 +39,7 @@ export function renderFnfStatement(d: FnfStatementData): Buffer {
     if (d.company.address) p.text(L, 62, d.company.address, { size: 8.5, color: MUTED });
     p.text(R, 46, "Full and final settlement", { size: 12, bold: true, align: "right", color: BRAND });
     p.text(R, 62, d.settlementPeriod, { size: 9.5, align: "right", color: MUTED });
-    p.line(L, 76, R, 76, { color: [0.85, 0.87, 0.9] });
+    p.line(L, 76, R, 76, { color: [0.89, 0.83, 0.75] });
   };
   head(pg);
   let y = 96;
@@ -88,7 +88,7 @@ export function renderFnfStatement(d: FnfStatementData): Buffer {
   table("Recovered", d.recovered, d.totalRecovery);
 
   ensure(60);
-  pg.rect(L, y, W, 44, { fill: [0.93, 0.96, 1] });
+  pg.rect(L, y, W, 44, { fill: [0.96, 0.91, 0.83] });
   pg.text(L + 12, y + 18, d.net >= 0 ? "Net payable to the employee" : "Net recoverable from the employee", { size: 10, bold: true });
   pg.text(L + 12, y + 33, rupeesInWords(Math.abs(d.net)), { size: 8.5, color: MUTED });
   pg.text(R - 12, y + 27, `Rs. ${inr(Math.abs(d.net))}`, { size: 15, bold: true, align: "right", color: BRAND });

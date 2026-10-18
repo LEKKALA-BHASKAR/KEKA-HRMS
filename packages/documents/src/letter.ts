@@ -1,6 +1,6 @@
 import { PdfDoc, type RGB } from "./pdf";
 
-const MUTED: RGB = [0.42, 0.45, 0.52];
+const MUTED: RGB = [0.42, 0.33, 0.26];
 
 /** A one-page business letter: letterhead, addressee, subject, paragraphs, signature. */
 export function renderLetter(d: {
@@ -13,7 +13,7 @@ export function renderLetter(d: {
   const doc = new PdfDoc({ title: d.subject, author: d.company.name });
   const pg = doc.page();
   const L = 56, W = pg.width - 112;
-  pg.rect(0, 0, pg.width, 6, { fill: [0.11, 0.32, 0.72] });
+  pg.rect(0, 0, pg.width, 6, { fill: [0.58, 0.35, 0.16] });
   pg.text(L, 52, d.company.name, { size: 15, bold: true });
   if (d.company.address) pg.text(L, 68, d.company.address, { size: 8.5, color: MUTED });
   pg.text(pg.width - L, 52, d.date, { size: 9.5, align: "right", color: MUTED });
@@ -26,7 +26,7 @@ export function renderLetter(d: {
   if (d.table?.length) {
     y += 4;
     for (const [k, v] of d.table) {
-      pg.rect(L, y - 11, W, 18, { fill: [0.96, 0.97, 0.99] });
+      pg.rect(L, y - 11, W, 18, { fill: [0.99, 0.96, 0.93] });
       pg.text(L + 8, y + 1, k, { size: 9.5, color: MUTED });
       pg.text(L + W - 8, y + 1, v, { size: 9.5, bold: true, align: "right" });
       y += 20;

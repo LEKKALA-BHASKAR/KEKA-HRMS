@@ -185,7 +185,7 @@ export function GoalWizard(props: {
                   <span>{sg.title}{sg.description || sg.parentTitle ? <span className={s.pickDesc}>{sg.description}{sg.parentTitle ? ` Aligns to “${sg.parentTitle}”.` : ""}</span> : null}</span>
                 </label>
               ))}
-              <button type="button" className="btn primary" style={{ marginTop: 18, background: "#16264f", borderColor: "#16264f" }} disabled={picked.size === 0} onClick={addPicked}>Add selected goal{picked.size > 1 ? "s" : ""}</button>
+              <button type="button" className="btn primary" style={{ marginTop: 18, background: "var(--espresso-900)", borderColor: "var(--espresso-900)" }} disabled={picked.size === 0} onClick={addPicked}>Add selected goal{picked.size > 1 ? "s" : ""}</button>
               {goals.length ? <button type="button" className="btn ghost" style={{ marginTop: 18, marginLeft: 10 }} onClick={() => setStep(2)}>Back to {goals.length} picked goal{goals.length > 1 ? "s" : ""}</button> : null}
             </div>
           )}

@@ -21,7 +21,7 @@ import s from "../../hire.module.css";
 
 const P = PERMISSIONS;
 const TABS = [["profile", "Profile"], ["feedback", "Feedback"], ["activity", "Activity"]] as const;
-const PALETTE = ["#e8772e", "#f0a91d", "#3b8fe3", "#2f9e62", "#9b59b6", "#e5534b", "#16a3b8"];
+const PALETTE = ["#b8732f", "#6c4fa3", "#1f8a70", "#b38a14", "#b5482a", "#5562a8", "#d0643c"];
 const colour = (name: string) => PALETTE[[...name].reduce((n, c) => n + c.charCodeAt(0), 0) % PALETTE.length];
 const initials = (n: string) => n.split(/\s+/).map((p) => p[0]).join("").slice(0, 2).toUpperCase();
 const when = (d: Date) => d.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", weekday: "short", day: "numeric", month: "short", year: "numeric" });
@@ -247,12 +247,12 @@ export default async function ApplicationPage({ params, searchParams }: { params
     return (
       <aside className={`${s.box} ${s.notesCard}`}>
         <svg className={s.notesArt} viewBox="0 0 220 150" fill="none" aria-hidden="true">
-          <circle cx="92" cy="72" r="64" fill="#e8f5fa" />
-          <rect x="70" y="22" width="120" height="44" rx="8" fill="#fff" stroke="#22a3c4" strokeWidth="3" />
-          <circle cx="94" cy="44" r="11" stroke="#22a3c4" strokeWidth="3" /><path d="M112 40h52M112 50h40" stroke="#22a3c4" strokeWidth="3" strokeLinecap="round" />
-          <rect x="48" y="80" width="120" height="44" rx="8" fill="#fff" stroke="#22a3c4" strokeWidth="3" />
-          <circle cx="144" cy="102" r="11" stroke="#22a3c4" strokeWidth="3" /><path d="M62 98h52M62 108h40" stroke="#22a3c4" strokeWidth="3" strokeLinecap="round" />
-          <circle cx="44" cy="40" r="5" stroke="#22a3c4" strokeWidth="2.5" />
+          <circle cx="92" cy="72" r="64" fill="#fcf6ee" />
+          <rect x="70" y="22" width="120" height="44" rx="8" fill="#fff" stroke="#c68642" strokeWidth="3" />
+          <circle cx="94" cy="44" r="11" stroke="#c68642" strokeWidth="3" /><path d="M112 40h52M112 50h40" stroke="#c68642" strokeWidth="3" strokeLinecap="round" />
+          <rect x="48" y="80" width="120" height="44" rx="8" fill="#fff" stroke="#c68642" strokeWidth="3" />
+          <circle cx="144" cy="102" r="11" stroke="#c68642" strokeWidth="3" /><path d="M62 98h52M62 108h40" stroke="#c68642" strokeWidth="3" strokeLinecap="round" />
+          <circle cx="44" cy="40" r="5" stroke="#c68642" strokeWidth="2.5" />
         </svg>
         <p className={s.notesText}>Collaborate seamlessly with your hiring team and share feedback, notes and thoughts in one dedicated place</p>
         <div style={{ marginTop: 18 }}><NoteForm applicationId={app!.id} /></div>

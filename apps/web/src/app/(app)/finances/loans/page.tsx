@@ -78,9 +78,9 @@ export default async function LoansPage({ searchParams }: { searchParams: Promis
       </div>
 
       <div className={s.loanKpis}>
-        <div className={`${s.boxed} ${s.loanKpi}`} style={{ ["--bar" as string]: "#36b8c9" }}><div className={s.loanKpiLabel}>Outstanding Principal Balance</div><div className={s.loanKpiValue}>{inr(summary.outstandingPrincipal)}</div></div>
-        <div className={`${s.boxed} ${s.loanKpi}`} style={{ ["--bar" as string]: "#c84fb8" }}><div className={s.loanKpiLabel}>Total Ongoing EMI</div><div className={s.loanKpiValue}>{inr(summary.ongoingEmi)}<span className={s.loanKpiUnit}>/PER MONTH</span></div></div>
-        <div className={`${s.boxed} ${s.loanKpi}`} style={{ ["--bar" as string]: "#4fc3d9" }}><div className={s.loanKpiLabel}>Ongoing Loans</div><div className={s.loanKpiValue}>{summary.ongoingCount}<span className={s.loanKpiUnit}>| TOTAL LOAN(S) ISSUED: {summary.issuedCount}</span></div></div>
+        <div className={`${s.boxed} ${s.loanKpi}`} style={{ ["--bar" as string]: "#b8732f" }}><div className={s.loanKpiLabel}>Outstanding Principal Balance</div><div className={s.loanKpiValue}>{inr(summary.outstandingPrincipal)}</div></div>
+        <div className={`${s.boxed} ${s.loanKpi}`} style={{ ["--bar" as string]: "#6c4fa3" }}><div className={s.loanKpiLabel}>Total Ongoing EMI</div><div className={s.loanKpiValue}>{inr(summary.ongoingEmi)}<span className={s.loanKpiUnit}>/PER MONTH</span></div></div>
+        <div className={`${s.boxed} ${s.loanKpi}`} style={{ ["--bar" as string]: "#1f8a70" }}><div className={s.loanKpiLabel}>Ongoing Loans</div><div className={s.loanKpiValue}>{summary.ongoingCount}<span className={s.loanKpiUnit}>| TOTAL LOAN(S) ISSUED: {summary.issuedCount}</span></div></div>
         <div className={`${s.boxed} ${s.loanKpi}`} style={{ ["--bar" as string]: "#8faa2e" }}><div className={s.loanKpiLabel}>Total Loan Issued</div><div className={s.loanKpiValue}>{inr(summary.totalIssued)}</div></div>
       </div>
 
@@ -152,20 +152,20 @@ export default async function LoansPage({ searchParams }: { searchParams: Promis
                         </div>
                         <div className={s.donuts}>
                           <div className={s.donutCard}>
-                            <Donut size={150} stroke={16} parts={[{ value: t.paid, colour: "#8faa2e", label: "Total Amount Paid" }, { value: t.left, colour: "#d9dde5", label: "Total Amount Left" }]}>
+                            <Donut size={150} stroke={16} parts={[{ value: t.paid, colour: "#8faa2e", label: "Total Amount Paid" }, { value: t.left, colour: "#e3d3be", label: "Total Amount Left" }]}>
                               <div className={s.donutLabel}>Total Amount:<br />{inr(t.total)}</div>
                             </Donut>
                             <ul className={s.donutLegend}>
                               <li><span style={{ background: "#8faa2e" }} />Total Amount Paid<strong>{inr(t.paid)}</strong></li>
-                              <li><span style={{ background: "#d9dde5" }} />Total Amount Left<strong>{inr(t.left)}</strong></li>
+                              <li><span style={{ background: "#e3d3be" }} />Total Amount Left<strong>{inr(t.left)}</strong></li>
                             </ul>
                           </div>
                           <div className={s.donutCard}>
-                            <Donut size={150} stroke={16} parts={[{ value: t.principal, colour: "#4fc3d9", label: "Total Principal Amount" }, { value: t.interest, colour: "#ef6f6f", label: "Total Interest Amount" }]}>
+                            <Donut size={150} stroke={16} parts={[{ value: t.principal, colour: "#b8732f", label: "Total Principal Amount" }, { value: t.interest, colour: "#ef6f6f", label: "Total Interest Amount" }]}>
                               <div className={s.donutLabel}>Total Amount:<br />{inr(t.total)}</div>
                             </Donut>
                             <ul className={s.donutLegend}>
-                              <li><span style={{ background: "#4fc3d9" }} />Total Principal Amount<strong>{inr(t.principal)}</strong></li>
+                              <li><span style={{ background: "#b8732f" }} />Total Principal Amount<strong>{inr(t.principal)}</strong></li>
                               <li><span style={{ background: "#ef6f6f" }} />Total Interest Amount<strong>{inr(t.interest)}</strong></li>
                             </ul>
                           </div>

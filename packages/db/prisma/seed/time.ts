@@ -103,7 +103,7 @@ export async function seedTime(
   //  Shifts, patterns, policies
   // ---------------------------------------------------------------------
   const general = await prisma.shift.create({
-    data: { tenantId, name: "General", code: "GEN", startTime: "09:30", endTime: "18:30", breakMinutes: 60, color: "#3b66f6" },
+    data: { tenantId, name: "General", code: "GEN", startTime: "09:30", endTime: "18:30", breakMinutes: 60, color: "#b8732f" },
   });
   await prisma.shift.create({
     data: { tenantId, name: "Early", code: "EARLY", startTime: "07:00", endTime: "16:00", breakMinutes: 60, color: "#0f8a55" },
@@ -111,7 +111,7 @@ export async function seedTime(
   await prisma.shift.create({
     data: {
       tenantId, name: "Night Support", code: "NIGHT", startTime: "22:00", endTime: "06:00",
-      breakMinutes: 30, crossesMidnight: true, color: "#6b21a8",
+      breakMinutes: 30, crossesMidnight: true, color: "#6c4fa3",
     },
   });
   await prisma.shift.create({

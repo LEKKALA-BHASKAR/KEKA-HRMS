@@ -59,7 +59,7 @@ async function Profile({ tenantId }: { tenantId: string }) {
     { name: "website", label: "Website", defaultValue: p?.website, placeholder: "https://" },
     { name: "email", label: "Contact email", kind: "email", defaultValue: p?.email },
     { name: "phone", label: "Phone", defaultValue: p?.phone },
-    { name: "brandColor", label: "Brand colour", kind: "color", defaultValue: p?.brandColor ?? "#1266a8" },
+    { name: "brandColor", label: "Brand colour", kind: "color", defaultValue: p?.brandColor ?? "#3b2416" },
     { name: "addressLine1", label: "Head office address", defaultValue: p?.addressLine1, wide: true },
     { name: "addressLine2", label: "Address line 2", defaultValue: p?.addressLine2, wide: true },
     { name: "city", label: "City", defaultValue: p?.city },

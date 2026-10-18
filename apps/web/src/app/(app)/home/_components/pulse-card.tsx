@@ -20,7 +20,7 @@ export async function SignInPulse({ viewer }: { viewer: Viewer }) {
   return (
     <div className="stack gap-2" style={{ marginBottom: 12 }} aria-label="Quick pulse">
       {mine.map((s) => (
-        <div key={s.id} className="card" style={{ borderColor: "var(--brand, #5b84c4)" }}>
+        <div key={s.id} className="card" style={{ borderColor: "var(--brand-300)" }}>
           <div className="card-body row gap-3 wrap" style={{ justifyContent: "space-between", alignItems: "center" }}>
             <div style={{ minWidth: 0 }}>
               <div className="text-xs muted">Quick pulse · {s.isAnonymous ? "anonymous" : "named"} · {s._count.questions} question{s._count.questions === 1 ? "" : "s"}</div>

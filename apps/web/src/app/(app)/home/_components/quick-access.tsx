@@ -56,8 +56,8 @@ export function QuickAccess({ items, canEdit, editing }: { items: QuickItem[]; c
           <h2 className={d.qaTitle}>Quick Access</h2>
           <div className={d.editRow}>
             <span>Add, remove or edit widgets. Drag to re-arrange</span>
-            <Link href="/?edit=widgets&add=1" className="btn primary sm" scroll={false}>Add</Link>
-            <Link href="/" className="btn primary sm" style={{ background: "var(--brand-800)" }}>Done</Link>
+            <Link href="/wall?edit=widgets&add=1" className="btn primary sm" scroll={false}>Add</Link>
+            <Link href="/wall" className="btn primary sm" style={{ background: "var(--brand-800)" }}>Done</Link>
           </div>
           <div className={d.warn} role="note">Any changes made are applied to all employees in the organization.</div>
         </>
@@ -65,7 +65,7 @@ export function QuickAccess({ items, canEdit, editing }: { items: QuickItem[]; c
         <div className={d.qaHead}>
           <h2 className={d.qaTitle}>Quick Access</h2>
           {canEdit ? (
-            <Link href="/?edit=widgets" className={d.gear} aria-label="Configure Widgets" title="Configure Widgets" scroll={false}><IconGear /></Link>
+            <Link href="/wall?edit=widgets" className={d.gear} aria-label="Configure Widgets" title="Configure Widgets" scroll={false}><IconGear /></Link>
           ) : null}
         </div>
       )}
@@ -89,7 +89,7 @@ export function QuickAccess({ items, canEdit, editing }: { items: QuickItem[]; c
           >
             {editing ? (
               <>
-                <Link href={`/?edit=widgets&widget=${it.type}`} className={`${d.ctl} ${d.ctlSettings}`} aria-label={`${it.title} settings`} title="Widget settings" scroll={false}><IconGear /></Link>
+                <Link href={`/wall?edit=widgets&widget=${it.type}`} className={`${d.ctl} ${d.ctlSettings}`} aria-label={`${it.title} settings`} title="Widget settings" scroll={false}><IconGear /></Link>
                 <span className={d.grip} aria-hidden="true" title="Drag to re-arrange" style={{ color: c.ink }}><i /><i /><i /><i /><i /><i /></span>
                 <span className={d.moveBtns}>
                   <button type="button" onClick={() => move(it.type, i - 1)} disabled={i === 0 || pending} aria-label={`Move ${it.title} up`}>↑</button>

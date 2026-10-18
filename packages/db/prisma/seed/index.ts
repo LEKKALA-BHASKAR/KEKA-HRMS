@@ -746,7 +746,7 @@ async function main() {
   //  Loans
   // ---------------------------------------------------------------------
   const loanCat = await prisma.loanCategory.create({
-    data: { tenantId: tenant.id, name: "Personal Loan", description: "General-purpose employee loan", icon: "wallet", color: "#2563eb", isConcessional: true, sbiBenchmarkRate: 9.15 },
+    data: { tenantId: tenant.id, name: "Personal Loan", description: "General-purpose employee loan", icon: "wallet", color: "#b8732f", isConcessional: true, sbiBenchmarkRate: 9.15 },
   });
   const emergencyCat = await prisma.loanCategory.create({
     data: { tenantId: tenant.id, name: "Emergency Advance", description: "Salary advance for emergencies", icon: "alert", color: "#dc2626", isConcessional: true, sbiBenchmarkRate: 9.15 },

@@ -176,7 +176,7 @@ export async function restoreConfig(input: { tenantId: string; payload: ConfigPa
       const rows = sec.branding as Obj[];
       await tx.brandingProfile.deleteMany({ where: { tenantId: t, name: { notIn: rows.map((b) => String(b.name)) } } });
       for (const b of rows) {
-        const data = { portalTitle: String(b.portalTitle ?? b.name), primaryColor: String(b.primaryColor ?? "#1266a8"), accentColor: String(b.accentColor ?? "#0f8a5f"), logoText: str(b.logoText), welcomeMessage: str(b.welcomeMessage), isDefault: !!b.isDefault, isActive: b.isActive !== false };
+        const data = { portalTitle: String(b.portalTitle ?? b.name), primaryColor: String(b.primaryColor ?? "#3b2416"), accentColor: String(b.accentColor ?? "#935a2a"), logoText: str(b.logoText), welcomeMessage: str(b.welcomeMessage), isDefault: !!b.isDefault, isActive: b.isActive !== false };
         await tx.brandingProfile.upsert({ where: { tenantId_name: { tenantId: t, name: String(b.name) } }, create: { tenantId: t, name: String(b.name), ...data }, update: data });
       }
       applied.branding = rows.length;
@@ -189,7 +189,7 @@ export async function restoreConfig(input: { tenantId: string; payload: ConfigPa
       await tx.employeeStatusCatalog.deleteMany({ where: { id: { in: unused.filter((u) => !tagged.has(u.id)).map((u) => u.id) } } });
       await tx.employeeStatusCatalog.updateMany({ where: { id: { in: [...tagged] } }, data: { isActive: false } });
       for (const s of rows) {
-        const data = { label: String(s.label), baseStatus: String(s.baseStatus), description: str(s.description), color: String(s.color ?? "#6b7280"), isActive: s.isActive !== false };
+        const data = { label: String(s.label), baseStatus: String(s.baseStatus), description: str(s.description), color: String(s.color ?? "#7d6450"), isActive: s.isActive !== false };
         await tx.employeeStatusCatalog.upsert({ where: { tenantId_code: { tenantId: t, code: String(s.code) } }, create: { tenantId: t, code: String(s.code), ...data }, update: data });
       }
       applied.statusCatalog = rows.length;

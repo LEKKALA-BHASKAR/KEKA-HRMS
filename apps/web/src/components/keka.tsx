@@ -94,7 +94,7 @@ export function Donut({ parts, size = 120, stroke = 18, children }: {
 }
 
 /** Vertical bars with a label under each — weekly patterns, monthly stats. */
-export function Bars({ data, height = 70, colour = "var(--brand-400, #608cfa)", rotateLabels }: {
+export function Bars({ data, height = 70, colour = "var(--brand-400)", rotateLabels }: {
   data: Array<{ label: string; value: number; title?: string }>; height?: number; colour?: string; rotateLabels?: boolean;
 }) {
   const max = Math.max(1, ...data.map((d) => d.value));
@@ -115,9 +115,9 @@ export function Bars({ data, height = 70, colour = "var(--brand-400, #608cfa)", 
 }
 
 const CHIP: Record<string, string> = {
-  in: "#8bc34a", out: "#ef6f6f", "not-in-yet": "#4fc3d9", leave: "#9b7ede", "on-duty": "#f5b83d", wfh: "#4fc3d9",
-  verified: "#5cb85c", current: "#36b8c9", closed: "#ef5350", open: "#5cb85c", woff: "#c9b48a", hldy: "#8bc34a",
-  cleared: "#8faa2e", withdrawn: "#9aa3b2", pending: "#f5b83d", "not-in-use": "#ef5350",
+  in: "#8bc34a", out: "#ef6f6f", "not-in-yet": "#b29d86", leave: "#6c4fa3", "on-duty": "#f5b83d", wfh: "#b8732f",
+  verified: "#5cb85c", current: "#b8732f", closed: "#ef5350", open: "#5cb85c", woff: "#c9b48a", hldy: "#8bc34a",
+  cleared: "#8faa2e", withdrawn: "#b29d86", pending: "#f5b83d", "not-in-use": "#ef5350",
 };
 
 /** The small uppercase chips: IN, OUT, NOT IN YET, VERIFIED, CURRENT, W-OFF… */

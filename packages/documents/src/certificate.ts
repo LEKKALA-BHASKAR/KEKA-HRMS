@@ -1,7 +1,7 @@
 import { PdfDoc, PdfPage, type RGB } from "./pdf";
 
-const BRAND: RGB = [0.11, 0.32, 0.72];
-const MUTED: RGB = [0.42, 0.45, 0.52];
+const BRAND: RGB = [0.58, 0.35, 0.16];
+const MUTED: RGB = [0.42, 0.33, 0.26];
 
 /** A one-page landscape certificate of completion. */
 export function renderCertificate(d: {
@@ -21,7 +21,7 @@ export function renderCertificate(d: {
   doc.pages.push(pg);
   const W = pg.width, H = pg.height, cx = W / 2;
   pg.rect(18, 18, W - 36, H - 36, { stroke: BRAND, width: 2 });
-  pg.rect(26, 26, W - 52, H - 52, { stroke: [0.75, 0.8, 0.9], width: 0.6 });
+  pg.rect(26, 26, W - 52, H - 52, { stroke: [0.87, 0.69, 0.49], width: 0.6 });
   pg.text(cx, 92, d.company, { size: 14, bold: true, align: "center", color: BRAND });
   pg.text(cx, 150, "Certificate of Completion", { size: 30, bold: true, align: "center" });
   pg.text(cx, 196, "This certifies that", { size: 12, align: "center", color: MUTED });

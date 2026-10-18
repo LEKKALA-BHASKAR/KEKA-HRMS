@@ -316,7 +316,7 @@ export default async function MyLeavePage({ searchParams }: { searchParams: Prom
             <h3 className={s.cardTitle}>Weekly Pattern</h3>
             <InfoTip text={`Approved leave days taken in ${yearLabel(ys)}, by day of the week.`} />
           </div>
-          <Bars data={weekly.map((w) => ({ ...w, title: `${w.label}: ${r2(w.value)} day(s)` }))} height={62} colour="#8f7ad8" />
+          <Bars data={weekly.map((w) => ({ ...w, title: `${w.label}: ${r2(w.value)} day(s)` }))} height={62} colour="#b8732f" />
         </section>
         <section className={`${s.box} ${s.card}`} aria-label="Consumed leave types">
           <div className={s.cardHead}>
@@ -342,7 +342,7 @@ export default async function MyLeavePage({ searchParams }: { searchParams: Prom
             <h3 className={s.cardTitle}>Monthly Stats</h3>
             <InfoTip text={`Approved leave days per month of the leave year ${yearLabel(ys)}.`} />
           </div>
-          <Bars data={monthly.map((m) => ({ ...m, title: `${m.label}: ${r2(m.value)} day(s)` }))} height={62} colour="#8f7ad8" />
+          <Bars data={monthly.map((m) => ({ ...m, title: `${m.label}: ${r2(m.value)} day(s)` }))} height={62} colour="#b8732f" />
         </section>
       </div>
 

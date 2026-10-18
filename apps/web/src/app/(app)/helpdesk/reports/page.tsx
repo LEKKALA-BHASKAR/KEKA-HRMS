@@ -120,12 +120,12 @@ export default async function HelpdeskReportsPage({ searchParams }: { searchPara
       </div>
 
       <div className={`${s.tiles} ${s.tiles4}`}>
-        {tile("Tickets raised", total.total, "#7c8ce0", <>Open<b>{total.open}</b></>)}
+        {tile("Tickets raised", total.total, "#b8732f", <>Open<b>{total.open}</b></>)}
         {tile("Closed", total.closed, "#4caf7a")}
         {tile("First response SLA met", pct(total.firstResponse.attainment), "#f2b23a", <>Measured<b>{total.firstResponse.measured}</b></>)}
-        {tile("Resolution SLA met", pct(total.resolution.attainment), "#4fb6c9", <>Measured<b>{total.resolution.measured}</b></>)}
+        {tile("Resolution SLA met", pct(total.resolution.attainment), "#1f8a70", <>Measured<b>{total.resolution.measured}</b></>)}
         {tile("Avg first response", dur(total.firstResponse.avgMinutes), "#f29f67")}
-        {tile("Avg resolution", dur(total.resolution.avgMinutes), "#5a9bd8")}
+        {tile("Avg resolution", dur(total.resolution.avgMinutes), "#6c4fa3")}
         {tile("Satisfaction", total.satisfaction.average === null ? "N/A" : `${total.satisfaction.average} / 5`, "#d87aa8", <>Ratings<b>{total.satisfaction.rated}</b></>)}
         {tile("Escalated", rows.filter((r) => r.missedFirstResponse || r.missedResolution).length, "#c94848")}
       </div>

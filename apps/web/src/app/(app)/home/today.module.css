@@ -1,0 +1,122 @@
+/* Home — the viewer's day. Warm ivory page, white cards, espresso ink. */
+
+.page { display: flex; flex-direction: column; gap: 22px; max-width: 1320px; }
+
+/* ---- Hero: greeting, one-line summary, the clock ----------------------------------- */
+.hero {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 440px); gap: 22px; align-items: stretch;
+  padding: 26px 28px; border-radius: 18px;
+  background:
+    radial-gradient(600px 220px at 100% 0%, color-mix(in srgb, var(--brand-200) 55%, transparent), transparent 70%),
+    linear-gradient(120deg, #fffaf3, var(--brand-50));
+  border: 1px solid var(--brand-100);
+}
+.heroText { align-self: center; min-width: 0; }
+.date { margin: 0 0 4px; font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--brand-700); }
+.hello { margin: 0; font-size: 32px; font-weight: 650; letter-spacing: -0.025em; line-height: 1.15; color: var(--espresso-900); }
+.summary { margin: 10px 0 0; font-size: 15.5px; color: var(--text-muted); line-height: 1.5; }
+
+.clockCard {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px;
+  box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 10px; justify-content: center;
+}
+.clockHead { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.clockLabel { font-weight: 650; font-size: 14.5px; }
+.clockMeta { font-size: 12.5px; color: var(--text-subtle); }
+.clockRow { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.clockNote { margin: 0; font-size: 14px; color: var(--text-muted); }
+
+/* ---- Columns ---------------------------------------------------------------------- */
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 22px; align-items: start; }
+.main, .side { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px 16px; }
+.cardHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.cardHead h2 { margin: 0; font-size: 16px; font-weight: 650; letter-spacing: -0.01em; display: flex; align-items: center; gap: 8px; }
+.cardCount { font-size: 12px; font-weight: 700; min-width: 22px; height: 20px; line-height: 20px; padding: 0 7px; border-radius: 10px; background: var(--espresso-900); color: #fff; text-align: center; }
+.cardAction { font-size: 13.5px; font-weight: 550; color: var(--brand-700); white-space: nowrap; }
+.cardAction:hover { text-decoration: underline; text-underline-offset: 3px; }
+.calm { margin: 4px 0 2px; color: var(--text-muted); font-size: 14px; }
+.calm a { color: var(--brand-700); font-weight: 550; }
+.more { margin: 10px 0 0; font-size: 13.5px; }
+.more a { color: var(--brand-700); font-weight: 550; }
+
+/* ---- Rows (needs you, your requests) ---------------------------------------------------- */
+.list { list-style: none; margin: 0; padding: 0; }
+.row { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid var(--border); }
+.row:first-child { border-top: 0; }
+.rowText { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.rowTitle { font-size: 14.5px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+a.rowTitle:hover { color: var(--brand-700); }
+.rowMeta { font-size: 13px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.decide { display: flex; align-items: center; gap: 6px; flex: none; flex-wrap: wrap; justify-content: flex-end; }
+.decided { font-size: 13px; font-weight: 650; color: var(--success); background: var(--success-bg); padding: 4px 10px; border-radius: 8px; }
+.decideError { width: 100%; text-align: right; font-size: 12.5px; color: var(--danger); }
+.kind {
+  flex: none; width: 84px; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; text-align: center;
+  padding: 4px 0; border-radius: 7px; background: var(--brand-50); color: var(--brand-700);
+}
+.kind[data-kind="attendance"] { background: #f3eef8; color: #4f3a7a; }
+.kind[data-kind="expense"] { background: #eef5ef; color: #2c6a3f; }
+.kind[data-kind="ticket"] { background: var(--surface-sunken); color: var(--text-muted); }
+.pending { flex: none; font-size: 12.5px; color: var(--text-muted); white-space: nowrap; }
+
+/* ---- Attention lists ---------------------------------------------------------------------- */
+.attn { list-style: none; margin: 0; padding: 0; }
+.attn li + li { border-top: 1px solid var(--border); }
+.attn a { display: flex; align-items: center; gap: 12px; padding: 10px 2px; color: inherit; }
+.attn a:hover .rowTitle { color: var(--brand-700); }
+.attnDot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--success); }
+.attn li[data-severity="amber"] .attnDot { background: #e0a526; }
+.attn li[data-severity="red"] .attnDot { background: var(--danger); }
+
+/* ---- Side cards ------------------------------------------------------------------------------ */
+.balances { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.balHead { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 14px; margin-bottom: 5px; }
+.balHead strong { font-size: 15px; font-variant-numeric: tabular-nums; }
+.balHead small { font-weight: 400; color: var(--text-subtle); font-size: 12.5px; }
+.bar { height: 6px; border-radius: 6px; background: var(--brand-50); overflow: hidden; }
+.bar span { display: block; height: 100%; border-radius: 6px; background: var(--brand-500); }
+
+.pay { display: flex; flex-direction: column; gap: 2px; }
+.payLabel { font-size: 13px; color: var(--text-muted); }
+.payValue { font-size: 26px; font-weight: 650; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+
+.upcoming { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.upcoming li { display: flex; align-items: center; gap: 12px; }
+.upcoming li div { display: flex; flex-direction: column; min-width: 0; }
+.upcoming strong { font-size: 14px; font-weight: 600; }
+.upcoming span { font-size: 12.5px; color: var(--text-muted); }
+.tile {
+  flex: none; width: 44px; border-radius: 9px; overflow: hidden; text-align: center; border: 1px solid var(--border); background: var(--surface);
+}
+.tile span { display: block; font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #fff; background: var(--brand-600); padding: 2px 0; }
+.tile strong { display: block; font-size: 17px; padding: 3px 0 4px; color: var(--text); }
+.tile[data-tone="leave"] span { background: #6c4fa3; }
+
+.news { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.news li { display: flex; flex-direction: column; gap: 3px; font-size: 13.5px; }
+.news a strong { font-size: 14.5px; color: var(--text); }
+.news a:hover strong { color: var(--brand-700); }
+.news span { color: var(--text-muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ack { color: var(--warning) !important; font-weight: 600; font-size: 12.5px; }
+.parties { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+.partiesLabel { font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--text-subtle); }
+.partyList { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
+.party { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 12px; color: var(--text-muted); width: 52px; text-align: center; }
+.party:hover { color: var(--text); }
+
+@media (max-width: 1180px) {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  .side { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+}
+@media (max-width: 860px) {
+  .hero { grid-template-columns: 1fr; padding: 20px; }
+  .hello { font-size: 26px; }
+}
+@media (max-width: 560px) {
+  .row { flex-wrap: wrap; }
+  .decide { width: 100%; justify-content: flex-start; padding-left: 48px; }
+  .kind { width: auto; padding: 4px 8px; }
+  .pending { width: 100%; padding-left: 0; }
+}

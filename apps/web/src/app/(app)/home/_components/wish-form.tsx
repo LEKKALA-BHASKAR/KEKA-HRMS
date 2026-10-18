@@ -40,7 +40,7 @@ export function WishForm({ employeeId, occasion, initial, me, closeHref }: {
       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
         <button type="button" className={d.roundBtn} aria-label="Add an emoji" onClick={() => setEmoji((x) => !x)}><IconSmile /></button>
         {state.ok === false && state.message ? <span className={d.err} role="alert">{state.message}</span> : null}
-        <button type="submit" className="btn primary" style={{ marginLeft: "auto", background: "#6b4fa0", borderColor: "#6b4fa0" }} disabled={pending || !text.trim()}>{pending ? "Sending…" : "Wish"}</button>
+        <button type="submit" className="btn primary" style={{ marginLeft: "auto", background: "var(--espresso-900)", borderColor: "var(--espresso-900)" }} disabled={pending || !text.trim()}>{pending ? "Sending…" : "Wish"}</button>
       </div>
     </form>
   );

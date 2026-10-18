@@ -133,7 +133,7 @@ export async function seedPsa(prisma: PrismaClient, ctx: { tenantId: string; emp
 
   // ---- Pipeline ------------------------------------------------------------------
   const STAGES: Array<[string, string, number, "OPEN" | "WON" | "LOST"]> = [
-    ["Prospecting", "#4a90e2", 10, "OPEN"], ["Qualification", "#ef6f6f", 25, "OPEN"], ["Proposal", "#9b7ede", 50, "OPEN"],
+    ["Prospecting", "#b8732f", 10, "OPEN"], ["Qualification", "#ef6f6f", 25, "OPEN"], ["Proposal", "#6c4fa3", 50, "OPEN"],
     ["Negotiation", "#f5b83d", 75, "OPEN"], ["Closed Won", "#8bc34a", 100, "WON"], ["Closed Lost", "#ef5350", 0, "LOST"],
   ];
   const stage = new Map<string, string>();

@@ -178,7 +178,7 @@ async function Calendar({ tenantId, employeeId, y, m, seeAll }: { tenantId: stri
               {Array.from({ length: days }, (_, i) => {
                 const d = Date.UTC(y, m - 1, i + 1);
                 const e = cal.entries.find((x) => x.employee === p && x.from.getTime() <= d && x.to.getTime() >= d);
-                return <td key={i} title={e ? `${e.type} (${e.status.toLowerCase()})` : ""} style={{ background: e ? (e.color ?? "var(--accent-soft, #dbe7ff)") : undefined, opacity: e?.status === "PENDING" ? 0.5 : 1 }} />;
+                return <td key={i} title={e ? `${e.type} (${e.status.toLowerCase()})` : ""} style={{ background: e ? (e.color ?? "var(--brand-100)") : undefined, opacity: e?.status === "PENDING" ? 0.5 : 1 }} />;
               })}
             </tr>
           ))}
@@ -205,7 +205,7 @@ async function Liability({ tenantId }: { tenantId: string }) {
       </div>
       <Card title="Forecast">
         <div className="row gap-1" style={{ alignItems: "flex-end", height: 140 }}>
-          {f.forecast.map((x) => <div key={x.month} title={`${x.month}: ${inr(x.value)}`} style={{ flex: 1, height: `${Math.max(2, (x.value / max) * 130)}px`, background: "var(--accent, #4a6cf7)", borderRadius: 3 }} />)}
+          {f.forecast.map((x) => <div key={x.month} title={`${x.month}: ${inr(x.value)}`} style={{ flex: 1, height: `${Math.max(2, (x.value / max) * 130)}px`, background: "var(--brand-500)", borderRadius: 3 }} />)}
         </div>
         <div className="row gap-1 text-xs subtle">{f.forecast.map((x) => <div key={x.month} style={{ flex: 1, textAlign: "center" }}>{x.month.slice(5)}</div>)}</div>
       </Card>

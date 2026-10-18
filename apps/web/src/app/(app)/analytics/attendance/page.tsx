@@ -82,8 +82,8 @@ export default async function AttendanceDashboard({ searchParams }: { searchPara
           <div className="grid grid-2">
             <Panel title="Attendance rate by week"><Bars data={trend.map((t) => ({ label: t.week.slice(5), value: t.rate, title: `Week of ${t.week}: ${t.rate}%` }))} height={120} colour="#7cc47f" /></Panel>
             <Panel title="Late marks by week"><Bars data={trend.map((t) => ({ label: t.week.slice(5), value: t.late, title: `Week of ${t.week}: ${t.late}` }))} height={120} colour="#ef8f7d" /></Panel>
-            <Panel title="Working days by status"><HBars rows={statusMix} color="#5b9bd5" /></Panel>
-            <Panel title="Attendance rate by department" subtitle="Lowest first"><HBars rows={byDept} color="#9b87c4" max={100} format={(n) => `${n}%`} /></Panel>
+            <Panel title="Working days by status"><HBars rows={statusMix} color="#b8732f" /></Panel>
+            <Panel title="Attendance rate by department" subtitle="Lowest first"><HBars rows={byDept} color="#b8732f" max={100} format={(n) => `${n}%`} /></Panel>
           </div>
           <div className="grid grid-3">
             <Panel title="Perfect attendance" subtitle="No absences or late marks, at least 5 working days" pad={false}>

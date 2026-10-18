@@ -102,7 +102,7 @@
 /* ---- Asset cards in the Assigned Assets grid ---------------------------- */
 .cards { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .card { position: relative; display: flex; align-items: center; gap: 14px; width: 222px; height: 58px; padding: 0 10px 0 18px; background: var(--surface-sunken); border-radius: 4px; overflow: hidden; }
-.card .flag { position: absolute; top: 0; right: 0; width: 0; height: 0; border-style: solid; border-width: 0 12px 12px 0; border-color: transparent #c4c8d0 transparent transparent; }
+.card .flag { position: absolute; top: 0; right: 0; width: 0; height: 0; border-style: solid; border-width: 0 12px 12px 0; border-color: transparent #cfbba3 transparent transparent; }
 .card .flag.pending { border-right-color: #f08c2e; }
 .card .flag.done { border-right-color: #8bc34a; }
 .cardIcon { color: var(--brand-500); flex-shrink: 0; display: inline-grid; }
@@ -175,7 +175,7 @@
 .formGrid .wide { grid-column: 1 / -1; }
 .formSection { font-size: 15px; font-weight: 500; margin: 6px 0 14px; }
 .addLayout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; align-items: start; }
-.attachPane { background: #4a5263; color: #e8ebf1; border-radius: 2px; min-height: 520px; display: grid; place-items: center; font-size: 14.5px; overflow: hidden; }
+.attachPane { background: #4a3526; color: #f1e8dc; border-radius: 2px; min-height: 520px; display: grid; place-items: center; font-size: 14.5px; overflow: hidden; }
 .attachPane img { max-width: 100%; max-height: 520px; object-fit: contain; }
 .formPane { border: 1px solid var(--border); border-radius: 2px; padding: 22px; }
 

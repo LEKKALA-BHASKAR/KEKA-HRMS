@@ -3,13 +3,14 @@ import { PERMISSIONS } from "@keka/rbac";
 import { can, canAny, type Viewer } from "./context";
 
 /**
- * The navigation, shaped like Keka: a rail of sections — Home, Me, Inbox, My
- * Team, My Finances, Org, Engage, Learn, then the modules a viewer's roles
- * open (Hire, Performance, Project, Time Attend, Payroll) — each with a row
- * of tabs. Org doubles as the administrator's hub, as it does in Keka: the
- * people dashboard, employees, structure, onboarding, exits, expenses,
- * documents, assets, helpdesk and settings. It is assembled from
- * permissions, so a viewer never sees a link they cannot follow.
+ * The navigation of BOSS HR: a sidebar of sections in three zones — "You"
+ * (Home, Inbox, Me, My team, My finances), "Company" (People, Engage,
+ * Learn) and "Workspaces" (Hiring, Performance, Projects, Time & attendance,
+ * Payroll, Visitors) — each opening, in place, into its pages, grouped under
+ * short headings instead of one long row of tabs. People doubles as the
+ * administrator's hub: the people dashboard, employees, structure,
+ * lifecycle, operations and governance. It is assembled from permissions,
+ * so a viewer never sees a link they cannot follow.
  *
  * Every route belongs to exactly one section for a given viewer: the active
  * rail item and tab are the ones whose path is the longest prefix of the URL.
@@ -27,7 +28,12 @@ export interface NavTab {
   count?: number;
   /** A small red dot: something here wants attention but has no number. */
   dot?: boolean;
+  /** The heading this page sits under in the sidebar ("Run", "Setup"…). */
+  group?: string;
 }
+
+/** Where a section sits in the sidebar. */
+export type NavZone = "you" | "company" | "work";
 
 export interface NavSection {
   key: string;
@@ -38,6 +44,7 @@ export interface NavSection {
   count?: number;
   /** A module workspace (Hire, Payroll…) rather than one of the viewer's own sections. */
   admin?: boolean;
+  zone?: NavZone;
 }
 
 export interface NavCounts {
@@ -283,21 +290,20 @@ export function buildNav(viewer: Viewer, counts: NavCounts, opts: NavOptions): N
   }
 
   // Line managers approve timesheets from the inbox; the workspace is for project people.
+  // Every link here is a page that exists: the tabs of /projects, the pipeline, the
+  // resource planner, billing, time controls and settings.
   if (on("projects") && (opts.managesProject || canAny(viewer, [P.PROJECT_VIEW, P.PROJECT_MANAGE, P.INVOICE_MANAGE, P.OPPORTUNITY_VIEW, P.RESOURCE_VIEW]))) {
-    const hub = canAny(viewer, [P.PROJECT_VIEW, P.PROJECT_MANAGE]);
+    const approver = opts.managesProject || can(viewer, P.TIMESHEET_APPROVE);
     const project = tabs([
-      hub && { label: "Dashboard", href: "/projects/dashboard" },
-      canAny(viewer, [P.CLIENT_VIEW, P.CLIENT_MANAGE]) && { label: "Clients", href: "/projects/clients" },
-      // "/projects" claims /projects/[id] for the people who run projects.
-      { label: "Projects", href: "/projects/list", paths: ["/projects/list", "/projects"] },
-      can(viewer, P.OPPORTUNITY_VIEW) && { label: "Opportunities", href: "/projects/opportunities" },
-      canAny(viewer, [P.INVOICE_MANAGE, P.BILLING_MANAGE, P.RATE_CARD_MANAGE]) && { label: "Finances", href: "/projects/finances" },
-      (opts.managesProject || can(viewer, P.RESOURCE_VIEW)) && { label: "Resources", href: "/projects/resources" },
-      (opts.managesProject || canAny(viewer, [P.TIMESHEET_APPROVE, P.PROJECT_MANAGE])) && { label: "Approvals", href: "/projects/approvals", count: counts.sheets + (counts.projectRequests ?? 0) },
-      can(viewer, P.PROJECT_MANAGE) && { label: "Policies & Settings", href: "/projects/settings" },
-      (opts.managesProject || canAny(viewer, [P.PROJECT_MANAGE, P.TIMESHEET_APPROVE])) && { label: "Time Controls", href: "/projects/time-controls" },
-      can(viewer, P.PROJECT_MANAGE) && { label: "Bulk Import", href: "/projects/import" },
-      hub && can(viewer, P.REPORT_VIEW) && { label: "Analytics", href: "/projects/analytics" },
+      { label: "Projects", href: "/projects?tab=projects", paths: ["/projects"] },
+      me && { label: "My time", href: "/projects?tab=time" },
+      approver && { label: "Timesheet approvals", href: "/projects?tab=approvals", count: counts.sheets + (counts.projectRequests ?? 0) },
+      canAny(viewer, [P.INVOICE_MANAGE, P.CLIENT_MANAGE, P.CLIENT_VIEW]) && { label: "Clients", href: "/projects?tab=billing" },
+      canAny(viewer, [P.OPPORTUNITY_VIEW, P.OPPORTUNITY_MANAGE]) && { label: "Pipeline", href: "/projects/pipeline" },
+      canAny(viewer, [P.RESOURCE_VIEW, P.RESOURCE_MANAGE]) || opts.managesProject ? { label: "Resources", href: "/projects/resources" } : false,
+      can(viewer, P.INVOICE_MANAGE) && { label: "Billing", href: "/projects/billing" },
+      (opts.managesProject || canAny(viewer, [P.PROJECT_MANAGE, P.TIMESHEET_APPROVE])) && { label: "Time controls", href: "/projects/time-controls" },
+      canAny(viewer, [P.PROJECT_MANAGE, P.RATE_CARD_MANAGE, P.BILLING_MANAGE]) && { label: "Settings", href: "/projects/settings" },
     ]);
     sections.push({ key: "projects", label: "Project", icon: "projects", href: project[0].href, tabs: project, admin: true });
   }
@@ -306,16 +312,16 @@ export function buildNav(viewer: Viewer, counts: NavCounts, opts: NavOptions): N
     sections.push({
       key: "time", label: "Time Attend", icon: "time", href: "/time", admin: true,
       tabs: tabs([
-        { label: "Dashboard", href: "/time", paths: ["/time"] },
-        { label: "Approvals", href: "/time/approvals", count: counts.time },
-        hrLeave && { label: "Leave", href: "/time/leave", paths: ["/time/leave", "/leave"] },
-        hrAttendance && { label: "Attendance", href: "/time/attendance", paths: ["/time/attendance", "/attendance"] },
+        // Links go straight to where /time, /time/approvals… redirect, so the right page lights up.
+        { label: "Today", href: "/attendance?tab=today", paths: ["/attendance", "/time"] },
+        { label: "Approvals", href: "/attendance?tab=requests", count: counts.time },
+        hrLeave && { label: "Leave", href: "/leave", paths: ["/leave", "/time/leave"] },
+        hrAttendance && { label: "Attendance register", href: "/attendance?tab=register" },
         canAny(viewer, [P.ATTENDANCE_MANAGE, P.ATTENDANCE_APPROVE]) && { label: "Geo-fencing", href: "/time/geofences", paths: ["/time/geofences"] },
-        canAny(viewer, [P.SHIFT_MANAGE, P.HOLIDAY_MANAGE]) && { label: "Shift / Weekly Offs & Holidays", href: "/time/shifts" },
+        canAny(viewer, [P.SHIFT_MANAGE, P.HOLIDAY_MANAGE]) && { label: "Shifts & weekly offs", href: "/attendance?tab=shifts", paths: ["/time/shifts"] },
         can(viewer, P.HOLIDAY_MANAGE) && { label: "Holidays", href: "/time/holidays" },
         can(viewer, P.SHIFT_MANAGE) && { label: "Roster", href: "/attendance/roster" },
         (hrAttendance || can(viewer, P.PAYROLL_RUN)) && { label: "Overtime", href: "/time/overtime" },
-        can(viewer, P.REPORT_VIEW) && { label: "Reports", href: "/time/reports" },
         canAny(viewer, [P.LEAVE_MANAGE, P.ATTENDANCE_MANAGE, P.SHIFT_MANAGE]) && { label: "Settings", href: "/time/settings" },
         canAny(viewer, [P.ATTENDANCE_MANAGE, P.LEAVE_MANAGE, P.WORKFLOW_MANAGE]) && { label: "Controls", href: "/time/controls" },
         canAny(viewer, [P.ATTENDANCE_MANAGE, P.ATTENDANCE_APPROVE]) && { label: "Insights", href: "/time/insights" },
@@ -357,8 +363,6 @@ export function buildNav(viewer: Viewer, counts: NavCounts, opts: NavOptions): N
   if (meSection) {
     const apps = meSection.tabs.find((t) => t.href === "/me/apps")!;
     for (const p of ["/helpdesk", "/projects", "/assets", "/hiring", "/onboarding"]) if (!owned.has(p)) apps.paths!.push(p);
-    // Logging time is always the employee's own, whoever else runs projects.
-    apps.paths!.push("/projects/time");
     const expenses = meSection.tabs.find((t) => t.href === "/me/expenses")!;
     if (!owned.has("/expenses")) expenses.paths = ["/me/expenses", "/expenses"];
     const perf = meSection.tabs.find((t) => t.href === "/me/performance")!;
@@ -367,7 +371,108 @@ export function buildNav(viewer: Viewer, counts: NavCounts, opts: NavOptions): N
   }
   const teamSection = sections.find((s) => s.key === "team");
   if (teamSection && !owned.has("/employees")) teamSection.tabs[0].paths = ["/team", "/employees"];
-  return sections;
+  return sections.map(decorate);
+}
+
+// ---- Presentation: zones, labels and page groups ---------------------------------
+// Kept apart from the permission logic above: these only name and arrange
+// what a viewer may already open. Keys and hrefs never change here.
+
+const SECTION_PRESENTATION: Record<string, { label: string; zone: NavZone }> = {
+  home: { label: "Home", zone: "you" },
+  inbox: { label: "Inbox", zone: "you" },
+  me: { label: "Me", zone: "you" },
+  team: { label: "My team", zone: "you" },
+  finances: { label: "My finances", zone: "you" },
+  org: { label: "People", zone: "company" },
+  engage: { label: "Engage", zone: "company" },
+  learn: { label: "Learn", zone: "company" },
+  hire: { label: "Hiring", zone: "work" },
+  performance: { label: "Performance", zone: "work" },
+  projects: { label: "Projects", zone: "work" },
+  time: { label: "Time & attendance", zone: "work" },
+  payroll: { label: "Payroll", zone: "work" },
+  visitors: { label: "Visitors", zone: "work" },
+};
+
+/** Labels that read better than a mechanical sentence-casing. */
+const TAB_LABELS: Record<string, string> = {
+  "/": "Overview",
+  "/inbox": "Needs action",
+  "/payroll/runs": "Run payroll",
+  "/performance/one-on-ones": "1:1 meetings",
+  "/performance/okr": "OKRs",
+  "/performance/plans": "Improvement plans",
+  "/performance/pip-ops": "PIP operations",
+  "/hiring/refer": "Refer & apply",
+  "/me/changes": "My details",
+};
+
+/** The headings each workspace's pages sit under, by href prefix order. */
+const TAB_GROUPS: Record<string, Array<[string, string[]]>> = {
+  me: [
+    ["Time", ["/me/attendance", "/me/shifts", "/me/leave", "/me/work-log"]],
+    ["Growth", ["/me/performance", "/me/career", "/me/insights"]],
+    ["Requests", ["/me/expenses", "/me/helpdesk", "/me/requests", "/me/cases"]],
+    ["About me", ["/me/changes", "/me/policies", "/me/onboarding", "/me/apps"]],
+  ],
+  org: [
+    ["Overview", ["/analytics", "/reports", "/admin/audit", "/insights"]],
+    ["Workforce", ["/employees", "/directory", "/org", "/positions", "/workforce-planning", "/contingent"]],
+    ["Lifecycle", ["/onboarding", "/probation", "/exits", "/lifecycle", "/admin/change-requests", "/hr-ops", "/activities"]],
+    ["Operations", ["/expenses", "/documents", "/assets", "/helpdesk", "/relations"]],
+    ["Governance", ["/admin/workflows", "/admin/security", "/admin/compliance", "/admin/setup", "/admin/settings", "/admin/roles"]],
+  ],
+  hire: [
+    ["Pipeline", ["/hiring/requisitions", "/hiring/jobs", "/hiring/candidates", "/hiring/interviews", "/hiring/offers"]],
+    ["Sourcing", ["/hiring/pools", "/hiring/sourcing", "/hiring/refer"]],
+    ["Operate", ["/hiring/tasks", "/hiring/insights", "/hiring/reports", "/hiring/settings"]],
+  ],
+  performance: [
+    ["Everyday", ["/performance/goals", "/performance/okr", "/performance/one-on-ones", "/performance/feedback-hub"]],
+    ["Reviews", ["/performance/reviews", "/performance/operations", "/performance/feedback-templates", "/performance/analytics"]],
+    ["Growth", ["/performance/plans", "/performance/pip-ops", "/performance/growth", "/performance/development", "/performance/careers", "/performance/skills", "/performance/mobility"]],
+    ["Talent", ["/performance/talent-reviews", "/performance/succession"]],
+    ["Setup", ["/performance/settings"]],
+  ],
+  projects: [
+    ["Work", ["/projects?tab=projects", "/projects?tab=time", "/projects/pipeline", "/projects/resources"]],
+    ["Money & time", ["/projects?tab=approvals", "/projects?tab=billing", "/projects/billing", "/projects/time-controls"]],
+    ["Setup", ["/projects/settings"]],
+  ],
+  time: [
+    ["Today", ["/attendance?tab=today", "/attendance?tab=requests", "/time/insights"]],
+    ["Manage", ["/leave", "/attendance?tab=register", "/time/geofences", "/attendance/roster", "/time/overtime"]],
+    ["Setup", ["/attendance?tab=shifts", "/time/holidays", "/time/settings", "/time/controls", "/time/leave-controls"]],
+  ],
+  payroll: [
+    ["Run", ["/payroll/runs", "/payroll/approvals", "/payroll/register", "/payroll/variance", "/payroll/budget"]],
+    ["Pay", ["/payroll/compensation", "/payroll/salary-overrides", "/payroll/bonuses", "/payroll/fbp", "/payroll/perks", "/payroll/loans", "/payroll/benefits"]],
+    ["Tax & statutory", ["/payroll/tax-proofs", "/payroll/tax-admin", "/payroll/statutory", "/payroll/filings", "/payroll/compliance"]],
+    ["Setup", ["/payroll/pay-groups", "/payroll/structures", "/payroll/controls", "/payroll/settings", "/accounting"]],
+  ],
+};
+
+/** "Expenses & Travel" → "Expenses & travel"; acronyms and numbers stay as written. */
+export function sentenceCase(label: string): string {
+  return label.split(" ").map((w, i) => (i === 0 || /[0-9]/.test(w) || (w.length > 1 && w === w.toUpperCase()) || /^[A-Z]{2,}s$/.test(w) ? w : w.toLowerCase())).join(" ");
+}
+
+function decorate(section: NavSection): NavSection {
+  const pres = SECTION_PRESENTATION[section.key];
+  const groups = TAB_GROUPS[section.key];
+  const tabs = section.tabs.map((t) => {
+    const href = path(t.href);
+    // A heading lists hrefs (with their query, for tabs of one page) or plain paths.
+    const group = (groups?.find(([, hrefs]) => hrefs.includes(t.href)) ?? groups?.find(([, hrefs]) => hrefs.includes(href)))?.[0];
+    return { ...t, label: TAB_LABELS[href] ?? sentenceCase(t.label), ...(group ? { group } : {}) };
+  });
+  if (groups) {
+    // Pages in heading order, so each heading appears once.
+    const order = (t: NavTab) => (t.group ? groups.findIndex(([g]) => g === t.group) : groups.length);
+    tabs.sort((a, b) => order(a) - order(b));
+  }
+  return { ...section, label: pres?.label ?? section.label, zone: pres?.zone ?? (section.admin ? "work" : "you"), tabs };
 }
 
 /** Where the settings gear in the top bar goes, if anywhere. */
@@ -404,17 +509,17 @@ export function quickActions(viewer: Viewer): Array<{ label: string; href: strin
     me && { label: "Declare flexible benefits", href: "/finances/pay/fbp", keywords: "fbp flexible benefit plan declaration special allowance" },
     me && { label: "Apply for a loan", href: "/finances/loans?apply=1", keywords: "loan advance emi" },
     me && { label: "Add an expense", href: "/me/expenses?new=1", keywords: "claim reimbursement expense" },
-    me && { label: "Log time", href: "/projects/time", keywords: "timesheet hours project" },
+    me && { label: "Log time", href: "/projects?tab=time", keywords: "timesheet hours project" },
     me && { label: "Raise a helpdesk ticket", href: "/me/helpdesk?new=1", keywords: "help support ticket hr question ask" },
     me && { label: "Request an asset", href: "/me/assets?request=1", keywords: "asset laptop device request" },
     me && { label: "Raise a grievance", href: "/me/cases", keywords: "grievance complaint harassment report concern anonymous whistle" },
     me && { label: "Sign documents", href: "/me/sign", keywords: "e-sign esign signature sign letter envelope" },
     me && { label: "Search the knowledge base", href: "/me/knowledge", keywords: "faq how to answer article help" },
     me && { label: "Book a shared asset", href: "/me/assets/bookings", keywords: "asset booking reserve projector loaner pool" },
-    me && { label: "Give praise", href: "/?compose=praise", keywords: "praise kudos appreciation" },
-    me && { label: "Create a post", href: "/?compose=post", keywords: "wall post share" },
-    me && { label: "Create a poll", href: "/?compose=poll", keywords: "wall poll vote survey" },
-    me && { label: "View holidays", href: `/?holidays=${new Date().getFullYear()}`, keywords: "holiday calendar" },
+    me && { label: "Give praise", href: "/wall?compose=praise", keywords: "praise kudos appreciation" },
+    me && { label: "Create a post", href: "/wall?compose=post", keywords: "wall post share" },
+    me && { label: "Create a poll", href: "/wall?compose=poll", keywords: "wall poll vote survey" },
+    me && { label: "View holidays", href: `/wall?holidays=${new Date().getFullYear()}`, keywords: "holiday calendar" },
     me && { label: "Schedule a 1:1", href: "/performance/one-on-ones?new=1", keywords: "one on one meeting manager" },
     me && { label: "My courses", href: "/learn/my-courses", keywords: "learning course training lms quiz" },
     me && { label: "Training sessions", href: "/learn/sessions", keywords: "classroom training session workshop register" },
@@ -447,13 +552,34 @@ export function quickActions(viewer: Viewer): Array<{ label: string; href: strin
     canAny(viewer, [P.REQUISITION_MANAGE, P.REQUISITION_VIEW]) && { label: "Raise a requisition", href: "/hiring/requisitions?new=1", keywords: "requisition hire headcount position" },
     can(viewer, P.ASSET_MANAGE) && { label: "Add an asset", href: "/assets/list?new=1", keywords: "asset inventory add" },
     can(viewer, P.ATTENDANCE_APPROVE) && { label: "Attendance approvals", href: "/team/attendance", keywords: "attendance regularize approve" },
-    can(viewer, P.OPPORTUNITY_MANAGE) && { label: "Add opportunity", href: "/projects/opportunities?new=1", keywords: "opportunity pipeline deal" },
+    can(viewer, P.OPPORTUNITY_MANAGE) && { label: "Sales pipeline", href: "/projects/pipeline", keywords: "opportunity pipeline deal add" },
     can(viewer, P.RESOURCE_VIEW) && { label: "Resource planner", href: "/projects/resources", keywords: "resource allocation bench planner" },
     me && { label: "Take a survey", href: "/engage/surveys", keywords: "survey poll pulse feedback enps" },
   ];
   // Shortcuts into a module the company has switched off are dropped.
   const off = (href: string) => MODULE_ROUTES.some(([prefix, mod]) => href.startsWith(prefix) && viewer.tenant.disabledModules.includes(mod));
   return list.filter((x): x is { label: string; href: string; keywords: string } => !!x && !off(x.href));
+}
+
+/**
+ * The "New" menu in the top bar: the few things people start most, for
+ * this viewer. Employees first, then what their roles let them begin.
+ */
+export function createActions(viewer: Viewer): Array<{ label: string; href: string; hint: string }> {
+  const me = !!viewer.employee;
+  const list: Array<{ label: string; href: string; hint: string } | false> = [
+    me && { label: "Apply leave", href: "/me/leave?apply=1", hint: "See your balance and who else is away" },
+    me && { label: "Work from home or on duty", href: "/me/attendance?request=WFH", hint: "Ask your manager for a day away from the office" },
+    me && { label: "Expense claim", href: "/me/expenses?new=1", hint: "Snap a bill and get reimbursed" },
+    me && { label: "Helpdesk ticket", href: "/me/helpdesk?new=1", hint: "Ask HR, IT or finance a question" },
+    me && { label: "Praise a colleague", href: "/wall?compose=praise", hint: "Say thanks where everyone can see it" },
+    can(viewer, P.EMPLOYEE_CREATE) && { label: "Employee", href: "/employees/new", hint: "Add a new joiner and start onboarding" },
+    canAny(viewer, [P.REQUISITION_MANAGE, P.REQUISITION_VIEW]) && { label: "Job requisition", href: "/hiring/requisitions?new=1", hint: "Ask for headcount to hire" },
+    can(viewer, P.PAYROLL_RUN) && { label: "Payroll run", href: "/payroll/runs", hint: "Process this month's salaries" },
+    can(viewer, P.ASSET_MANAGE) && { label: "Asset", href: "/assets/list?new=1", hint: "Add a laptop, phone or other item" },
+  ];
+  const off = (href: string) => MODULE_ROUTES.some(([prefix, mod]) => href.startsWith(prefix) && viewer.tenant.disabledModules.includes(mod));
+  return list.filter((x): x is { label: string; href: string; hint: string } => !!x && !off(x.href));
 }
 
 /** Which module a self-service route belongs to, for hiding shortcuts. */
@@ -464,6 +590,6 @@ const MODULE_ROUTES: Array<[string, string]> = [
   ["/me/helpdesk", "helpdesk"], ["/helpdesk", "helpdesk"],
   ["/me/performance", "performance"], ["/performance", "performance"],
   ["/hiring", "hire"], ["/projects", "projects"],
-  ["/engage", "engage"], ["/?compose", "engage"],
+  ["/engage", "engage"], ["/wall", "engage"],
   ["/learn", "learn"], ["/analytics", "analytics"], ["/storyboards", "analytics"],
 ];

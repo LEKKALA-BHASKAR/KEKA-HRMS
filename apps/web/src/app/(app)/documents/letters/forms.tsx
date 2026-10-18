@@ -79,7 +79,7 @@ export function SignaturePad({ onChange }: { onChange: (dataUrl: string) => void
   useEffect(() => {
     const c = ref.current!;
     const ctx = c.getContext("2d")!;
-    ctx.lineWidth = 2.2; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#14213d";
+    ctx.lineWidth = 2.2; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#3b2416";
   }, []);
   const pos = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
