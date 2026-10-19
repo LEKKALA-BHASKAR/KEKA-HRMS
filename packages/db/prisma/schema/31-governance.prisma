@@ -137,6 +137,7 @@ model WorkflowRequest {
   @@index([tenantId, entityType, entityId])
   @@index([requesterUserId])
   @@map("workflow_requests")
+  @@index([definitionId])
 }
 
 model WorkflowTask {
@@ -180,6 +181,7 @@ model WorkflowEvent {
 
   @@index([requestId, createdAt])
   @@map("workflow_events")
+  @@index([tenantId])
 }
 
 /// Out-of-office delegation: tasks that would go to the delegator go to the
@@ -495,6 +497,7 @@ model RetentionRun {
 
   @@index([ruleId, createdAt])
   @@map("retention_runs")
+  @@index([tenantId])
 }
 
 model LegalHold {

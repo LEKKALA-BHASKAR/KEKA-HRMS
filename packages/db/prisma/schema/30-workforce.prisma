@@ -108,6 +108,7 @@ model JobFamily {
   @@unique([tenantId, name])
   @@index([tenantId, status])
   @@map("job_families")
+  @@index([parentId])
 }
 
 model JobLevel {
@@ -169,6 +170,8 @@ model JobProfile {
   @@unique([tenantId, code])
   @@index([tenantId, status])
   @@map("job_profiles")
+  @@index([familyId])
+  @@index([levelId])
 }
 
 /// Every saved revision of a job description; the approved one is current.
@@ -244,6 +247,8 @@ model Position {
   @@index([tenantId, status])
   @@index([tenantId, departmentId])
   @@map("positions")
+  @@index([jobId])
+  @@index([reportsToId])
 }
 
 /// Who held a position, when.
@@ -305,6 +310,7 @@ model WorkforcePlan {
 
   @@index([tenantId, fiscalYear])
   @@map("workforce_plans")
+  @@index([baseplanId])
 }
 
 /// Headcount plan line: the target for a department (+ optional location, job).
@@ -482,6 +488,7 @@ model ContingentWorker {
   @@unique([tenantId, code])
   @@index([tenantId, status])
   @@map("contingent_workers")
+  @@index([vendorId])
 }
 
 model ContractAssignment {
@@ -584,6 +591,7 @@ model ContractorRateCard {
 
   @@index([tenantId, role])
   @@map("contractor_rate_cards")
+  @@index([vendorId])
 }
 
 /// Time (and days present) a contingent worker bills for a period.
@@ -627,6 +635,7 @@ model ContractorExpense {
 
   @@index([tenantId, status])
   @@map("contractor_expenses")
+  @@index([assignmentId])
 }
 
 /// Access to a system or site, requested for a contingent worker.
@@ -645,6 +654,7 @@ model ContractorAccess {
 
   @@index([workerId])
   @@map("contractor_access")
+  @@index([tenantId])
 }
 
 model ContractorFeedback {
@@ -661,4 +671,5 @@ model ContractorFeedback {
 
   @@index([workerId])
   @@map("contractor_feedback")
+  @@index([tenantId])
 }

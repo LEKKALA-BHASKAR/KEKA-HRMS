@@ -134,6 +134,7 @@ model InsightKpiTarget {
 
   @@unique([kpiId, version])
   @@map("insight_kpi_targets")
+  @@index([tenantId])
 }
 
 model InsightKpiReading {
@@ -746,6 +747,7 @@ model InsightPipObjective {
 
   @@index([pipId])
   @@map("insight_pip_objectives")
+  @@index([tenantId])
 }
 
 model InsightPipEvidence {
@@ -763,6 +765,7 @@ model InsightPipEvidence {
 
   @@index([pipId])
   @@map("insight_pip_evidence")
+  @@index([tenantId])
 }
 
 model InsightPipChecklistItem {
@@ -779,6 +782,7 @@ model InsightPipChecklistItem {
 
   @@index([pipId])
   @@map("insight_pip_checklist_items")
+  @@index([tenantId])
 }
 
 /// An observed behaviour, rated 1-5, during a PIP or a coaching plan.

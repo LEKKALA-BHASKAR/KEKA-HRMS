@@ -149,6 +149,7 @@ model Opportunity {
   @@index([ownerId])
   @@index([prospectId])
   @@map("opportunities")
+  @@index([sourceId])
 }
 
 model OpportunityComment {
@@ -206,6 +207,7 @@ model OpportunityEstimate {
 
   @@unique([opportunityId, name])
   @@map("opportunity_estimates")
+  @@index([rateCardId])
 }
 
 model EstimateLine {
@@ -233,6 +235,7 @@ model EstimateLine {
 
   @@index([estimateId])
   @@map("estimate_lines")
+  @@index([billingRoleId])
 }
 
 enum ProjectRequestSource {
@@ -278,6 +281,8 @@ model ProjectRequest {
   @@index([tenantId, status])
   @@index([opportunityId])
   @@map("project_requests")
+  @@index([clientId])
+  @@index([prospectId])
 }
 
 // ---------------------------------------------------------------------------

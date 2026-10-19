@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/components/toast";
 import { createContext, useActionState, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { decideManyAction, decideTimeRequestAction, addRequestCommentAction } from "@/app/actions/time-requests";
@@ -195,7 +196,7 @@ export function DecisionBar({ entity, requestId, canDecide, placeholder = "Add c
           <>
             <button type="submit" formAction={decide} name="decision" value="approve" className={`btn ${s.approve}`} disabled={busy}>Approve</button>
             <button type="submit" formAction={decide} name="decision" value="reject" className={`btn ${s.reject}`} disabled={busy}
-              onClick={(e) => { if (!note.trim()) { e.preventDefault(); alert("Add a comment as the reason for rejecting."); } }}>Reject</button>
+              onClick={(e) => { if (!note.trim()) { e.preventDefault(); toast("Add a comment as the reason for rejecting.", "danger"); } }}>Reject</button>
           </>
         ) : null}
       </form>

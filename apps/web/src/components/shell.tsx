@@ -1,16 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { NavSection, NavTab, NavZone } from "@/lib/nav";
 import { signOut, signOutEverywhere } from "@/app/actions/auth";
-import { SearchPalette, openSearch, type QuickAction } from "./search-palette";
+import { SearchPalette, type QuickAction } from "./search-palette";
 import { Avatar } from "./avatar";
+import { Assistant } from "./assistant";
+import { Toaster } from "./toast";
+import { ThemePicker } from "./theme-picker";
 import {
   IconHome, IconUser, IconInbox, IconTeam, IconDollarCircle, IconOrg, IconEngage, IconUsers, IconUserPlus,
   IconTarget, IconTimer, IconWallet, IconLedger, IconSettings, IconBell, IconMenu, IconAlarm, IconGraduationCap, IconChart,
-  IconChevronDown, IconPlus, IconSearch, IconShield, IconClock,
+  IconChevronDown, IconPlus, IconShield, IconClock,
 } from "./icons";
 
 const ICONS: Record<string, (p: { className?: string; width?: number; height?: number }) => ReactNode> = {
@@ -19,8 +22,12 @@ const ICONS: Record<string, (p: { className?: string; width?: number; height?: n
   payroll: IconWallet, ledger: IconLedger, settings: IconSettings, time: IconAlarm, learn: IconGraduationCap, analytics: IconChart,
   visitors: IconShield,
 };
+/** Short rail labels; the full name is the page title and the tooltip. */
+const SHORT: Record<string, string> = {
+  home: "Home", me: "Me", inbox: "Inbox", team: "My Team", finances: "Finances", org: "People", engage: "Engage", learn: "Learn",
+  hire: "Hiring", performance: "Perform", projects: "Projects", time: "Time", payroll: "Payroll", visitors: "Visitors",
+};
 
-const ZONE_LABEL: Record<NavZone, string> = { you: "You", company: "Company", work: "Workspaces" };
 const pathOf = (href: string) => href.split("?")[0];
 
 /** How well a tab's path claims the URL: the longest matching prefix wins. */
@@ -58,135 +65,131 @@ export function activeLocation(sections: NavSection[], pathname: string, search:
 export interface ShellUser { name: string; email: string; roles: string[]; title: string | null; employeeId: string | null; photoUrl: string | null }
 export interface CreateAction { label: string; href: string; hint: string }
 
-const SIDEBAR_COOKIE = "boss_sidebar";
+/** Badge counts, fetched after the page is on screen: by section key, and by tab href. */
+export interface NavBadgeCounts { sections: Record<string, number>; tabs: Record<string, number>; notifications: number }
 
 /**
- * The BOSS HR frame: a light sidebar of sections that open in place into
- * their grouped pages, a slim top bar with where-you-are, search, "New",
- * notifications and the account menu, and — on a phone — a bottom bar with
- * the four things people do most (home, inbox, clock in, their own space).
+ * The BOSS HR frame, kept simple and familiar: a rail of modules on the
+ * left, the module's pages as tabs across the top (with the rest under a
+ * grouped "More" when they don't fit), and a top bar with search, Ask BOSS,
+ * New, the colour theme, notifications and the account. On a phone the rail
+ * becomes a drawer and a bottom bar holds Home, Inbox, clock-in and Me.
+ * Clicks highlight at once and pages are fetched on hover, so moving around
+ * feels instant; badge counts arrive after the page, never holding it up.
  */
-export function AppShell({ sections, user, company, notifications, actions, creates, settingsHref, initialCollapsed, children }: {
-  sections: NavSection[]; user: ShellUser; company: string; notifications: number; actions: QuickAction[];
-  /** The "New" menu: things this viewer can start. */
+export function AppShell({ sections, user, company, actions, creates, settingsHref, askSuggestions, theme, children }: {
+  sections: NavSection[]; user: ShellUser; company: string; actions: QuickAction[];
   creates: CreateAction[];
-  /** The organisation settings, at the foot of the sidebar, for those who manage them. */
   settingsHref: string | null;
-  /** The viewer chose the narrow sidebar last time (a cookie, so the server renders it that way). */
-  initialCollapsed: boolean;
+  askSuggestions: string[];
+  /** The viewer's saved theme value (null = the default). */
+  theme: string | null;
   children: ReactNode;
 }) {
   const pathname = usePathname();
   const search = useSearchParams();
-  const here = activeLocation(sections, pathname, search);
+  const router = useRouter();
   const [drawer, setDrawer] = useState(false);
-  const [collapsed, setCollapsed] = useState(initialCollapsed);
-  const [opened, setOpened] = useState<Set<string>>(new Set());
-  const side = useRef<HTMLElement>(null);
+  const [pending, setPending] = useState<string | null>(null);
+  const [counts, setCounts] = useState<NavBadgeCounts | null>(null);
 
-  useEffect(() => { setDrawer(false); }, [pathname]);
-  // Keep the current page in view on a long sidebar.
-  useEffect(() => { side.current?.querySelector(".b-sub-link.active, .b-sec-link.active")?.scrollIntoView({ block: "nearest" }); }, [pathname]);
+  // A clicked link lights up at once; the real location takes over when the page arrives.
+  const location = activeLocation(sections, pathname, search);
+  const pendingLocation = pending ? activeLocation(sections, pathOf(pending), new URLSearchParams(pending.split("?")[1] ?? "")) : null;
+  const here = pendingLocation ?? location;
+  useEffect(() => { setPending(null); setDrawer(false); }, [pathname, search]);
+
+  // Badge counts after paint, then every minute and when the window regains focus.
   useEffect(() => {
-    if (!drawer) return;
-    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setDrawer(false); };
-    document.addEventListener("keydown", esc);
-    return () => document.removeEventListener("keydown", esc);
-  }, [drawer]);
+    let live = true;
+    const load = () => fetch("/api/me/nav-counts", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((c: NavBadgeCounts | null) => { if (live && c) setCounts(c); })
+      .catch(() => {});
+    load();
+    const t = window.setInterval(load, 60_000);
+    window.addEventListener("focus", load);
+    return () => { live = false; window.clearInterval(t); window.removeEventListener("focus", load); };
+  }, [pathname]);
 
-  const toggleCollapsed = () => {
-    setCollapsed((c) => {
-      const next = !c;
-      document.cookie = `${SIDEBAR_COOKIE}=${next ? "collapsed" : "open"}; path=/; max-age=31536000; samesite=lax`;
-      return next;
-    });
-  };
-  const toggleSection = (key: string) => setOpened((o) => {
-    const n = new Set(o);
-    if (n.has(key)) n.delete(key); else n.add(key);
-    return n;
-  });
+  // Keep the open module in view on a long rail.
+  const rail = useRef<HTMLElement>(null);
+  const activeKey = here?.section.key;
+  useEffect(() => { rail.current?.querySelector(".r-item.active")?.scrollIntoView({ block: "nearest" }); }, [activeKey]);
+
+  const go = (href: string) => setPending(href);
+  const warm = (href: string) => { try { router.prefetch(href); } catch { /* best effort */ } };
 
   const zones = useMemo(() => {
     const order: NavZone[] = ["you", "company", "work"];
-    return order.map((z) => ({ zone: z, sections: sections.filter((s) => (s.zone ?? "you") === z) })).filter((z) => z.sections.length);
+    return order.map((z) => sections.filter((s) => (s.zone ?? "you") === z)).filter((l) => l.length);
   }, [sections]);
 
-  const inbox = sections.find((s) => s.key === "inbox");
-  const crumbs = here ? breadcrumb(here.section, here.tab) : null;
+  const tabCount = (t: NavTab) => counts?.tabs[t.href] ?? 0;
 
   return (
-    <div className={`b-shell${collapsed ? " is-collapsed" : ""}${drawer ? " drawer-open" : ""}`}>
+    <div className={`r-shell${drawer ? " drawer-open" : ""}`}>
       <a href="#main" className="b-skip">Skip to content</a>
-      <aside ref={side} className="b-side" aria-label="Main navigation">
-        <div className="b-side-head">
-          <Link href="/" className="b-brand" aria-label="BOSS HR home">
-            <span className="b-brand-mark" aria-hidden="true">B</span>
-            <span className="b-brand-text">
-              <span className="b-brand-name">BOSS HR</span>
-              <span className="b-brand-company" title={company}>{company}</span>
-            </span>
-          </Link>
-        </div>
-        <button type="button" className="b-side-search" onClick={() => openSearch()} aria-label="Search people, pages and actions">
-          <IconSearch width={16} height={16} />
-          <span className="b-side-label">Search</span>
-          <kbd className="b-kbd">⌘K</kbd>
-        </button>
-        <nav className="b-nav" aria-label="Main">
-          {zones.map(({ zone, sections: list }) => (
-            <div key={zone} className="b-zone">
-              <div className="b-zone-label">{ZONE_LABEL[zone]}</div>
-              {list.map((s) => (
-                <SidebarSection key={s.key} section={s} active={here?.section.key === s.key} activeTab={here?.section.key === s.key ? here.tab : null}
-                  open={here?.section.key === s.key || opened.has(s.key)} onToggle={() => toggleSection(s.key)} />
-              ))}
+
+      <aside className="r-rail" aria-label="Modules">
+        <Link href="/" className="r-brand" aria-label="BOSS HR home" onClick={() => go("/")}>
+          <span className="r-mark" aria-hidden="true">B</span>
+        </Link>
+        <nav className="r-items" ref={rail}>
+          {zones.map((list, zi) => (
+            <div key={zi} className="r-zone">
+              {list.map((s) => {
+                const Icon = ICONS[s.icon] ?? IconHome;
+                const active = here?.section.key === s.key;
+                const n = counts?.sections[s.key] ?? 0;
+                return (
+                  <Link key={s.key} href={s.href} className={`r-item${active ? " active" : ""}`} aria-current={active ? "page" : undefined}
+                    title={s.label} onClick={() => go(s.href)} onMouseEnter={() => warm(s.href)} onFocus={() => warm(s.href)}>
+                    <span className="r-icon"><Icon width={22} height={22} />{n ? <span className="r-badge">{n > 99 ? "99+" : n}</span> : null}</span>
+                    <span className="r-label">{SHORT[s.key] ?? s.label}</span>
+                  </Link>
+                );
+              })}
             </div>
           ))}
         </nav>
-        <div className="b-side-foot">
-          {settingsHref ? (
-            <Link href={settingsHref} className={`b-foot-link${pathname.startsWith("/admin/settings") || pathname.startsWith("/admin/roles") ? " active" : ""}`} title="Settings">
-              <IconSettings width={18} height={18} /><span className="b-side-label">Settings</span>
-            </Link>
-          ) : null}
-          <button type="button" className="b-foot-link b-collapse" onClick={toggleCollapsed} aria-pressed={collapsed} title={collapsed ? "Expand sidebar" : "Collapse sidebar"}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <rect x="3" y="4" width="18" height="16" rx="3" /><path d="M9 4v16" />{collapsed ? <path d="m13 10 2 2-2 2" /> : <path d="m15 10-2 2 2 2" />}
-            </svg>
-            <span className="b-side-label">{collapsed ? "Expand" : "Collapse"}</span>
-          </button>
-        </div>
+        {settingsHref ? (
+          <Link href={settingsHref} className={`r-item r-foot${pathname.startsWith("/admin/settings") ? " active" : ""}`} title="Settings" onClick={() => go(settingsHref)}>
+            <span className="r-icon"><IconSettings width={21} height={21} /></span>
+            <span className="r-label">Settings</span>
+          </Link>
+        ) : null}
       </aside>
-      {drawer ? <div className="b-scrim" onClick={() => setDrawer(false)} aria-hidden="true" /> : null}
 
-      <div className="b-main">
-        <header className="b-top">
-          <button type="button" className="b-icon-btn b-menu-btn" aria-label="Open navigation" aria-expanded={drawer} onClick={() => setDrawer((v) => !v)}><IconMenu /></button>
-          <nav className="b-crumbs" aria-label="Breadcrumb">
-            {crumbs ? (
-              <ol>
-                <li><Link href={crumbs.section.href}>{crumbs.section.label}</Link></li>
-                {crumbs.group ? <li className="b-crumb-group">{crumbs.group}</li> : null}
-                {crumbs.tab ? <li aria-current="page">{crumbs.tab.label}</li> : null}
-              </ol>
-            ) : <ol><li aria-current="page">{company}</li></ol>}
-          </nav>
+      <MobileDrawer open={drawer} sections={sections} here={here} company={company} onClose={() => setDrawer(false)} onGo={go} counts={counts} />
+
+      <div className="r-main">
+        <header className="r-top">
+          <button type="button" className="b-icon-btn r-menu" aria-label="Open navigation" aria-expanded={drawer} onClick={() => setDrawer(true)}><IconMenu /></button>
+          <div className="r-title">
+            <span className="r-section">{here?.section.label ?? company}</span>
+            <span className="r-company">{company}</span>
+          </div>
           <div className="b-top-spacer" />
           <SearchPalette actions={actions} pages={pagesOf(sections)} />
+          <Assistant suggestions={askSuggestions} />
           {creates.length ? <CreateMenu creates={creates} /> : null}
-          <Link href="/inbox/notifications" className="b-icon-btn" aria-label={`Notifications${notifications ? `, ${notifications} unread` : ""}`} title="Notifications">
+          <ThemePicker initial={theme} />
+          <Link href="/inbox/notifications" className="b-icon-btn" aria-label={`Notifications${counts?.notifications ? `, ${counts.notifications} unread` : ""}`} title="Notifications">
             <IconBell width={20} height={20} />
-            {notifications > 0 ? <span className="b-badge-dot">{notifications > 99 ? "99+" : notifications}</span> : null}
+            {counts?.notifications ? <span className="b-badge-dot">{counts.notifications > 99 ? "99+" : counts.notifications}</span> : null}
           </Link>
           <AvatarMenu user={user} />
         </header>
-        <main id="main" className="content" tabIndex={-1}>{children}</main>
+        {here && here.section.tabs.length > 1 ? (
+          <TabBar key={here.section.key} section={here.section} active={here.tab} onGo={go} warm={warm} count={tabCount} />
+        ) : null}
+        <main id="main" className="content" tabIndex={-1} aria-busy={!!pending}>{children}</main>
       </div>
 
       <nav className="b-mobilebar" aria-label="Quick">
         <MobileLink href="/" label="Home" active={pathname === "/"} icon={<IconHome width={22} height={22} />} />
-        <MobileLink href="/inbox" label="Inbox" active={pathname.startsWith("/inbox")} icon={<IconInbox width={22} height={22} />} count={inbox?.count} />
+        <MobileLink href="/inbox" label="Inbox" active={pathname.startsWith("/inbox")} icon={<IconInbox width={22} height={22} />} count={counts?.sections.inbox} />
         {user.employeeId ? (
           <Link href="/me/clock" className={`b-mobile-clock${pathname.startsWith("/me/clock") ? " active" : ""}`} aria-label="Clock in or out">
             <IconClock width={24} height={24} />
@@ -197,17 +200,148 @@ export function AppShell({ sections, user, company, notifications, actions, crea
           <IconMenu width={22} height={22} /><span>Menu</span>
         </button>
       </nav>
+      <Toaster />
     </div>
   );
 }
 
-function breadcrumb(section: NavSection, tab: NavTab) {
-  // A section with one page needs no second crumb; the first page of Home is the section itself.
-  const single = section.tabs.length <= 1;
-  return { section, group: single ? null : tab.group ?? null, tab: single ? null : tab };
+/**
+ * The module's pages as tabs. As many as fit are shown; the rest sit under
+ * "More", grouped under the module's headings. The open page is always one
+ * of the visible tabs.
+ */
+function TabBar({ section, active, onGo, warm, count }: {
+  section: NavSection; active: NavTab; onGo: (href: string) => void; warm: (href: string) => void; count: (t: NavTab) => number;
+}) {
+  const bar = useRef<HTMLElement>(null);
+  const measure = useRef<HTMLDivElement>(null);
+  // Before measuring, show a safe handful; the layout effect corrects it before paint.
+  const [fit, setFit] = useState(Math.min(section.tabs.length, 6));
+  const [more, setMore] = useState(false);
+  const moreRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const calc = () => {
+      const el = bar.current, m = measure.current;
+      if (!el || !m) return;
+      const widths = [...m.children].map((c) => (c as HTMLElement).getBoundingClientRect().width);
+      const moreW = 104, avail = el.clientWidth - 40;
+      let used = 0, n = 0;
+      for (let i = 0; i < widths.length; i++) {
+        const rest = i + 1 < widths.length;
+        if (used + widths[i] + (rest ? moreW : 0) > avail) break;
+        used += widths[i]; n++;
+      }
+      setFit(Math.max(1, n));
+    };
+    calc();
+    const ro = new ResizeObserver(calc);
+    if (bar.current) ro.observe(bar.current);
+    return () => ro.disconnect();
+  }, [section]);
+
+  useEffect(() => {
+    if (!more) return;
+    const away = (e: MouseEvent) => { if (moreRef.current && !moreRef.current.contains(e.target as Node)) setMore(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setMore(false); };
+    document.addEventListener("mousedown", away); document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("mousedown", away); document.removeEventListener("keydown", esc); };
+  }, [more]);
+  useEffect(() => { setMore(false); }, [active]);
+
+  const all = section.tabs;
+  let visible = all.slice(0, fit);
+  if (!visible.includes(active) && fit < all.length) visible = [...all.slice(0, Math.max(0, fit - 1)), active];
+  const hidden = all.filter((t) => !visible.includes(t));
+  const groups: Array<{ name: string | null; tabs: NavTab[] }> = [];
+  for (const t of hidden) {
+    const g = groups.find((x) => x.name === (t.group ?? null));
+    if (g) g.tabs.push(t); else groups.push({ name: t.group ?? null, tabs: [t] });
+  }
+  const hiddenCount = hidden.reduce((a, t) => a + count(t), 0);
+
+  const tabLink = (t: NavTab, cls: string) => {
+    const on = t === active;
+    const n = count(t);
+    return (
+      <Link key={t.href} href={t.href} className={`${cls}${on ? " active" : ""}`} aria-current={on ? "page" : undefined}
+        onClick={() => onGo(t.href)} onMouseEnter={() => warm(t.href)} onFocus={() => warm(t.href)}>
+        <span>{t.label}</span>
+        {n ? <span className="r-tab-count">{n > 99 ? "99+" : n}</span> : t.dot ? <span className="r-tab-dot" aria-label="Needs attention" /> : null}
+      </Link>
+    );
+  };
+
+  return (
+    <nav className="r-tabs" aria-label={`${section.label} pages`} ref={bar}>
+      <div className="r-tabs-measure" ref={measure} aria-hidden="true">
+        {all.map((t) => <span key={t.href} className="r-tab"><span>{t.label}</span>{count(t) ? <span className="r-tab-count">{count(t)}</span> : null}</span>)}
+      </div>
+      {visible.map((t) => tabLink(t, "r-tab"))}
+      {hidden.length ? (
+        <div className="r-more" ref={moreRef}>
+          <button type="button" className={`r-tab r-more-btn${more ? " open" : ""}${hidden.includes(active) ? " active" : ""}`} aria-haspopup="menu" aria-expanded={more} onClick={() => setMore((v) => !v)}>
+            <span>More</span>{hiddenCount ? <span className="r-tab-count">{hiddenCount}</span> : null}<IconChevronDown width={14} height={14} />
+          </button>
+          {more ? (
+            <div className="r-more-menu" role="menu">
+              {groups.map((g, i) => (
+                <div key={`${g.name}:${i}`} className="r-more-group">
+                  {g.name ? <div className="r-more-heading">{g.name}</div> : null}
+                  {g.tabs.map((t) => tabLink(t, "r-more-link"))}
+                </div>
+              ))}
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+    </nav>
+  );
 }
 
-/** Every page in the sidebar, for "Go to…" in search. */
+function MobileDrawer({ open, sections, here, company, onClose, onGo, counts }: {
+  open: boolean; sections: NavSection[]; here: ReturnType<typeof activeLocation>; company: string;
+  onClose: () => void; onGo: (href: string) => void; counts: NavBadgeCounts | null;
+}) {
+  const [expanded, setExpanded] = useState<string | null>(null);
+  const currentKey = here?.section.key ?? null;
+  useEffect(() => { if (open) setExpanded(currentKey); }, [open, currentKey]);
+  useEffect(() => {
+    if (!open) return;
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    document.addEventListener("keydown", esc);
+    return () => document.removeEventListener("keydown", esc);
+  }, [open, onClose]);
+  return (
+    <>
+      {open ? <div className="b-scrim" onClick={onClose} aria-hidden="true" /> : null}
+      <aside className={`r-drawer${open ? " open" : ""}`} aria-label="Navigation" aria-hidden={!open} {...(!open ? { inert: true } : {})}>
+        <div className="r-drawer-head"><span className="r-mark" aria-hidden="true">B</span><span><strong>BOSS HR</strong><small>{company}</small></span></div>
+        {sections.map((s) => {
+          const Icon = ICONS[s.icon] ?? IconHome;
+          const isOpen = expanded === s.key;
+          const n = counts?.sections[s.key] ?? 0;
+          return (
+            <div key={s.key} className={`r-drawer-sec${currentKey === s.key ? " active" : ""}`}>
+              <button type="button" className="r-drawer-row" onClick={() => setExpanded(isOpen ? null : s.key)} aria-expanded={isOpen}>
+                <Icon width={20} height={20} /><span>{s.label}</span>{n ? <span className="r-badge static">{n}</span> : null}<IconChevronDown width={15} height={15} />
+              </button>
+              {isOpen ? (
+                <div className="r-drawer-tabs">
+                  {s.tabs.map((t) => (
+                    <Link key={t.href} href={t.href} className={here?.tab === t ? "active" : undefined} onClick={() => onGo(t.href)}>{t.label}</Link>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+          );
+        })}
+      </aside>
+    </>
+  );
+}
+
+/** Every page in the navigation, for "Go to…" in search. */
 function pagesOf(sections: NavSection[]): QuickAction[] {
   const seen = new Set<string>();
   return sections.flatMap((s) => s.tabs.map((t) => ({
@@ -215,57 +349,6 @@ function pagesOf(sections: NavSection[]): QuickAction[] {
     href: t.href,
     keywords: `${s.label} ${t.group ?? ""} ${t.label}`,
   }))).filter((p) => (seen.has(p.href) ? false : (seen.add(p.href), true)));
-}
-
-function SidebarSection({ section, active, activeTab, open, onToggle }: {
-  section: NavSection; active: boolean; activeTab: NavTab | null; open: boolean; onToggle: () => void;
-}) {
-  const Icon = ICONS[section.icon] ?? IconHome;
-  const many = section.tabs.length > 1;
-  // Pages grouped under their headings, in order; ungrouped pages first.
-  const groups: Array<{ name: string | null; tabs: NavTab[] }> = [];
-  for (const t of section.tabs) {
-    const name = t.group ?? null;
-    const last = groups[groups.length - 1];
-    if (last && last.name === name) last.tabs.push(t); else groups.push({ name, tabs: [t] });
-  }
-  const subId = `b-sub-${section.key}`;
-  return (
-    <div className={`b-sec${active ? " active" : ""}${open && many ? " open" : ""}`}>
-      <div className="b-sec-row">
-        <Link href={section.href} className={`b-sec-link${active ? " active" : ""}`} aria-current={active && !many ? "page" : undefined} title={section.label}>
-          <span className="b-sec-icon"><Icon width={19} height={19} />{section.count ? <span className="b-sec-dot" aria-hidden="true" /> : null}</span>
-          <span className="b-side-label">{section.label}</span>
-          {section.count ? <span className="b-count" aria-label={`${section.count} pending`}>{section.count > 99 ? "99+" : section.count}</span> : null}
-        </Link>
-        {many ? (
-          <button type="button" className="b-sec-toggle" onClick={onToggle} aria-expanded={open} aria-controls={subId} aria-label={`${open ? "Hide" : "Show"} ${section.label} pages`}>
-            <IconChevronDown width={15} height={15} />
-          </button>
-        ) : null}
-      </div>
-      {many ? (
-        <div id={subId} className="b-sub" role="group" aria-label={section.label}>
-          <div className="b-sub-title">{section.label}</div>
-          {groups.map((g, gi) => (
-            <div key={`${g.name ?? "-"}:${gi}`} className="b-sub-group">
-              {g.name ? <div className="b-sub-heading">{g.name}</div> : null}
-              {g.tabs.map((t) => {
-                const on = activeTab === t;
-                return (
-                  <Link key={t.href} href={t.href} className={`b-sub-link${on ? " active" : ""}`} aria-current={on ? "page" : undefined}>
-                    <span className="b-sub-text">{t.label}</span>
-                    {t.count ? <span className="b-count subtle">{t.count > 99 ? "99+" : t.count}</span> : null}
-                    {t.dot && !t.count ? <span className="b-dot" aria-label="Needs attention" /> : null}
-                  </Link>
-                );
-              })}
-            </div>
-          ))}
-        </div>
-      ) : null}
-    </div>
-  );
 }
 
 function MobileLink({ href, label, icon, active, count }: { href: string; label: string; icon: ReactNode; active: boolean; count?: number }) {
@@ -333,6 +416,7 @@ function AvatarMenu({ user }: { user: ShellUser }) {
           <div className="b-menu-items">
             {user.employeeId ? <Link role="menuitem" href={`/directory/${user.employeeId}`} onClick={() => setOpen(false)}>View profile</Link> : null}
             {user.employeeId ? <Link role="menuitem" href="/me/preferences" onClick={() => setOpen(false)}>Preferences</Link> : null}
+            <Link role="menuitem" href="/me/security" onClick={() => setOpen(false)}>Sign-in &amp; security</Link>
             <Link role="menuitem" href="/account/password" onClick={() => setOpen(false)}>Change password</Link>
             <form action={signOutEverywhere}><button role="menuitem" type="submit">Sign out of all devices</button></form>
             <form action={signOut}><button role="menuitem" type="submit" className="danger">Log out</button></form>
@@ -342,4 +426,3 @@ function AvatarMenu({ user }: { user: ShellUser }) {
     </div>
   );
 }
-

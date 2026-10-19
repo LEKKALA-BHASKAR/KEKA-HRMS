@@ -143,6 +143,7 @@ model EmployeeBonus {
 
   @@index([employeeId, payoutYear, payoutMonth])
   @@map("employee_bonuses")
+  @@index([bonusTypeId])
 }
 
 enum ClaimStatus {
@@ -187,6 +188,7 @@ model ComponentClaim {
   @@index([employeeId, fyStartYear])
   @@index([status])
   @@map("component_claims")
+  @@index([componentId])
 }
 
 /// How an employee splits their flexible benefit amount across the plan's
@@ -220,6 +222,7 @@ model FbpDeclarationLine {
 
   @@unique([declarationId, componentId])
   @@map("fbp_declaration_lines")
+  @@index([componentId])
 }
 
 enum PerkValuationMethod {
@@ -379,6 +382,7 @@ model LoanPolicyRule {
   @@unique([policyId, categoryId])
   @@index([policyId])
   @@map("loan_policy_rules")
+  @@index([categoryId])
 }
 
 enum LoanStatus {
@@ -440,6 +444,8 @@ model Loan {
 
   @@index([employeeId, status])
   @@map("loans")
+  @@index([categoryId])
+  @@index([policyId])
 }
 
 enum InstallmentStatus {

@@ -625,6 +625,13 @@ model Tenant {
   geofences                     Geofence[]
   geoPunchAttempts              GeoPunchAttempt[]
 
+  vmsVisitors                   Visitor[]
+  vmsVisits                     Visit[]
+  vmsWatchlist                  VisitorWatchlist[]
+  vmsDevices                    VmsDevice[]
+  vmsEvents                     VmsEvent[]
+  vmsSettings                   VmsSettings?
+
   @@index([subdomain])
   @@map("tenants")
 }
@@ -717,6 +724,8 @@ enum TwoFactorMethod {
   NONE
   SMS
   EMAIL
+  /// An authenticator app (TOTP): Google or Microsoft Authenticator, Authy, 1Password.
+  TOTP
 }
 
 /// A login. One-to-one with Employee once the employee is invited.
@@ -746,6 +755,14 @@ model User {
   isDeactivated      Boolean   @default(false)
 
   twoFactor       TwoFactorMethod @default(NONE)
+  /// Authenticator-app secret, encrypted with the server key; set at enrolment.
+  totpSecret      String?
+  /// When the authenticator app was confirmed; null while enrolling.
+  totpEnabledAt   DateTime?
+  /// The last 30-second step a code was accepted for, so no code works twice.
+  totpLastStep    Int?
+  /// SHA-256 hashes of the unused single-use recovery codes.
+  totpRecoveryHashes String[] @default([])
   lastLoginAt     DateTime?
   emailVerifiedAt DateTime?
 
@@ -902,6 +919,8 @@ enum AuditModule {
   ASSET
   /// PSA: opportunities, project requests, resourcing and project billing.
   PROJECTS
+  /// Visitor management: visits, watchlist, devices and their events.
+  VISITOR
 }
 
 enum AuditAction {
@@ -947,4 +966,5 @@ model AuditLog {
   @@index([tenantId, module, createdAt])
   @@index([tenantId, entityType, entityId])
   @@map("audit_logs")
+  @@index([actorId])
 }

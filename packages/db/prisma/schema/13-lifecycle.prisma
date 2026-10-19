@@ -123,6 +123,7 @@ model Journey {
   @@index([tenantId, status])
   @@index([employeeId])
   @@map("journeys")
+  @@index([templateId])
 }
 
 model JourneyTask {
@@ -235,6 +236,8 @@ model HelpdeskCategory {
   @@unique([tenantId, name])
   @@index([tenantId, parentId])
   @@map("helpdesk_categories")
+  @@index([businessHoursId])
+  @@index([parentId])
 }
 
 model HelpdeskTicket {
@@ -306,6 +309,8 @@ model HelpdeskTicket {
   @@index([tenantId, categoryId])
   @@index([tenantId, assigneeUserId])
   @@map("helpdesk_tickets")
+  @@index([categoryId])
+  @@index([closingReasonId])
 }
 
 model HelpdeskComment {
@@ -345,6 +350,7 @@ model Notification {
 
   @@index([userId, readAt])
   @@map("notifications")
+  @@index([tenantId])
 }
 
 enum OutboxStatus {
@@ -375,6 +381,7 @@ model EmailOutbox {
 
   @@index([status, createdAt])
   @@map("email_outbox")
+  @@index([tenantId])
 }
 
 // ---------------------------------------------------------------------------

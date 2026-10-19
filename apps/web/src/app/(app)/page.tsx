@@ -2,7 +2,6 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { prisma } from "@keka/db";
 import { PERMISSIONS } from "@keka/rbac";
-import { isMyPayHidden } from "@keka/services";
 import { requireViewer, can, type Viewer } from "@/lib/context";
 import { Avatar } from "@/components/avatar";
 import { teamAttention, operationsAttention, type AttentionItem } from "@/lib/attention";
@@ -15,6 +14,7 @@ import type { TakeSource } from "./inbox/_take/types";
 import type { ListItem } from "./inbox/_ui/panes";
 import { LiveTime, ClockControls } from "./home/_components/time-widget";
 import { QuickDecide } from "./home/_components/quick-decide";
+import { myRequests } from "@/lib/me-summary";
 import t from "./home/today.module.css";
 
 export const metadata = { title: "Home — BOSS-HR" };
@@ -29,15 +29,12 @@ const inr = (n: number) => new Intl.NumberFormat("en-IN", { style: "currency", c
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const shortDate = (d: Date) => `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`;
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
-const REQUEST_LABEL: Record<string, string> = {
-  ADJUSTMENT: "Attendance correction", REGULARISATION: "Regularisation", PARTIAL_DAY: "Partial day",
-  WORK_FROM_HOME: "Work from home", ON_DUTY: "On duty", REMOTE_CLOCK_IN: "Remote clock-in", GEOFENCE_EXCEPTION: "Clock-in outside workplace",
-};
 
 /**
  * Home: the viewer's own day, in the order they need it — clock in, decide
  * what is waiting on them (approving in place), see where their own
- * requests stand, then their balances, pay and what is coming up. Managers
+ * requests stand, then their balances and what is coming up. Pay is never
+ * shown here — it stays in My Finances, away from shared screens. Managers
  * see their team's day and HR sees the organisation's; the company's news
  * stays a glance, with the full wall one click away.
  */
@@ -53,9 +50,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const today = istToday();
   const me = await myPlacement(viewer);
   const emp = viewer.employee;
-  const payrollOn = !viewer.tenant.disabledModules.includes("payroll");
 
-  const [needs, mine, balances, holidays, punches, policyCount, geo, pay, team, ops, news, parties, myLeaveAhead] = await Promise.all([
+  const [needs, mine, balances, holidays, punches, policyCount, geo, team, ops, news, parties, myLeaveAhead] = await Promise.all([
     needsYou(viewer),
     emp ? myRequests(viewer) : Promise.resolve([]),
     emp ? myLeaveBalances(viewer, today) : Promise.resolve([]),
@@ -65,7 +61,6 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       ? prisma.employeeTimePolicy.count({ where: { employeeId: emp.id, effectiveFrom: { lte: today.date }, OR: [{ effectiveTo: null }, { effectiveTo: { gte: today.date } }] } })
       : Promise.resolve(0),
     emp ? clockGeo(emp.id) : Promise.resolve(null),
-    emp && payrollOn ? lastPay(viewer) : Promise.resolve(null),
     teamAttention(viewer),
     operationsAttention(viewer),
     can(viewer, P.ANNOUNCEMENT_VIEW) ? liveAnnouncements(viewer, me, 2) : Promise.resolve([]),
@@ -188,14 +183,6 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             </Card>
           ) : null}
 
-          {pay ? (
-            <Card title="Pay" action={{ href: "/finances/pay", label: "Payslips" }}>
-              <div className={t.pay}>
-                <span className={t.payLabel}>Net pay for {MONTHS[pay.month - 1]} {pay.year}</span>
-                <strong className={t.payValue}>{inr(pay.net)}</strong>
-              </div>
-            </Card>
-          ) : null}
 
           <Card title="Coming up" action={{ href: "/wall?holidays=" + today.year, label: "Holidays" }}>
             {holidays.length === 0 && myLeaveAhead.length === 0 ? <Calm>No holidays or leave coming up.</Calm> : (
@@ -308,62 +295,4 @@ async function needsYou(viewer: Viewer): Promise<{ total: number; more: number; 
   return { total, more: Math.max(0, total - rows.length), rows };
 }
 
-interface MyRequest { key: string; kind: "leave" | "attendance" | "expense" | "ticket"; kindLabel: string; title: string; meta: string; status: string; href: string }
-
-/** The viewer's own requests still waiting on someone else. */
-async function myRequests(viewer: Viewer): Promise<MyRequest[]> {
-  const id = viewer.employee!.id;
-  const tenantId = viewer.tenantId;
-  const [leave, attendance, claims, tickets] = await Promise.all([
-    prisma.leaveRequest.findMany({
-      where: { employeeId: id, tenantId, status: "PENDING" }, orderBy: { createdAt: "desc" }, take: 4,
-      select: { id: true, fromDate: true, toDate: true, totalDays: true, createdAt: true, leaveType: { select: { name: true } } },
-    }),
-    prisma.attendanceRequest.findMany({
-      where: { employeeId: id, tenantId, status: "PENDING" }, orderBy: { createdAt: "desc" }, take: 4,
-      select: { id: true, type: true, fromDate: true, createdAt: true },
-    }),
-    prisma.expenseClaim.findMany({
-      where: { employeeId: id, tenantId, stage: { in: ["SUBMITTED", "PARTIALLY_APPROVED", "PAYMENT_PENDING"] } }, orderBy: { createdAt: "desc" }, take: 3,
-      select: { id: true, title: true, claimNumber: true, claimedTotal: true, stage: true, createdAt: true },
-    }),
-    prisma.helpdeskTicket.findMany({
-      where: { employeeId: id, tenantId, status: { in: ["OPEN", "IN_PROGRESS", "WAITING_ON_EMPLOYEE", "ON_HOLD"] } }, orderBy: { createdAt: "desc" }, take: 3,
-      select: { id: true, number: true, subject: true, status: true, createdAt: true },
-    }),
-  ]);
-  const rows: Array<MyRequest & { at: Date }> = [
-    ...leave.map((l) => ({
-      key: `l:${l.id}`, kind: "leave" as const, kindLabel: "Leave", at: l.createdAt, href: "/me/leave",
-      title: `${l.leaveType.name}, ${shortDate(l.fromDate)}${l.toDate.getTime() !== l.fromDate.getTime() ? ` – ${shortDate(l.toDate)}` : ""}`,
-      meta: `${fmtDays(Number(l.totalDays))} ${Number(l.totalDays) === 1 ? "day" : "days"}`, status: "Waiting for approval",
-    })),
-    ...attendance.map((a) => ({
-      key: `a:${a.id}`, kind: "attendance" as const, kindLabel: "Attendance", at: a.createdAt, href: "/me/attendance",
-      title: `${REQUEST_LABEL[a.type] ?? a.type}, ${shortDate(a.fromDate)}`, meta: `Asked ${shortDate(a.createdAt)}`, status: "Waiting for approval",
-    })),
-    ...claims.map((c) => ({
-      key: `e:${c.id}`, kind: "expense" as const, kindLabel: "Expense", at: c.createdAt, href: "/me/expenses",
-      title: c.title || c.claimNumber, meta: `${c.claimNumber} · ${inr(Number(c.claimedTotal))}`,
-      status: c.stage === "PAYMENT_PENDING" ? "Approved, payment due" : c.stage === "PARTIALLY_APPROVED" ? "Partly approved" : "Waiting for approval",
-    })),
-    ...tickets.map((tk) => ({
-      key: `t:${tk.id}`, kind: "ticket" as const, kindLabel: "Ticket", at: tk.createdAt, href: "/me/helpdesk",
-      title: tk.subject, meta: `#${tk.number}`,
-      status: tk.status === "WAITING_ON_EMPLOYEE" ? "Waiting on you" : tk.status === "IN_PROGRESS" ? "Being worked on" : tk.status === "ON_HOLD" ? "On hold" : "Open",
-    })),
-  ];
-  return rows.sort((a, b) => b.at.getTime() - a.at.getTime()).slice(0, 6).map(({ at: _at, ...r }) => r);
-}
-
-/** The viewer's latest released payslip, unless the company hides pay from employees. */
-async function lastPay(viewer: Viewer): Promise<{ net: number; month: number; year: number } | null> {
-  if (await isMyPayHidden(viewer.tenantId)) return null;
-  const slip = await prisma.payslip.findFirst({
-    where: { employeeId: viewer.employee!.id, status: "RELEASED", isSegregated: false, run: { tenantId: viewer.tenantId } },
-    orderBy: [{ year: "desc" }, { month: "desc" }],
-    select: { netPay: true, month: true, year: true },
-  });
-  return slip ? { net: Number(slip.netPay), month: slip.month, year: slip.year } : null;
-}
 

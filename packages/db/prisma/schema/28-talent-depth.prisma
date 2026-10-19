@@ -213,6 +213,7 @@ model SalaryRecommendation {
   @@index([tenantId, status])
   @@index([cycleId])
   @@map("salary_recommendations")
+  @@index([employeeId])
 }
 
 model PromotionPolicy {

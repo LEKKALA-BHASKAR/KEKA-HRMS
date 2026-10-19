@@ -605,6 +605,8 @@ model UserPreference {
   locale           String?
   /// Manager dashboard panels they hide.
   dashboardHidden  String[] @default([])
+  /// The colour theme this person chose: a preset key or "custom:#rrggbb" (null = the company default).
+  theme            String?
   updatedAt        DateTime @updatedAt
 
   @@index([tenantId])

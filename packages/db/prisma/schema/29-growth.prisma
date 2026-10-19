@@ -118,6 +118,7 @@ model LearningRequest {
   @@index([tenantId, status])
   @@index([employeeId, status])
   @@map("learning_requests")
+  @@index([courseId])
 }
 
 // ---------------------------------------------------------------------------
@@ -197,6 +198,7 @@ model LearningCertificate {
   @@unique([tenantId, number])
   @@index([employeeId])
   @@map("learning_certificates")
+  @@index([courseId])
 }
 
 // ---------------------------------------------------------------------------
@@ -322,6 +324,7 @@ model SuccessionPlan {
   @@unique([tenantId, positionTitle])
   @@index([tenantId, status])
   @@map("succession_plans")
+  @@index([incumbentId])
 }
 
 model Successor {
@@ -351,6 +354,7 @@ model Successor {
   @@unique([planId, employeeId])
   @@index([employeeId])
   @@map("successors")
+  @@index([readinessId])
 }
 
 // ---------------------------------------------------------------------------
@@ -381,6 +385,7 @@ model MobilityApplication {
   @@unique([jobId, employeeId])
   @@index([tenantId, status])
   @@map("mobility_applications")
+  @@index([employeeId])
 }
 
 model MobilityRequest {
@@ -483,6 +488,9 @@ model DevelopmentAction {
   @@index([tenantId, status])
   @@index([employeeId])
   @@map("development_actions")
+  @@index([coachingPlanId])
+  @@index([pipId])
+  @@index([planId])
 }
 
 model CoachingPlan {
@@ -656,6 +664,7 @@ model SkillAssessmentLog {
   @@index([tenantId, createdAt])
   @@index([employeeId, skillId])
   @@map("skill_assessment_logs")
+  @@index([skillId])
 }
 
 // ---------------------------------------------------------------------------

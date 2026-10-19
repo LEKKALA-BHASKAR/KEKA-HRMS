@@ -7,6 +7,8 @@ import type { NextConfig } from "next";
 loadEnv({ path: path.resolve(__dirname, "../../.env") });
 
 const config: NextConfig = {
+  // A separate output folder lets a production build be checked while `next dev` keeps using .next.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   // Workspace packages ship TypeScript source rather than build output, so
   // Next has to compile them alongside the app.
   transpilePackages: ["@keka/db", "@keka/payroll", "@keka/rbac", "@keka/services", "@keka/shared", "@keka/time", "@keka/documents"],
@@ -16,6 +18,9 @@ const config: NextConfig = {
     // Lets requireAuth() call forbidden(), which renders forbidden.tsx with a
     // real 403 instead of surfacing an authorisation failure as a 500.
     authInterrupts: true,
+    // A page fetched ahead (hovering a menu item) is reused for 30 s, so the click shows it at once.
+    // Actions still refresh what they change, and plain navigation never reuses a stale page.
+    staleTimes: { dynamic: 0, static: 30 },
   },
   typescript: { ignoreBuildErrors: false },
   poweredByHeader: false,
@@ -76,6 +81,11 @@ const config: NextConfig = {
       {
         source: "/embed/:path*",
         headers: [{ key: "Content-Security-Policy", value: csp.replace("frame-ancestors 'none'", "frame-ancestors *") }],
+      },
+      // The lobby kiosk may use the tablet's camera to read a visitor's pass QR.
+      {
+        source: "/visitor-kiosk/:path*",
+        headers: [{ key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=(), payment=()" }],
       },
     ];
   },

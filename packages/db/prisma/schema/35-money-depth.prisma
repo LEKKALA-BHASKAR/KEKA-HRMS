@@ -239,6 +239,7 @@ model TripChecklistItem {
 
   @@index([tripId])
   @@map("trip_checklist_items")
+  @@index([tenantId])
 }
 
 /// A requested change to, or cancellation of, an approved trip.
@@ -294,6 +295,7 @@ model TravelSettlement {
 
   @@index([tenantId, status])
   @@map("travel_settlements")
+  @@index([employeeId])
 }
 
 // --- Loans --------------------------------------------------------------------
@@ -500,6 +502,7 @@ model DependentRequest {
 
   @@index([tenantId, status])
   @@map("dependent_requests")
+  @@index([employeeId])
 }
 
 /// Marriage, birth and the like: once approved, opens a personal window.
@@ -523,6 +526,7 @@ model BenefitLifeEvent {
 
   @@index([tenantId, status])
   @@map("benefit_life_events")
+  @@index([employeeId])
 }
 
 /// An employee outside a plan's eligibility asking to be let in.
@@ -545,6 +549,7 @@ model BenefitEligibilityException {
 
   @@index([tenantId, status])
   @@map("benefit_eligibility_exceptions")
+  @@index([employeeId])
 }
 
 /// Employee premiums pushed to payroll, month by month (arrears included).
@@ -683,6 +688,7 @@ model CompPlanItem {
   @@unique([planId, employeeId])
   @@index([tenantId])
   @@map("comp_plan_items")
+  @@index([employeeId])
 }
 
 /// Increase budget handed to a manager for their team.
@@ -697,6 +703,7 @@ model CompBudgetPool {
 
   @@unique([planId, ownerEmployeeId])
   @@map("comp_budget_pools")
+  @@index([tenantId])
 }
 
 model CompPoolTransfer {
@@ -713,6 +720,7 @@ model CompPoolTransfer {
 
   @@index([planId])
   @@map("comp_pool_transfers")
+  @@index([tenantId])
 }
 
 /// A calibration meeting on a plan; changes made in it are logged against it.
@@ -734,6 +742,7 @@ model CompCalibrationSession {
 
   @@index([planId])
   @@map("comp_calibration_sessions")
+  @@index([tenantId])
 }
 
 /// Every decision on a plan or line, with the before and after.
@@ -753,6 +762,7 @@ model CompDecisionLog {
 
   @@index([planId, createdAt])
   @@map("comp_decision_logs")
+  @@index([tenantId])
 }
 
 /// A total-rewards statement: previewed by HR, then published to the employee.
@@ -771,6 +781,7 @@ model CompStatement {
   @@unique([planId, employeeId])
   @@index([tenantId, employeeId])
   @@map("comp_statements")
+  @@index([employeeId])
 }
 
 /// Pay ranges at a location run this much above or below the grade's range.
@@ -851,4 +862,5 @@ model AllowanceChangeRequest {
 
   @@index([tenantId, status])
   @@map("allowance_change_requests")
+  @@index([employeeId])
 }

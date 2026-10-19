@@ -7,6 +7,8 @@
  *   tsx scripts/jobs.ts auto-clock-out        nightly (before process-attendance); closes punches left open past the shift's auto clock-out
  *   tsx scripts/jobs.ts process-attendance    nightly; re-evaluates the last 3 days
  *   tsx scripts/jobs.ts geo-retention         nightly; deletes geo-fence punch attempts (and their coordinates) past the policy's retention
+ *   tsx scripts/jobs.ts visitors              nightly; marks missed visits as no-shows, deletes closed visits past each company's retention
+ *   tsx scripts/jobs.ts roles-sync            nightly (and after a deploy); grants built-in roles any permission added to the code since
  *   tsx scripts/jobs.ts journeys              nightly; closes tasks the system can verify
  *   tsx scripts/jobs.ts probation             nightly; opens probation reviews, auto-confirms ended probations
  *   tsx scripts/jobs.ts accrue [YYYY-MM]      monthly; credits leave for the month
@@ -68,6 +70,12 @@ async function main() {
       for (const t of tenants) { const s = await svc.runAutoClockOut(t.id); checked += s.checked; closed += s.closed; }
       return { tenants: tenants.length, openPunches: checked, closed };
     },
+    visitors: async () => {
+      const noShows = await svc.markNoShows();
+      const purged = await svc.purgeVisits();
+      return { noShows, ...purged };
+    },
+    "roles-sync": async () => svc.syncSystemRoles(),
     "geo-retention": async () => {
       let deleted = 0;
       for (const t of tenants) deleted += (await svc.purgeGeoAttempts(t.id)).deleted;
@@ -206,7 +214,7 @@ async function main() {
 
   let ok = true;
   if (cmd === "nightly") {
-    for (const name of ["auto-clock-out", "process-attendance", "geo-retention", "leave-auto-approve", "shift-allowance", "job-changes", "change-requests", "workforce", "journeys", "probation", "leave-year-end", "invoices", "timesheet-reminders", "ledger-check", "scheduled-reports", "governance", "engage", "cases-docs", "hire-alerts", "join-daily", "insight", "ops", "core-hr", "deliver-mail"]) ok = (await record(name, jobs[name])) && ok;
+    for (const name of ["roles-sync", "auto-clock-out", "process-attendance", "geo-retention", "visitors", "leave-auto-approve", "shift-allowance", "job-changes", "change-requests", "workforce", "journeys", "probation", "leave-year-end", "invoices", "timesheet-reminders", "ledger-check", "scheduled-reports", "governance", "engage", "cases-docs", "hire-alerts", "join-daily", "insight", "ops", "core-hr", "deliver-mail"]) ok = (await record(name, jobs[name])) && ok;
     if (new Date().getUTCDate() === 1) ok = (await record("accrue", jobs.accrue)) && ok;
   } else if (cmd && jobs[cmd]) {
     ok = await record(cmd, jobs[cmd]);

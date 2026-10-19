@@ -147,6 +147,7 @@ model RequisitionIntake {
   updatedAt     DateTime @updatedAt
 
   @@map("requisition_intakes")
+  @@index([tenantId])
 }
 
 // ---------------------------------------------------------------------------
@@ -199,6 +200,7 @@ model SourcingCampaign {
   @@unique([tenantId, code])
   @@unique([tenantId, name])
   @@map("sourcing_campaigns")
+  @@index([channelId])
 }
 
 model SourcingProject {
@@ -261,6 +263,7 @@ model SavedSourcingSearch {
 
   @@index([tenantId, ownerUserId])
   @@map("saved_sourcing_searches")
+  @@index([projectId])
 }
 
 /// One per candidate: where they came from and how the relationship stands.
@@ -405,6 +408,7 @@ model CandidateCommunication {
 
   @@index([tenantId, candidateId])
   @@map("candidate_communications")
+  @@index([candidateId])
 }
 
 model CandidateDocument {
@@ -427,6 +431,7 @@ model CandidateDocument {
 
   @@index([tenantId, candidateId])
   @@map("candidate_documents")
+  @@index([candidateId])
 }
 
 /// A duplicate folded into another candidate. The duplicate row is deleted;
@@ -618,6 +623,7 @@ model JobPostingMeta {
   updatedAt      DateTime @updatedAt
 
   @@map("job_posting_metas")
+  @@index([tenantId])
 }
 
 model JobAlertSubscription {
@@ -682,6 +688,7 @@ model ApplicantPortalLink {
 
   @@index([applicationId])
   @@map("applicant_portal_links")
+  @@index([tenantId])
 }
 
 model ApplicantChangeRequest {
@@ -727,6 +734,7 @@ model InterviewPlan {
   updatedAt   DateTime  @updatedAt
 
   @@map("interview_plans")
+  @@index([tenantId])
 }
 
 model InterviewEvent {
@@ -761,6 +769,7 @@ model InterviewConsent {
   updatedAt   DateTime @updatedAt
 
   @@map("interview_consents")
+  @@index([tenantId])
 }
 
 model InterviewerCapacity {
@@ -909,6 +918,7 @@ model OfferExtra {
   updatedAt     DateTime  @updatedAt
 
   @@map("offer_extras")
+  @@index([tenantId])
 }
 
 model OfferChecklistCheck {

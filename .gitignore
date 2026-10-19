@@ -14,3 +14,7 @@ packages/db/generated/
 .storage/
 backups/
 .claude/worktrees/
+# Local production runs (npm run fast) and their signing secret
+.next-fast/
+.next-verify/
+.fast-secret

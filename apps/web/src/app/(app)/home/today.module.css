@@ -78,9 +78,6 @@ a.rowTitle:hover { color: var(--brand-700); }
 .bar { height: 6px; border-radius: 6px; background: var(--brand-50); overflow: hidden; }
 .bar span { display: block; height: 100%; border-radius: 6px; background: var(--brand-500); }
 
-.pay { display: flex; flex-direction: column; gap: 2px; }
-.payLabel { font-size: 13px; color: var(--text-muted); }
-.payValue { font-size: 26px; font-weight: 650; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 
 .upcoming { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
 .upcoming li { display: flex; align-items: center; gap: 12px; }

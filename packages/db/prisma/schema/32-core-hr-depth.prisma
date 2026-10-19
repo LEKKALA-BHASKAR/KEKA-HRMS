@@ -303,6 +303,7 @@ model SelfServiceDocumentRequest {
   @@index([tenantId, status])
   @@index([employeeId])
   @@map("self_service_document_requests")
+  @@index([typeId])
 }
 
 /// One mass update: a change applied to many employees at once, with every
@@ -391,6 +392,7 @@ model HrChecklist {
   @@index([tenantId, status])
   @@index([employeeId])
   @@map("hr_checklists")
+  @@index([templateId])
 }
 
 model HrChecklistItem {

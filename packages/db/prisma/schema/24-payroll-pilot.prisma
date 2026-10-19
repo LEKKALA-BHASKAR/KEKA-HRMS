@@ -42,6 +42,7 @@ model SalaryHold {
   @@index([tenantId, status])
   @@index([releaseRunId])
   @@map("salary_holds")
+  @@index([employeeId])
 }
 
 enum PaymentBatchStatus {
@@ -107,4 +108,5 @@ model PaymentBatchItem {
   @@index([batchId])
   @@index([employeeId])
   @@map("payment_batch_items")
+  @@index([salaryHoldId])
 }

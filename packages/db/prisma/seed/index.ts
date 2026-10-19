@@ -22,6 +22,7 @@ import { seedSelfService } from "./self-service";
 import { seedFinances } from "./finances";
 import { seedToday } from "./today";
 import { seedGeofences } from "./geofence";
+import { seedVisitors } from "./visitors";
 import { seedEngageLearn } from "./engage-learn";
 import { seedProbation } from "./probation";
 import { seedAccountingOpening, seedAccountingActivity } from "./accounting";
@@ -903,6 +904,8 @@ async function main() {
 
   const gf = await seedGeofences(prisma, { tenantId: tenant.id });
   log("Geo-fencing", `${gf.fences} workplaces, ${gf.assignments} assignments; ${gf.onPolicy} employees (Suresh Babu, Shreya Banerjee) on the geo-fenced policy`);
+  const vms = await seedVisitors(prisma, { tenantId: tenant.id });
+  log("Visitors", `${vms.visits} visits (expected, on site, waiting, history), ${vms.devices ?? 0} devices, ${vms.events ?? 0} device events, 2 watchlist entries`);
 
   // ---------------------------------------------------------------------
   //  Summary

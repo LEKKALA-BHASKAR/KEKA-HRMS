@@ -5,7 +5,7 @@ import { prisma, Prisma } from "@keka/db";
 import { PERMISSIONS, canAccessEmployee } from "@keka/rbac";
 import {
   applyLeave, previewLeave, decideLeave, cancelLeave, adjustBalance, runAccrual,
-  recordPunch, raiseAttendanceRequest, decideAttendanceRequest, processAttendance,
+  recordPunch, raiseAttendanceRequest, decideAttendanceRequest, processAttendance, OFFLINE_MAX_AGE_MS,
   notifyTimeRequest, lapseExpiredCompOffs, runLeaveYearEnd, parseSteps, actingForIds,
   getOpsSettings, leaveCancelRoute, requestLeaveCancellation, requestBalanceAdjustment, opsChangeGate, snapshotOpsPolicy, opsLockMessage,
 } from "@keka/services";
@@ -599,6 +599,60 @@ export async function clockAction(_prev: ActionState, formData: FormData): Promi
     }
   }
   return done(["/me/attendance", "/attendance", "/", "/inbox"], res.message);
+}
+
+export interface OfflinePunch {
+  direction: "in" | "out";
+  /** When the button was pressed on the phone (ms since epoch). */
+  capturedAt: number;
+  latitude?: number | null;
+  longitude?: number | null;
+  accuracy?: number | null;
+  comment?: string | null;
+}
+
+/**
+ * A punch the phone recorded without signal, sent once it is back online.
+ * It goes through the same checks as a live one (policy, geo-fence at the
+ * recorded location, duplicates) at the time it was recorded. Sent within
+ * the trusted window it counts at once; later than that it waits for the
+ * manager, because the phone's clock is not proof on its own. A punch
+ * already recorded counts as delivered, so a resend is harmless.
+ */
+export async function syncOfflinePunchAction(p: OfflinePunch): Promise<ActionState & { synced?: boolean }> {
+  const viewer = await requireViewer();
+  if (!viewer.employee) return { ok: false, synced: true, message: "No employee record linked to this login." };
+  const now = Date.now();
+  const at = Number(p?.capturedAt);
+  if (!Number.isFinite(at) || at > now + 2 * 60_000) return { ok: false, synced: true, message: "That punch has a time in the future, so it was not recorded." };
+  if (now - at > OFFLINE_MAX_AGE_MS) return { ok: false, synced: true, message: "That punch is more than a day old. Raise an attendance correction for that day instead." };
+  const lat = Number(p.latitude), lng = Number(p.longitude);
+  const located = p.latitude != null && p.longitude != null && Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
+  const h = await headers();
+  const direction = p.direction === "out" ? 1 : 0;
+  const comment = typeof p.comment === "string" ? p.comment.trim().slice(0, 1024) || null : null;
+  const res = await recordPunch({
+    employeeId: viewer.employee.id, direction, source: "MOBILE", at: new Date(at), offlineDelayMs: now - at,
+    ipAddress: (h.get("x-forwarded-for") ?? "").split(",")[0].trim() || h.get("x-real-ip") || null, userAgent: h.get("user-agent"),
+    latitude: located ? lat : null, longitude: located ? lng : null,
+    accuracyM: p.accuracy != null && Number.isFinite(Number(p.accuracy)) ? Number(p.accuracy) : null, comment,
+  });
+  if (!res.ok) {
+    // Already recorded: the earlier send got through.
+    if (/Already recorded/.test(res.message)) return { ok: true, synced: true, message: "Already recorded." };
+    return { ok: false, synced: true, message: res.message };
+  }
+  if (res.pendingApproval && res.requestId) {
+    await writeAudit(viewer, { module: "ATTENDANCE", action: "CREATE", entityType: "AttendanceRequest", entityId: res.requestId, summary: `Offline clock-${direction === 0 ? "in" : "out"} sent ${Math.round((now - at) / 60_000)} min after it was recorded` });
+    if ((await prisma.attendanceLog.count({ where: { attendanceRequestId: res.requestId } })) === 1) {
+      const req = await prisma.attendanceRequest.findUniqueOrThrow({ where: { id: res.requestId }, select: { fromDate: true } });
+      await notifyTimeRequest({
+        tenantId: viewer.tenantId, employeeId: viewer.employee.id, kind: "ATTENDANCE", event: "RAISED",
+        what: `a clock-in recorded offline on ${formatDate(req.fromDate)}`, note: comment,
+      });
+    }
+  }
+  return { ...done(["/me/attendance", "/me/clock", "/attendance", "/", "/inbox"], res.message), synced: true };
 }
 
 const requestSchema = z.object({

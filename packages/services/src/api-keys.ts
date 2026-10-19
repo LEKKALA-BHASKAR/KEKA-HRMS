@@ -12,6 +12,7 @@ export const API_SCOPES = {
   "employees:read": "Read the employee directory",
   "payroll:read": "Read finalised payroll summaries",
   "leave:read": "Read approved and pending leave",
+  "vms:events": "Send camera, door and kiosk events (visitor management)",
 } as const;
 export type ApiScope = keyof typeof API_SCOPES;
 

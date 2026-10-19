@@ -123,6 +123,7 @@ model BusinessUnit {
   @@index([tenantId])
   @@index([legalEntityId])
   @@map("business_units")
+  @@index([headId])
 }
 
 model Department {
@@ -155,6 +156,7 @@ model Department {
   @@index([tenantId])
   @@index([businessUnitId])
   @@map("departments")
+  @@index([headId])
 }
 
 /// Physical location. Drives Professional Tax and LWF state rules —
@@ -190,6 +192,8 @@ model Location {
   ptLinks   PtStateRegistrationLocation[]
   lwfLinks  LwfStateRegistrationLocation[]
   attendanceDevices AttendanceDevice[]
+  vmsVisits         Visit[]
+  vmsDevices        VmsDevice[]
   /// Assets kept at this location (07-workplace Asset.locationId).
   assets    Asset[]
 

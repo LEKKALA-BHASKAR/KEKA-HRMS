@@ -41,14 +41,18 @@ async function main() {
     where: { request: { employeeId: meera.id, status: { in: ["PENDING", "APPROVED"] } } }, select: { date: true },
   })).map((d) => iso(d.date)));
   const free: string[] = [];
-  for (let d = new Date(Date.UTC(2026, 9, 12)); free.length < 2; d = new Date(d.getTime() + DAY)) {
+  // From two days ahead (in India), so "future" stays in the future whenever the suite runs.
+  const istNow = new Date(Date.now() + 330 * 60_000);
+  for (let d = new Date(Date.UTC(istNow.getUTCFullYear(), istNow.getUTCMonth(), istNow.getUTCDate() + 2)); free.length < 2; d = new Date(d.getTime() + DAY)) {
     const dow = d.getUTCDay();
     if (dow !== 0 && dow !== 6 && !holidays.has(iso(d)) && !taken.has(iso(d))) free.push(iso(d));
   }
   const [dayA, dayB] = free;
 
   const created = { leave: [] as string[], attendance: [] as string[] };
-  const yearStart = new Date(Date.UTC(2026, 3, 1));
+  // The leave year (April–March) that contains the chosen days.
+  const yearOf = new Date(`${dayA}T00:00:00Z`);
+  const yearStart = new Date(Date.UTC(yearOf.getUTCMonth() >= 3 ? yearOf.getUTCFullYear() : yearOf.getUTCFullYear() - 1, 3, 1));
   const balance = async () => Number((await prisma.leaveBalance.findUnique({
     where: { employeeId_leaveTypeId_yearStart: { employeeId: meera.id, leaveTypeId: cl.id, yearStart } },
   }))?.available ?? 0);
@@ -234,13 +238,15 @@ async function main() {
     await prisma.leaveLedgerEntry.deleteMany({ where: { requestId: { in: created.leave } } });
     await prisma.leaveLedgerEntry.deleteMany({ where: { employeeId: meera.id, kind: "ADJUSTMENT", note: { startsWith: "Smoke test" } } });
     await prisma.leaveRequest.deleteMany({ where: { id: { in: created.leave } } });
+    // Approving an adjustment writes corrected punches tagged with the request; they go too.
+    await prisma.attendanceLog.deleteMany({ where: { employeeId: meera.id, source: "MANUAL", comment: { in: created.attendance.map((id) => `Adjustment ${id}`) } } });
     await prisma.attendanceRequest.deleteMany({ where: { id: { in: created.attendance } } });
     await prisma.leaveType.deleteMany({ where: { tenantId: tenant.id, code: { in: ["SMK", "SMKU"] } } });
     await prisma.shift.deleteMany({ where: { tenantId: tenant.id, code: "SMK" } });
     await prisma.attendancePolicy.deleteMany({ where: { tenantId: tenant.id, name: "Smoke" } });
     for (const id of [meera.id, sneha.id]) await recomputeBalance(id, cl.id, yearStart);
     const lastWeek = new Date(Date.now() - 10 * DAY);
-    await processAttendance({ employeeIds: [meera.id], from: lastWeek, to: new Date() });
+    await processAttendance({ employeeIds: [meera.id], from: lastWeek, to: new Date(Date.now() + 14 * DAY) });
   }
 
   report("Leave & attendance actions");

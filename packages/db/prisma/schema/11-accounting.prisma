@@ -264,6 +264,7 @@ model ExpensePolicyCategory {
   @@unique([policyId, categoryId])
   @@index([policyId])
   @@map("expense_policy_categories")
+  @@index([categoryId])
 }
 
 enum ClaimStage {
@@ -326,6 +327,7 @@ model ExpenseClaim {
   @@index([tenantId, stage])
   @@index([employeeId])
   @@map("expense_claims")
+  @@index([policyId])
 }
 
 model ExpenseClaimLine {

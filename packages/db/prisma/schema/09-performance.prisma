@@ -177,6 +177,7 @@ model Goal {
   @@index([parentGoalId])
   @@index([tenantId, timeframe])
   @@map("goals")
+  @@index([goalTypeId])
 }
 
 model GoalCheckIn {
@@ -318,6 +319,7 @@ model EmployeeReview {
   @@index([cycleId, status])
   @@index([employeeId])
   @@map("employee_reviews")
+  @@index([bandId])
 }
 
 /// One reviewer's submission against a review.
@@ -534,6 +536,7 @@ model Feedback {
   @@index([tenantId, aboutEmployeeId])
   @@index([fromEmployeeId])
   @@map("feedback")
+  @@index([aboutEmployeeId])
 }
 
 /// A salary increase and bonus proposed for one employee from their
@@ -571,4 +574,5 @@ model CompensationProposal {
   @@index([cycleId, status])
   @@index([tenantId])
   @@map("compensation_proposals")
+  @@index([employeeId])
 }

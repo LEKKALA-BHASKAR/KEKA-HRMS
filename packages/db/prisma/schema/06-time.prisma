@@ -206,6 +206,7 @@ model LeavePlanType {
   @@unique([planId, leaveTypeId])
   @@index([planId])
   @@map("leave_plan_types")
+  @@index([leaveTypeId])
 }
 
 model LeavePlanAssignment {
@@ -243,6 +244,7 @@ model LeaveBalance {
   @@unique([employeeId, leaveTypeId, yearStart])
   @@index([employeeId])
   @@map("leave_balances")
+  @@index([leaveTypeId])
 }
 
 enum LeaveRequestStatus {
@@ -314,6 +316,7 @@ model LeaveRequest {
   @@index([tenantId, employeeId, fromDate])
   @@index([status])
   @@map("leave_requests")
+  @@index([leaveTypeId])
 }
 
 /// Exploded per-day rows so payroll can intersect a request with a pay period.

@@ -164,6 +164,7 @@ model OpsReasonCode {
 
   @@unique([tenantId, kind, code])
   @@map("ops_reason_codes")
+  @@index([parentId])
 }
 
 /// A frozen stretch of attendance or timesheets: nothing in it changes
@@ -313,6 +314,7 @@ model OpsBreakLog {
   @@index([tenantId, date])
   @@index([employeeId, date])
   @@map("ops_break_logs")
+  @@index([ruleId])
 }
 
 /// An alert sent once: cut-off reminders, exception alerts, contract
@@ -694,6 +696,7 @@ model OpsComponentGroup {
 
   @@unique([tenantId, kind, name])
   @@map("ops_component_groups")
+  @@index([parentId])
 }
 
 /// A one-time payment or deduction that recurs on a schedule, added to
@@ -757,6 +760,7 @@ model OpsVarianceReview {
 
   @@unique([runId, employeeId, ruleId])
   @@map("ops_variance_reviews")
+  @@index([tenantId])
 }
 
 /// One item of a run's close checklist.
@@ -774,6 +778,7 @@ model OpsPayrollCloseItem {
 
   @@unique([runId, key])
   @@map("ops_payroll_close_items")
+  @@index([tenantId])
 }
 
 /// The result of validating a run's inputs.
@@ -791,6 +796,7 @@ model OpsPayrollValidation {
 
   @@index([runId, ranAt])
   @@map("ops_payroll_validations")
+  @@index([tenantId])
 }
 
 /// A statutory problem to resolve: missing UAN, ESI IP number, PT state…

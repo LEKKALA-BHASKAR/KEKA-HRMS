@@ -90,12 +90,12 @@ export interface ApprovalQuery {
 const ATTENDANCE_TYPES: Record<string, string[]> = {
   "wfh-od": ["WORK_FROM_HOME", "ON_DUTY"],
   regularization: ["ADJUSTMENT", "REGULARISATION", "PARTIAL_DAY"],
-  remote: ["REMOTE_CLOCK_IN", "GEOFENCE_EXCEPTION"],
+  remote: ["REMOTE_CLOCK_IN", "GEOFENCE_EXCEPTION", "OFFLINE_PUNCH"],
 };
 export const ATTENDANCE_TYPE_LABEL: Record<string, string> = {
   WORK_FROM_HOME: "Work From Home", ON_DUTY: "On Duty", ADJUSTMENT: "Adjust logs",
   REGULARISATION: "Exempt penalty", PARTIAL_DAY: "Partial day", REMOTE_CLOCK_IN: "Remote Clock In",
-  GEOFENCE_EXCEPTION: "Outside geo-fence",
+  GEOFENCE_EXCEPTION: "Outside geo-fence", OFFLINE_PUNCH: "Recorded offline",
 };
 const PORTION_LABEL: Record<string, string> = { FULL_DAY: "Full day", FIRST_HALF: "First half", SECOND_HALF: "Second half", QUARTER: "Quarter day" };
 

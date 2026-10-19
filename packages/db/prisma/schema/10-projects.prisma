@@ -142,6 +142,8 @@ model Project {
   @@index([tenantId, status])
   @@index([clientId])
   @@map("projects")
+  @@index([projectManagerId])
+  @@index([rateCardId])
 }
 
 model ProjectPhase {
@@ -252,6 +254,8 @@ model Task {
   @@index([projectId, status])
   @@index([assigneeId, status])
   @@map("tasks")
+  @@index([parentTaskId])
+  @@index([phaseId])
 }
 
 model TaskComment {
@@ -469,6 +473,7 @@ model TimeEntry {
   @@index([projectId, date])
   @@index([timesheetId])
   @@map("time_entries")
+  @@index([taskId])
 }
 
 enum InvoiceStatus {
@@ -541,6 +546,7 @@ model Invoice {
   @@index([tenantId, status])
   @@index([clientId])
   @@map("invoices")
+  @@index([projectId])
 }
 
 model InvoiceLine {

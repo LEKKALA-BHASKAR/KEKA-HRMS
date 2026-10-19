@@ -89,6 +89,8 @@ export interface NavOptions {
 }
 
 const path = (href: string) => href.split("?")[0];
+/** Where a section's index route lands, so links skip the redirect. */
+const landing = (p: string) => (p === "/analytics" ? "/analytics/summary" : p);
 
 export function buildNav(viewer: Viewer, counts: NavCounts, opts: NavOptions): NavSection[] {
   const sections: NavSection[] = [];
@@ -124,7 +126,8 @@ export function buildNav(viewer: Viewer, counts: NavCounts, opts: NavOptions): N
         on("helpdesk") && { label: "Helpdesk", href: "/me/helpdesk" },
         { label: "Apps", href: "/me/apps", paths: ["/me/apps", "/me/assets"] },
         { label: "Requests", href: "/me/requests" },
-        { label: "My details", href: "/me/changes", paths: ["/me/changes", "/me/id-card", "/verify", "/me/privacy", "/me/preferences", "/me/nominees", "/me/timeline", "/me/activity", "/me/profile-wizard"] },
+        on("visitors") && can(viewer, P.VISITOR_INVITE) && { label: "Visitors", href: "/me/visitors" },
+        { label: "My details", href: "/me/changes", paths: ["/me/changes", "/me/id-card", "/verify", "/me/privacy", "/me/preferences", "/me/security", "/me/nominees", "/me/timeline", "/me/activity", "/me/profile-wizard"] },
         { label: "Cases", href: "/me/cases", paths: ["/me/cases", "/me/sign", "/me/knowledge"] },
         { label: "Policies", href: "/me/policies" },
         { label: "Onboarding", href: "/me/onboarding" },
@@ -185,9 +188,9 @@ export function buildNav(viewer: Viewer, counts: NavCounts, opts: NavOptions): N
   ].filter((p): p is string => !!p);
   const settingsHref = settingsLink(viewer);
   sections.push({
-    key: "org", label: "Org", icon: "org", href: orgAdmin && dashboardPaths.length ? dashboardPaths[0] : "/directory",
+    key: "org", label: "Org", icon: "org", href: orgAdmin && dashboardPaths.length ? landing(dashboardPaths[0]) : "/directory",
     tabs: tabs([
-      dashboardPaths.length > 0 && { label: "Dashboard", href: dashboardPaths[0], paths: dashboardPaths },
+      dashboardPaths.length > 0 && { label: "Dashboard", href: landing(dashboardPaths[0]), paths: dashboardPaths },
       orgAdmin
         ? { label: "Employees", href: "/employees", paths: ["/employees", "/directory"] }
         : { label: "Employees", href: "/directory" },
@@ -310,7 +313,7 @@ export function buildNav(viewer: Viewer, counts: NavCounts, opts: NavOptions): N
 
   if (hrLeave || hrAttendance) {
     sections.push({
-      key: "time", label: "Time Attend", icon: "time", href: "/time", admin: true,
+      key: "time", label: "Time Attend", icon: "time", href: "/attendance?tab=today", admin: true,
       tabs: tabs([
         // Links go straight to where /time, /time/approvals… redirect, so the right page lights up.
         { label: "Today", href: "/attendance?tab=today", paths: ["/attendance", "/time"] },
@@ -328,6 +331,21 @@ export function buildNav(viewer: Viewer, counts: NavCounts, opts: NavOptions): N
         canAny(viewer, [P.LEAVE_MANAGE, P.LEAVE_APPROVE]) && { label: "Leave Controls", href: "/time/leave-controls" },
       ]),
     });
+  }
+
+  // ---- Visitors (BOSS VMS) ------------------------------------------------------
+  if (on("visitors") && canAny(viewer, [P.VISITOR_VIEW, P.VISITOR_MANAGE, P.VISITOR_SETTINGS])) {
+    const desk = canAny(viewer, [P.VISITOR_VIEW, P.VISITOR_MANAGE]);
+    const visitors = tabs([
+      desk && { label: "Today", href: "/visitors", paths: ["/visitors"] },
+      can(viewer, P.VISITOR_MANAGE) && { label: "Register a visitor", href: "/visitors/new" },
+      desk && { label: "Roll-call", href: "/visitors/roll-call" },
+      desk && { label: "Visitor log", href: "/visitors/log" },
+      desk && { label: "Devices & events", href: "/visitors/devices" },
+      can(viewer, P.VISITOR_SETTINGS) && { label: "Watchlist", href: "/visitors/watchlist" },
+      can(viewer, P.VISITOR_SETTINGS) && { label: "Settings", href: "/visitors/settings" },
+    ]);
+    if (visitors.length) sections.push({ key: "visitors", label: "Visitors", icon: "visitors", href: visitors[0].href, tabs: visitors, admin: true });
   }
 
   const payroll = tabs([
@@ -368,6 +386,8 @@ export function buildNav(viewer: Viewer, counts: NavCounts, opts: NavOptions): N
     const perf = meSection.tabs.find((t) => t.href === "/me/performance")!;
     if (!owned.has("/performance")) perf.paths!.push("/performance");
     if (opts.hasExit) apps.paths!.push("/me/exit");
+    const myVisitors = meSection.tabs.find((t) => t.href === "/me/visitors");
+    if (myVisitors && !owned.has("/visitors")) myVisitors.paths = ["/me/visitors", "/visitors"];
   }
   const teamSection = sections.find((s) => s.key === "team");
   if (teamSection && !owned.has("/employees")) teamSection.tabs[0].paths = ["/team", "/employees"];
@@ -413,11 +433,11 @@ const TAB_GROUPS: Record<string, Array<[string, string[]]>> = {
   me: [
     ["Time", ["/me/attendance", "/me/shifts", "/me/leave", "/me/work-log"]],
     ["Growth", ["/me/performance", "/me/career", "/me/insights"]],
-    ["Requests", ["/me/expenses", "/me/helpdesk", "/me/requests", "/me/cases"]],
+    ["Requests", ["/me/expenses", "/me/helpdesk", "/me/requests", "/me/visitors", "/me/cases"]],
     ["About me", ["/me/changes", "/me/policies", "/me/onboarding", "/me/apps"]],
   ],
   org: [
-    ["Overview", ["/analytics", "/reports", "/admin/audit", "/insights"]],
+    ["Overview", ["/analytics/summary", "/analytics", "/reports", "/admin/audit", "/insights"]],
     ["Workforce", ["/employees", "/directory", "/org", "/positions", "/workforce-planning", "/contingent"]],
     ["Lifecycle", ["/onboarding", "/probation", "/exits", "/lifecycle", "/admin/change-requests", "/hr-ops", "/activities"]],
     ["Operations", ["/expenses", "/documents", "/assets", "/helpdesk", "/relations"]],
@@ -444,6 +464,11 @@ const TAB_GROUPS: Record<string, Array<[string, string[]]>> = {
     ["Today", ["/attendance?tab=today", "/attendance?tab=requests", "/time/insights"]],
     ["Manage", ["/leave", "/attendance?tab=register", "/time/geofences", "/attendance/roster", "/time/overtime"]],
     ["Setup", ["/attendance?tab=shifts", "/time/holidays", "/time/settings", "/time/controls", "/time/leave-controls"]],
+  ],
+  visitors: [
+    ["Front desk", ["/visitors", "/visitors/new", "/visitors/roll-call"]],
+    ["Records", ["/visitors/log", "/visitors/devices"]],
+    ["Setup", ["/visitors/watchlist", "/visitors/settings"]],
   ],
   payroll: [
     ["Run", ["/payroll/runs", "/payroll/approvals", "/payroll/register", "/payroll/variance", "/payroll/budget"]],
@@ -501,6 +526,7 @@ export function quickActions(viewer: Viewer): Array<{ label: string; href: strin
     me && { label: "My ID card", href: "/me/id-card", keywords: "id card badge identity" },
     me && { label: "My privacy", href: "/me/privacy", keywords: "privacy hide birthday data request erasure" },
     me && { label: "My preferences", href: "/me/preferences", keywords: "notifications digest accessibility font contrast" },
+    { label: "Sign-in & security", href: "/me/security", keywords: "two factor 2fa authenticator app otp security password recovery codes sign in history" },
     me && { label: "My nominees", href: "/me/nominees", keywords: "nominee pf gratuity insurance share" },
     me && { label: "My timeline", href: "/me/timeline", keywords: "career history anniversary promotion" },
     me && { label: "View my payslips", href: "/finances/pay/payslips", keywords: "salary payslip pay slip" },
@@ -547,14 +573,17 @@ export function quickActions(viewer: Viewer): Array<{ label: string; href: strin
     can(viewer, P.LEDGER_VIEW) && { label: "Accounting", href: "/accounting", keywords: "ledger books journal trial balance" },
     can(viewer, P.REPORT_VIEW) && { label: "Reports", href: "/reports", keywords: "employee reports export" },
     !!viewer.employee && { label: "Clock in from phone", href: "/me/clock", keywords: "mobile clock in out punch selfie location app" },
-    can(viewer, P.ANALYTICS_VIEW) && { label: "Org analytics", href: "/analytics", keywords: "analytics headcount attrition dashboard" },
-    can(viewer, P.ANALYTICS_VIEW) && { label: "Attrition storyboard", href: "/storyboards/attrition", keywords: "attrition storyboard exits" },
+    can(viewer, P.ANALYTICS_VIEW) && { label: "Org analytics", href: "/analytics/summary", keywords: "analytics headcount attrition dashboard" },
+    can(viewer, P.ANALYTICS_VIEW) && { label: "Attrition analysis", href: "/analytics/attrition", keywords: "attrition storyboard exits leavers" },
     canAny(viewer, [P.REQUISITION_MANAGE, P.REQUISITION_VIEW]) && { label: "Raise a requisition", href: "/hiring/requisitions?new=1", keywords: "requisition hire headcount position" },
     can(viewer, P.ASSET_MANAGE) && { label: "Add an asset", href: "/assets/list?new=1", keywords: "asset inventory add" },
     can(viewer, P.ATTENDANCE_APPROVE) && { label: "Attendance approvals", href: "/team/attendance", keywords: "attendance regularize approve" },
     can(viewer, P.OPPORTUNITY_MANAGE) && { label: "Sales pipeline", href: "/projects/pipeline", keywords: "opportunity pipeline deal add" },
     can(viewer, P.RESOURCE_VIEW) && { label: "Resource planner", href: "/projects/resources", keywords: "resource allocation bench planner" },
     me && { label: "Take a survey", href: "/engage/surveys", keywords: "survey poll pulse feedback enps" },
+    me && can(viewer, P.VISITOR_INVITE) && { label: "Invite a visitor", href: "/me/visitors", keywords: "visitor guest invite pass reception meeting vms" },
+    canAny(viewer, [P.VISITOR_VIEW, P.VISITOR_MANAGE]) && { label: "Visitors today", href: "/visitors", keywords: "visitor front desk reception check in check out vms gate" },
+    canAny(viewer, [P.VISITOR_VIEW, P.VISITOR_MANAGE]) && { label: "Emergency roll-call", href: "/visitors/roll-call", keywords: "evacuation fire drill muster roll call who is on site headcount" },
   ];
   // Shortcuts into a module the company has switched off are dropped.
   const off = (href: string) => MODULE_ROUTES.some(([prefix, mod]) => href.startsWith(prefix) && viewer.tenant.disabledModules.includes(mod));
@@ -572,6 +601,8 @@ export function createActions(viewer: Viewer): Array<{ label: string; href: stri
     me && { label: "Work from home or on duty", href: "/me/attendance?request=WFH", hint: "Ask your manager for a day away from the office" },
     me && { label: "Expense claim", href: "/me/expenses?new=1", hint: "Snap a bill and get reimbursed" },
     me && { label: "Helpdesk ticket", href: "/me/helpdesk?new=1", hint: "Ask HR, IT or finance a question" },
+    me && can(viewer, P.VISITOR_INVITE) && { label: "Invite a visitor", href: "/me/visitors", hint: "They get a pass by email; reception expects them" },
+    can(viewer, P.VISITOR_MANAGE) && { label: "Walk-in visitor", href: "/visitors/new", hint: "Register someone at the front desk and check them in" },
     me && { label: "Praise a colleague", href: "/wall?compose=praise", hint: "Say thanks where everyone can see it" },
     can(viewer, P.EMPLOYEE_CREATE) && { label: "Employee", href: "/employees/new", hint: "Add a new joiner and start onboarding" },
     canAny(viewer, [P.REQUISITION_MANAGE, P.REQUISITION_VIEW]) && { label: "Job requisition", href: "/hiring/requisitions?new=1", hint: "Ask for headcount to hire" },
@@ -592,4 +623,5 @@ const MODULE_ROUTES: Array<[string, string]> = [
   ["/hiring", "hire"], ["/projects", "projects"],
   ["/engage", "engage"], ["/wall", "engage"],
   ["/learn", "learn"], ["/analytics", "analytics"], ["/storyboards", "analytics"],
+  ["/visitors", "visitors"], ["/me/visitors", "visitors"],
 ];

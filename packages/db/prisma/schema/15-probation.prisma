@@ -104,6 +104,7 @@ model EmployeeProbation {
   @@index([tenantId, status])
   @@index([tenantId, endDate])
   @@map("employee_probations")
+  @@index([policyId])
 }
 
 model ProbationEvaluation {

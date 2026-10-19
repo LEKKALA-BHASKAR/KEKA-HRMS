@@ -970,7 +970,19 @@ export interface PunchInput {
   userAgent?: string | null;
   /** The geo-fence refused this punch before; send it for approval with `comment` as the reason. */
   geofenceException?: boolean;
+  /**
+   * The punch was recorded on the phone without signal and is being sent
+   * now, this many milliseconds after `at`. Within OFFLINE_TRUSTED_MS it is
+   * an ordinary punch; later than that the phone's clock can't be trusted
+   * alone, so the punch is held for the manager (OFFLINE_PUNCH).
+   */
+  offlineDelayMs?: number;
 }
+
+/** How late an offline punch may arrive and still count without approval. */
+export const OFFLINE_TRUSTED_MS = 15 * 60_000;
+/** How old an offline punch may be at all; older days are for a regularisation request. */
+export const OFFLINE_MAX_AGE_MS = 24 * 3_600_000;
 
 export async function recordPunch(input: PunchInput): Promise<{
   ok: boolean; message: string; pendingApproval?: boolean; requestId?: string;
@@ -1061,8 +1073,13 @@ export async function recordPunch(input: PunchInput): Promise<{
   }
 
   const local = new Date(`${localDateKey(at, policy.tzOffset)}T00:00:00Z`);
+  const lateOffline = (input.offlineDelayMs ?? 0) > OFFLINE_TRUSTED_MS;
   const holdType = source === "REMOTE" && policy.remoteClockInNeedsApproval ? "REMOTE_CLOCK_IN" as const
     : geoException ? "GEOFENCE_EXCEPTION" as const
+    : lateOffline ? "OFFLINE_PUNCH" as const
+    : null;
+  const offlineNote = lateOffline
+    ? `Recorded offline at ${new Date(at.getTime() + policy.tzOffset * 60_000).toISOString().slice(11, 16)}, sent ${Math.round((input.offlineDelayMs ?? 0) / 60_000)} min later${input.comment?.trim() ? `: ${input.comment.trim()}` : ""}`
     : null;
   const held = holdType !== null;
 
@@ -1077,7 +1094,7 @@ export async function recordPunch(input: PunchInput): Promise<{
     requestId = open?.id ?? (await prisma.attendanceRequest.create({
       data: {
         tenantId: emp.tenantId, employeeId: input.employeeId, type: holdType,
-        fromDate: local, toDate: local, reason: geoException ?? (input.comment?.trim() || "Remote clock-in"),
+        fromDate: local, toDate: local, reason: geoException ?? offlineNote ?? (input.comment?.trim() || "Remote clock-in"),
       },
       select: { id: true },
     })).id;
@@ -1107,6 +1124,8 @@ export async function recordPunch(input: PunchInput): Promise<{
       ok: true, pendingApproval: true, requestId: requestId!,
       message: holdType === "GEOFENCE_EXCEPTION"
         ? `${input.direction === 0 ? "Clock-in" : "Clock-out"} outside your workplace sent to your manager for approval. It counts once approved.`
+        : holdType === "OFFLINE_PUNCH"
+        ? `${input.direction === 0 ? "Clock-in" : "Clock-out"} recorded offline reached us late, so it went to your manager to confirm. It counts once approved.`
         : `${input.direction === 0 ? "Clocked in" : "Clocked out"} remotely — awaiting your manager's approval.`,
     };
   }
@@ -1564,7 +1583,7 @@ export async function decideAttendanceRequest(opts: {
       });
     }
     // A remote clock-in or geo-fence exception day: its held punches count, or never will.
-    if (req.type === "REMOTE_CLOCK_IN" || req.type === "GEOFENCE_EXCEPTION") {
+    if (req.type === "REMOTE_CLOCK_IN" || req.type === "GEOFENCE_EXCEPTION" || req.type === "OFFLINE_PUNCH") {
       await tx.attendanceLog.updateMany({
         where: { attendanceRequestId: req.id, status: "PENDING" },
         data: { status: opts.decision === "APPROVE" ? "VALID" : "REJECTED" },

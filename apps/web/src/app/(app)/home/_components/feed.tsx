@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/components/toast";
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -196,7 +197,7 @@ export function PostCard({ post, expanded }: { post: PostDto; expanded?: boolean
     if (!confirm("Delete this from the wall?")) return;
     start(async () => {
       const r = await deletePostAction(EMPTY, fd({ postId: post.id }));
-      if (r.ok) setGone(true); else alert(r.message);
+      if (r.ok) setGone(true); else toast(r.message ?? "That didn't work.", "danger");
       router.refresh();
     });
   };
@@ -205,7 +206,7 @@ export function PostCard({ post, expanded }: { post: PostDto; expanded?: boolean
     if (!reason?.trim()) return;
     start(async () => {
       const r = await reportContentAction(EMPTY, fd({ targetType: "WALL_POST", targetId: post.id, reason: reason.trim() }));
-      alert(r.message);
+      toast(r.message ?? "Done.", r.ok ? "success" : "danger");
     });
   };
   const occasion = post.wish?.occasion === "BIRTHDAY" ? "a happy birthday" : post.wish?.occasion === "WORK_ANNIVERSARY" ? "a happy work anniversary" : "a warm welcome";

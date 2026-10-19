@@ -24,4 +24,5 @@ model OptionalHolidaySelection {
   @@unique([employeeId, holidayId])
   @@index([tenantId, employeeId])
   @@map("optional_holiday_selections")
+  @@index([holidayId])
 }

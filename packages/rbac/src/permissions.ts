@@ -220,6 +220,16 @@ export const PERMISSIONS = {
   COMPLIANCE_VIEW: "admin.compliance.view",
   /// Retention, legal holds, consent, compliance checklist, policy campaigns, findings.
   COMPLIANCE_MANAGE: "admin.compliance.manage",
+
+  // --- Visitors (BOSS VMS) ------------------------------------------------
+  /// Invite one's own guests. Everyone with an employee record holds it for themselves.
+  VISITOR_INVITE: "visitor.visit.invite",
+  /// See every visit, the log and the roll-call.
+  VISITOR_VIEW: "visitor.visit.view",
+  /// Front desk: check visitors in and out, register walk-ins, deny entry.
+  VISITOR_MANAGE: "visitor.visit.manage",
+  /// Settings, the watchlist, devices and the kiosk.
+  VISITOR_SETTINGS: "visitor.settings.manage",
 } as const;
 
 export type Permission = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
@@ -403,6 +413,16 @@ export const PERMISSION_GROUPS: Array<{
       { key: PERMISSIONS.OFFER_MANAGE, label: "Manage offers" },
       { key: PERMISSIONS.OFFER_APPROVE, label: "Approve offers" },
       { key: PERMISSIONS.CAREER_PORTAL_MANAGE, label: "Manage career portal" },
+    ],
+  },
+  {
+    module: "visitor",
+    label: "Visitors",
+    permissions: [
+      { key: PERMISSIONS.VISITOR_INVITE, label: "Invite own visitors" },
+      { key: PERMISSIONS.VISITOR_VIEW, label: "View all visits and the roll-call" },
+      { key: PERMISSIONS.VISITOR_MANAGE, label: "Run the front desk (check in and out, walk-ins)" },
+      { key: PERMISSIONS.VISITOR_SETTINGS, label: "Manage visitor settings, watchlist and devices" },
     ],
   },
   {

@@ -1,0 +1,263 @@
+// ============================================================================
+//  BOSS VMS — visitor management, built into the HRMS.
+//  Hosts are employees and sites are the company's Locations, so a visit
+//  is tied to the same people, offices and audit trail as everything else.
+//  A visit's pass is a short code (and its QR) the visitor shows at the
+//  front desk or the lobby kiosk. Cameras and access-control devices report
+//  through /api/v1/vms/events: entries and exits move visits along, a
+//  watchlist match alerts security, and a recognised employee's face can
+//  count as an attendance punch.
+// ============================================================================
+
+enum VisitStatus {
+  /// Pre-registered by a host; the pass is live.
+  INVITED
+  /// A walk-in waiting for the host to say yes.
+  PENDING_APPROVAL
+  CHECKED_IN
+  CHECKED_OUT
+  CANCELLED
+  /// Refused by the host or the desk, or blocked by the watchlist.
+  DENIED
+  /// The expected day passed without a check-in.
+  NO_SHOW
+}
+
+enum VisitPurpose {
+  MEETING
+  INTERVIEW
+  DELIVERY
+  VENDOR
+  CONTRACTOR
+  GOVERNMENT
+  PERSONAL
+  OTHER
+}
+
+enum VisitSource {
+  INVITE
+  WALK_IN
+  KIOSK
+  API
+}
+
+/// A person who has visited, or is expected. One row per person per company,
+/// matched on phone or email, so repeat visitors are recognised.
+model Visitor {
+  id        String   @id @default(cuid())
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  fullName  String
+  /// Digits only, last ten kept for matching.
+  phone     String?
+  email     String?
+  company   String?
+  /// The kind of ID shown (Aadhaar, PAN, driving licence…) and its last four
+  /// characters only — never the full number.
+  idType    String?
+  idLast4   String?
+  photoUrl  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  visits Visit[]
+
+  @@index([tenantId, phone])
+  @@index([tenantId, email])
+  @@map("vms_visitors")
+}
+
+model Visit {
+  id             String    @id @default(cuid())
+  tenantId       String
+  tenant         Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  visitorId      String
+  visitor        Visitor   @relation(fields: [visitorId], references: [id], onDelete: Cascade)
+  hostEmployeeId String
+  host           Employee  @relation("VisitHost", fields: [hostEmployeeId], references: [id], onDelete: Cascade)
+  locationId     String?
+  location       Location? @relation(fields: [locationId], references: [id], onDelete: SetNull)
+
+  purpose       VisitPurpose @default(MEETING)
+  purposeNote   String?
+  status        VisitStatus  @default(INVITED)
+  source        VisitSource  @default(INVITE)
+  expectedAt    DateTime
+  expectedUntil DateTime?
+  checkedInAt   DateTime?
+  checkedOutAt  DateTime?
+  /// User ids of whoever checked the visitor in and out (null for kiosk and devices).
+  checkedInBy   String?
+  checkedOutBy  String?
+
+  /// Printed on the badge, e.g. "V-1042"; given at check-in.
+  badgeNumber   String?
+  /// Eight characters the visitor types or shows as a QR at the kiosk.
+  passCode      String    @unique
+  /// The unguessable part of the visitor's own pass page URL.
+  passToken     String    @unique
+  ndaAcceptedAt DateTime?
+  vehicleNumber String?
+  /// People with the visitor who are not registered separately.
+  guests        Int       @default(0)
+  /// Laptops or equipment declared at the gate.
+  carrying      String?
+
+  decidedAt    DateTime?
+  decidedBy    String?
+  denyReason   String?
+  cancelReason String?
+  /// The watchlist matched when this visit was created or checked in.
+  watchlistHit Boolean   @default(false)
+  createdBy    String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  events VmsEvent[]
+
+  @@index([tenantId, status, expectedAt])
+  @@index([tenantId, hostEmployeeId, expectedAt])
+  @@index([tenantId, locationId, status])
+  @@map("vms_visits")
+  @@index([hostEmployeeId])
+  @@index([locationId])
+  @@index([visitorId])
+}
+
+enum WatchlistAction {
+  /// Refuse check-in and alert security.
+  BLOCK
+  /// Allow, but alert security.
+  ALERT
+}
+
+model VisitorWatchlist {
+  id        String          @id @default(cuid())
+  tenantId  String
+  tenant    Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  fullName  String
+  phone     String?
+  email     String?
+  idLast4   String?
+  company   String?
+  reason    String
+  action    WatchlistAction @default(BLOCK)
+  active    Boolean         @default(true)
+  createdBy String?
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+
+  @@index([tenantId, active])
+  @@map("vms_watchlist")
+}
+
+enum VmsDeviceKind {
+  CAMERA
+  ACCESS_CONTROL
+  KIOSK
+  NVR
+  OTHER
+}
+
+/// A camera, door controller or kiosk allowed to report events. Events from
+/// a serial that isn't registered here are refused.
+model VmsDevice {
+  id                String        @id @default(cuid())
+  tenantId          String
+  tenant            Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  locationId        String?
+  location          Location?     @relation(fields: [locationId], references: [id], onDelete: SetNull)
+  name              String
+  kind              VmsDeviceKind @default(CAMERA)
+  serial            String
+  /// Where it looks: "Main gate", "Lobby", "Loading bay".
+  zone              String?
+  /// A recognised employee's face here counts as an attendance punch.
+  punchesAttendance Boolean       @default(false)
+  active            Boolean       @default(true)
+  lastSeenAt        DateTime?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  events VmsEvent[]
+
+  @@unique([tenantId, serial])
+  @@map("vms_devices")
+  @@index([locationId])
+}
+
+enum VmsEventKind {
+  /// A known face: an employee (employeeCode) or a visitor (passCode).
+  FACE_MATCH
+  FACE_UNKNOWN
+  WATCHLIST_MATCH
+  /// A number plate was read.
+  ANPR
+  /// A people count for the zone.
+  OCCUPANCY
+  TAILGATING
+  LOITERING
+  DOOR_FORCED
+  ENTRY
+  EXIT
+  OTHER
+}
+
+model VmsEvent {
+  id             String       @id @default(cuid())
+  tenantId       String
+  tenant         Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  deviceId       String?
+  device         VmsDevice?   @relation(fields: [deviceId], references: [id], onDelete: SetNull)
+  locationId     String?
+  kind           VmsEventKind
+  occurredAt     DateTime
+  visitId        String?
+  visit          Visit?       @relation(fields: [visitId], references: [id], onDelete: SetNull)
+  employeeId     String?
+  personName     String?
+  plate          String?
+  count          Int?
+  /// 0–1, as the device reported it.
+  confidence     Decimal?     @db.Decimal(4, 3)
+  snapshotUrl    String?
+  /// What the system did with it: "checked in V-1042", "attendance punch", "alerted security".
+  outcome        String?
+  /// The device's own id for the event, so a resend is not counted twice.
+  externalId     String?
+  acknowledgedAt DateTime?
+  acknowledgedBy String?
+  createdAt      DateTime     @default(now())
+
+  @@unique([tenantId, externalId])
+  @@index([tenantId, occurredAt])
+  @@index([tenantId, kind, acknowledgedAt])
+  @@map("vms_events")
+  @@index([deviceId])
+  @@index([visitId])
+}
+
+/// One per company: how visits work there.
+model VmsSettings {
+  id                   String   @id @default(cuid())
+  tenantId             String   @unique
+  tenant               Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  /// Shown to the visitor before check-in when requireNda is on.
+  ndaText              String?
+  requireNda           Boolean  @default(false)
+  requireIdProof       Boolean  @default(false)
+  /// A walk-in waits for the host to approve before entering.
+  walkInNeedsApproval  Boolean  @default(true)
+  defaultVisitMinutes  Int      @default(120)
+  /// Minutes past the expected end before a visit counts as an overstay.
+  overstayGraceMinutes Int      @default(30)
+  badgePrefix          String   @default("V")
+  nextBadgeNumber      Int      @default(1001)
+  /// The unguessable part of the lobby kiosk URL; null until enabled.
+  kioskToken           String?  @unique
+  /// Closed visits older than this are deleted (DPDP: keep no longer than needed).
+  retentionDays        Int      @default(365)
+  updatedAt            DateTime @updatedAt
+
+  @@map("vms_settings")
+}

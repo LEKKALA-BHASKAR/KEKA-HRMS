@@ -44,6 +44,7 @@ model ShiftRequest {
   @@index([tenantId, status])
   @@index([employeeId, fromDate])
   @@map("shift_requests")
+  @@index([shiftId])
 }
 
 /// Overtime the employee claims; approval creates or extends the month's OvertimeEntry.

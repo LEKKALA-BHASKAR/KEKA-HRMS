@@ -188,6 +188,7 @@ model PayGroupComponent {
   @@unique([payGroupId, componentId])
   @@index([payGroupId])
   @@map("pay_group_components")
+  @@index([componentId])
 }
 
 // ---------------------------------------------------------------------------
@@ -281,6 +282,7 @@ model SalaryStructureComponent {
   @@unique([structureId, componentId])
   @@index([structureId])
   @@map("salary_structure_components")
+  @@index([componentId])
 }
 
 // ---------------------------------------------------------------------------
@@ -332,6 +334,7 @@ model SalaryRevision {
 
   @@index([employeeId, effectiveFrom])
   @@map("salary_revisions")
+  @@index([structureId])
 }
 
 // ---------------------------------------------------------------------------
@@ -424,6 +427,7 @@ model PayrollRun {
   @@index([tenantId, year, month])
   @@index([payGroupId, status])
   @@map("payroll_runs")
+  @@index([baseRunId])
 }
 
 enum PayAction {
@@ -538,6 +542,7 @@ model PayslipLine {
 
   @@index([runEmployeeId])
   @@map("payslip_lines")
+  @@index([componentId])
 }
 
 enum PayslipStatus {

@@ -65,7 +65,10 @@ export async function readPendingSignIn(): Promise<PendingSignIn | null> {
   try {
     const { payload } = await jwtVerify(token, secret());
     if (payload.purpose !== "2fa") return null;
-    return { userId: String(payload.userId), tenantId: String(payload.tenantId), email: String(payload.email), challengeId: String(payload.challengeId) };
+    return {
+      userId: String(payload.userId), tenantId: String(payload.tenantId), email: String(payload.email), challengeId: String(payload.challengeId),
+      ...(typeof payload.next === "string" ? { next: payload.next } : {}),
+    };
   } catch {
     return null;
   }

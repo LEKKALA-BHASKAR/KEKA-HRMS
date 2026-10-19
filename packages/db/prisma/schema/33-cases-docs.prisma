@@ -66,6 +66,7 @@ model KbArticle {
   @@index([tenantId, status])
   @@index([tenantId, helpdeskCategoryId])
   @@map("kb_articles")
+  @@index([categoryId])
 }
 
 model KbArticleRevision {
@@ -83,6 +84,7 @@ model KbArticleRevision {
 
   @@unique([articleId, version])
   @@map("kb_article_revisions")
+  @@index([tenantId])
 }
 
 model KbArticleFeedback {
@@ -98,6 +100,7 @@ model KbArticleFeedback {
 
   @@unique([articleId, userId])
   @@map("kb_article_feedback")
+  @@index([tenantId])
 }
 
 /// An article linked to a ticket (suggested to the raiser, or sent by an agent).
@@ -114,6 +117,8 @@ model HelpdeskTicketArticle {
 
   @@unique([ticketId, articleId])
   @@map("helpdesk_ticket_articles")
+  @@index([articleId])
+  @@index([tenantId])
 }
 
 // ---------------------------------------------------------------------------
@@ -186,6 +191,7 @@ model HelpdeskTicketEscalation {
   @@index([tenantId, createdAt])
   @@index([ticketId])
   @@map("helpdesk_ticket_escalations")
+  @@index([ruleId])
 }
 
 /// Keyword rules applied when a ticket is raised: set priority and severity.
@@ -224,6 +230,7 @@ model HelpdeskTicketTask {
 
   @@index([ticketId])
   @@map("helpdesk_ticket_tasks")
+  @@index([tenantId])
 }
 
 /// An agent's template for logging a case: category, wording and a task checklist.
@@ -382,6 +389,7 @@ model ErCaseNote {
 
   @@index([caseId, createdAt])
   @@map("er_case_notes")
+  @@index([tenantId])
 }
 
 model ErInvestigation {
@@ -427,6 +435,7 @@ model ErInvestigationTask {
 
   @@index([investigationId])
   @@map("er_investigation_tasks")
+  @@index([tenantId])
 }
 
 model ErWitness {
@@ -445,6 +454,7 @@ model ErWitness {
 
   @@index([caseId])
   @@map("er_witnesses")
+  @@index([tenantId])
 }
 
 model ErEvidence {
@@ -464,6 +474,7 @@ model ErEvidence {
 
   @@index([caseId])
   @@map("er_evidence")
+  @@index([tenantId])
 }
 
 model ErHearing {
@@ -558,6 +569,7 @@ model ErAppeal {
   @@index([tenantId, status])
   @@index([caseId])
   @@map("er_appeals")
+  @@index([actionId])
 }
 
 // ---------------------------------------------------------------------------
@@ -735,6 +747,7 @@ model SignatureEvent {
 
   @@index([envelopeId, createdAt])
   @@map("signature_events")
+  @@index([tenantId])
 }
 
 // ---------------------------------------------------------------------------
@@ -824,6 +837,7 @@ model DocumentTemplateRevision {
 
   @@unique([templateId, version])
   @@map("document_template_revisions")
+  @@index([tenantId])
 }
 
 // ---------------------------------------------------------------------------
@@ -1013,4 +1027,5 @@ model AssetReconciliationLine {
 
   @@unique([reconciliationId, assetId])
   @@map("asset_reconciliation_lines")
+  @@index([tenantId])
 }

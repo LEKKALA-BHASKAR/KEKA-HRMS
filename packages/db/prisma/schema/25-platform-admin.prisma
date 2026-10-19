@@ -39,4 +39,5 @@ model PlatformAuditLog {
   @@index([tenantId])
   @@index([createdAt])
   @@map("platform_audit_logs")
+  @@index([adminId])
 }

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useForm } from "@/components/form";
 import { clockAction } from "@/app/actions/time";
 import { ClockCapture, GeoException, type ClockFence } from "../../../_time/clock-capture";
+import { OfflineSync, enqueuePunch, isOffline, readQueue } from "../../../_time/offline-punches";
 import s from "./parts.module.css";
 
 /** The current instant, ticking. Null until mounted so server and client agree. */
@@ -52,7 +53,22 @@ export function ClockPanel({
 }) {
   const now = useNow();
   const [state, formAction, pending] = useForm(clockAction);
-  const since = clockedInSince ? new Date(clockedInSince).getTime() : null;
+  // On the phone, punches tapped without signal wait in a queue; the next direction follows the queue.
+  const [queuedLast, setQueuedLast] = useState<"in" | "out" | null>(null);
+  const [offlineNote, setOfflineNote] = useState<string | null>(null);
+  useEffect(() => {
+    if (mode !== "mobile") return;
+    const sync = () => {
+      const q = readQueue();
+      setQueuedLast(q.length ? q[q.length - 1].direction : null);
+      if (!q.length) setOfflineNote(null); // sent: the server's record now shows it
+    };
+    sync();
+    window.addEventListener("boss:offline-punches-changed", sync);
+    return () => window.removeEventListener("boss:offline-punches-changed", sync);
+  }, [mode]);
+  const serverSince = clockedInSince ? new Date(clockedInSince).getTime() : null;
+  const since = queuedLast === "in" ? (serverSince ?? Date.now()) : queuedLast === "out" ? null : serverSince;
   const t = now ? local(now, tzOffset) : null;
   const worked = closedMinutes + (since && now ? Math.max(0, (now - since) / 60_000) : 0);
   const sinceL = since ? local(since, tzOffset) : null;
@@ -70,7 +86,21 @@ export function ClockPanel({
       </div>
 
       {allowed ? (
-        <form action={formAction} className={s.clockForm}>
+        <form action={formAction} className={s.clockForm} onSubmit={(e) => {
+          if (mode !== "mobile" || !isOffline()) return;
+          // No signal: keep the punch on the phone, with this moment and the location now.
+          e.preventDefault();
+          if (requireSelfie) { setOfflineNote("A punch with a selfie needs a connection. Try again when you have signal."); return; }
+          const f = new FormData(e.currentTarget);
+          const num = (k: string) => (f.get(k) ? Number(f.get(k)) : null);
+          const ok = enqueuePunch({
+            direction: since ? "out" : "in", capturedAt: Date.now(),
+            latitude: num("latitude"), longitude: num("longitude"), accuracy: num("accuracy"),
+            comment: f.get("comment") ? String(f.get("comment")) : null,
+          });
+          const at = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+          setOfflineNote(ok ? `No signal — saved on this phone at ${at}. It will be sent when you're back online.` : "Too many punches are waiting on this phone. Connect to send them first.");
+        }}>
           <input type="hidden" name="direction" value={since ? "out" : "in"} />
           {mode === "mobile" ? <input type="hidden" name="mode" value="mobile" /> : null}
           <ClockCapture locate={requireLocation} selfie={requireSelfie} fences={fences} maxAccuracyM={maxAccuracyM} />
@@ -94,6 +124,8 @@ export function ClockPanel({
             </div>
           ) : null}
           {!state.ok && state.data?.exceptionAllowed ? <GeoException key={state.message} direction={since ? "out" : "in"} /> : null}
+          {offlineNote ? <div className={s.clockMeta} role="status" style={{ color: "var(--warning)" }}>{offlineNote}</div> : null}
+          {mode === "mobile" ? <OfflineSync /> : null}
         </form>
       ) : (
         <div className={s.clockMeta}>Web clock-in is turned off for your attendance policy — use the biometric device or the mobile app.</div>

@@ -144,6 +144,7 @@ model SurveyResponse {
   @@index([surveyId])
   @@index([exitRecordId])
   @@map("survey_responses")
+  @@index([employeeId])
 }
 
 model SurveyAnswer {
@@ -249,6 +250,7 @@ model Course {
   @@unique([tenantId, title])
   @@index([tenantId, status])
   @@map("courses")
+  @@index([skillId])
 }
 
 model CourseLesson {
@@ -328,6 +330,7 @@ model LessonProgress {
 
   @@unique([enrolmentId, lessonId])
   @@map("lesson_progress")
+  @@index([lessonId])
 }
 
 // ---------------------------------------------------------------------------
@@ -386,6 +389,7 @@ model CareerStepSkill {
 
   @@unique([stepId, skillId])
   @@map("career_step_skills")
+  @@index([skillId])
 }
 
 /// The rung an employee is working towards.
@@ -406,6 +410,7 @@ model CareerAspiration {
   updatedAt  DateTime       @updatedAt
 
   @@map("career_aspirations")
+  @@index([stepId])
 }
 
 // Comp-off and leave encashment requests live in 21-time-requests.prisma

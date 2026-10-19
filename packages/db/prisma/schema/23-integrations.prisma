@@ -43,6 +43,7 @@ model AttendanceDevice {
   @@unique([tenantId, serialNumber])
   @@index([tenantId])
   @@map("attendance_devices")
+  @@index([locationId])
 }
 
 /// An HTTPS endpoint that receives signed event notifications.

@@ -380,6 +380,7 @@ model JourneyTemplateRevision {
 
   @@index([templateId])
   @@map("journey_template_revisions")
+  @@index([tenantId])
 }
 
 // ---------------------------------------------------------------------------

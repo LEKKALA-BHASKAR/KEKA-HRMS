@@ -21,14 +21,18 @@ function Message({ state }: { state: SignInState | PasswordState }) {
   return null;
 }
 
-export function VerifyForm({ email }: { email: string }) {
+export function VerifyForm({ email, app = false }: { email: string; app?: boolean }) {
   const [state, action, pending] = useActionState(verifySecondFactor, {} as SignInState);
   return (
-    <AuthLayout title="Check your email" subtitle={`We sent a six-digit code to ${email}. It expires in 10 minutes.`}>
+    <AuthLayout
+      title={app ? "Enter your app code" : "Check your email"}
+      subtitle={app ? "Open your authenticator app and enter the six-digit code for BOSS HR. Lost your phone? Use one of your recovery codes." : `We sent a six-digit code to ${email}. It expires in 10 minutes.`}
+    >
       <form action={action}>
         <div className={s.field}>
-          <label className={s.label} htmlFor="code">Code</label>
-          <input id="code" name="code" className={`${s.control} ${s.code}`} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required autoFocus
+          <label className={s.label} htmlFor="code">{app ? "Code or recovery code" : "Code"}</label>
+          <input id="code" name="code" className={`${s.control} ${s.code}`} inputMode={app ? "text" : "numeric"} autoComplete="one-time-code"
+            {...(app ? { maxLength: 11 } : { pattern: "[0-9]{6}", maxLength: 6 })} required autoFocus autoCapitalize="none" spellCheck={false}
             aria-invalid={state.error ? true : undefined} />
         </div>
         <Message state={state} />

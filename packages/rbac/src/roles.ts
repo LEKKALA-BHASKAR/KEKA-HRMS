@@ -1,8 +1,9 @@
 import { PERMISSIONS, ALL_PERMISSIONS, type Permission } from "./permissions";
 
 /**
- * The eleven built-in explicit roles, with the scopes documented in the
- * platform teardown. These are seeded per tenant and cannot be deleted.
+ * The built-in explicit roles: the eleven documented in the platform
+ * teardown, plus BOSS HR's Front Desk & Security for visitor management.
+ * These are seeded per tenant and cannot be deleted.
  *
  * Two absences are deliberate and match the source product: there is no
  * standalone "Finance" role — finance-adjacent access runs through Payroll
@@ -20,7 +21,8 @@ export type SystemRoleKey =
   | "EXPENSE_MANAGER"
   | "TRAVEL_DESK_MANAGER"
   | "HELP_DESK_MANAGER"
-  | "REQUISITION_MANAGER";
+  | "REQUISITION_MANAGER"
+  | "FRONT_DESK";
 
 export interface SystemRoleDefinition {
   key: SystemRoleKey;
@@ -80,6 +82,7 @@ export const SYSTEM_ROLES: SystemRoleDefinition[] = [
       P.AUDIT_LOG_VIEW, P.REPORT_VIEW, P.REPORT_BUILD,
       P.ATTRITION_RISK_VIEW,
       P.WORKFLOW_MANAGE, P.COMPLIANCE_VIEW, P.COMPLIANCE_MANAGE,
+      P.VISITOR_VIEW, P.VISITOR_MANAGE, P.VISITOR_SETTINGS,
     ],
   },
   {
@@ -229,6 +232,16 @@ export const SYSTEM_ROLES: SystemRoleDefinition[] = [
       P.REPORT_VIEW,
     ],
   },
+  {
+    key: "FRONT_DESK",
+    name: "Front Desk & Security",
+    description: "Reception and security: check visitors in and out, register walk-ins, watch device alerts and run the emergency roll-call.",
+    permissions: [
+      P.EMPLOYEE_VIEW,
+      P.VISITOR_INVITE, P.VISITOR_VIEW, P.VISITOR_MANAGE,
+      P.ANNOUNCEMENT_VIEW,
+    ],
+  },
 ];
 
 /**
@@ -341,6 +354,7 @@ export const SELF_PERMISSIONS: Permission[] = [
   P.SKILL_VIEW,
   P.TASK_VIEW,
   P.TIMESHEET_SUBMIT,
+  P.VISITOR_INVITE,
 ];
 
 export const SYSTEM_ROLE_BY_KEY = new Map(SYSTEM_ROLES.map((r) => [r.key, r]));

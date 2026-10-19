@@ -32,6 +32,7 @@ model EmployeeComponentOverride {
   @@index([tenantId])
   @@index([employeeId, effectiveFrom])
   @@map("employee_component_overrides")
+  @@index([componentId])
 }
 
 /// Tenant-wide payroll preferences that have no home on a pay group.
@@ -182,6 +183,8 @@ model LoanPolicyAssignment {
   @@index([tenantId])
   @@index([policyId])
   @@map("loan_policy_assignments")
+  @@index([employeeId])
+  @@index([payGroupId])
 }
 
 /// An increment scenario: a default % and per-department %s, priced against

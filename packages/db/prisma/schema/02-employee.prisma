@@ -289,6 +289,7 @@ model Employee {
   moneyAllowanceChangeRequest AllowanceChangeRequest[] @relation("AllowanceChangeFor")
 
   geoPunchAttempts GeoPunchAttempt[]
+  hostedVisits     Visit[] @relation("VisitHost")
 
   @@unique([tenantId, employeeNumber])
   @@index([tenantId, status])
@@ -297,6 +298,16 @@ model Employee {
   @@index([tenantId, payGroupId])
   @@index([reportingManagerId])
   @@map("employees")
+  @@index([bandId])
+  @@index([businessUnitId])
+  @@index([costCenterId])
+  @@index([departmentId])
+  @@index([legalEntityId])
+  @@index([locationId])
+  @@index([noticePeriodPolicyId])
+  @@index([payGradeId])
+  @@index([payGroupId])
+  @@index([workerTypeId])
 }
 
 enum AddressType {
@@ -459,6 +470,7 @@ model EmployeeJobRecord {
 
   @@index([employeeId, effectiveFrom])
   @@map("employee_job_records")
+  @@index([jobTitleId])
 }
 
 model EmployeeBankAccount {

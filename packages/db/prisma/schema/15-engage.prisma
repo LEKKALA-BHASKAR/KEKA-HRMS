@@ -112,6 +112,7 @@ model WallPost {
   @@index([authorId])
   @@index([wishForId, wishOccasion, wishYear])
   @@map("wall_posts")
+  @@index([departmentId])
 }
 
 model WallPollOption {

@@ -142,6 +142,7 @@ model EmployeeTimePolicy {
 
   @@index([employeeId, effectiveFrom])
   @@map("employee_time_policies")
+  @@index([attendancePolicyId])
 }
 
 enum AttendanceRequestType {
@@ -157,6 +158,8 @@ enum AttendanceRequestType {
   REMOTE_CLOCK_IN
   /// Punches made outside the geo-fence, held for approval with the employee's reason.
   GEOFENCE_EXCEPTION
+  /// Punches recorded on a phone without signal and sent later than the trusted window; held for approval.
+  OFFLINE_PUNCH
 }
 
 enum AttendanceRequestStatus {
@@ -251,4 +254,5 @@ model LeaveLedgerEntry {
   @@index([employeeId, leaveTypeId, yearStart])
   @@index([requestId])
   @@map("leave_ledger_entries")
+  @@index([tenantId])
 }

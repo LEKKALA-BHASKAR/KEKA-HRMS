@@ -9,5 +9,5 @@ export default async function VerifyPage() {
   if (!pending) redirect("/signin");
   // Show the address partly masked, as it would appear on a shared screen.
   const [local, domain] = pending.email.split("@");
-  return <VerifyForm email={`${local.slice(0, 2)}${"•".repeat(Math.max(1, local.length - 2))}@${domain}`} />;
+  return <VerifyForm email={`${local.slice(0, 2)}${"•".repeat(Math.max(1, local.length - 2))}@${domain}`} app={pending.challengeId === "totp"} />;
 }

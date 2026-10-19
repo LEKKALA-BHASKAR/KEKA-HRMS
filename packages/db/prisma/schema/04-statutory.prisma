@@ -118,6 +118,7 @@ model PtStateRegistrationLocation {
 
   @@unique([registrationId, locationId])
   @@map("pt_state_registration_locations")
+  @@index([locationId])
 }
 
 /// Slab table per state. Amount is the PT for gross within [fromAmount, toAmount].
@@ -191,6 +192,7 @@ model LwfStateRegistrationLocation {
 
   @@unique([registrationId, locationId])
   @@map("lwf_state_registration_locations")
+  @@index([locationId])
 }
 
 /// Contribution rule per state. Deduction months encode when the levy falls
@@ -496,4 +498,5 @@ model TdsChallan {
   @@index([tenantId])
   @@index([tenantId, year, month])
   @@map("tds_challans")
+  @@index([filingId])
 }

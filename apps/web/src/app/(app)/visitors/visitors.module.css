@@ -1,0 +1,82 @@
+/* Visitors (BOSS VMS) — front desk, visit detail, log and roll-call. */
+
+.tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+.tile { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+.tile strong { font-size: 26px; font-weight: 650; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.tile span { font-size: 13px; color: var(--text-muted); }
+.tile[data-tone="alert"] { border-color: color-mix(in srgb, var(--danger) 35%, var(--border)); background: color-mix(in srgb, var(--danger-bg) 55%, var(--surface)); }
+.tile[data-tone="alert"] strong { color: var(--danger); }
+.tile[data-tone="wait"] strong { color: var(--warning); }
+
+.passBar {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 16px 18px; border-radius: 14px;
+  background: linear-gradient(120deg, #fffaf3, var(--brand-50)); border: 1px solid var(--brand-100);
+}
+.passBar form { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; flex: 1; }
+.passBar .passInput { font-family: var(--font-mono, ui-monospace, monospace); font-size: 18px; letter-spacing: .12em; text-transform: uppercase; width: 190px; }
+.passBarTitle { font-weight: 650; font-size: 15px; }
+.passBarHint { font-size: 13px; color: var(--text-muted); }
+
+.columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 18px; align-items: start; }
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+.panelHead { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--border); }
+.panelHead h2 { margin: 0; font-size: 15px; font-weight: 650; display: flex; align-items: center; gap: 8px; }
+.count { font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 10px; background: var(--surface-sunken); color: var(--text-muted); }
+.list { list-style: none; margin: 0; padding: 0; }
+.item { display: flex; align-items: center; gap: 12px; padding: 12px 18px; border-top: 1px solid var(--border); }
+.item:first-child { border-top: 0; }
+.itemText { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.itemLine { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.itemTitle { font-weight: 600; font-size: 14.5px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+a.itemTitle:hover { color: var(--brand-700); }
+.itemMeta { font-size: 12.5px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.itemActions { display: flex; gap: 6px; align-items: center; flex: none; flex-wrap: wrap; justify-content: flex-end; }
+.empty { padding: 18px; color: var(--text-muted); font-size: 14px; }
+.flag { font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 7px; border-radius: 6px; background: var(--danger-bg); color: var(--danger); }
+.flagWarn { background: var(--warning-bg); color: var(--warning); }
+.inlineMsg { width: 100%; text-align: right; font-size: 12.5px; }
+.inlineMsg[data-ok="true"] { color: var(--success); }
+.inlineMsg[data-ok="false"] { color: var(--danger); }
+.miniFields { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.miniFields .input, .miniFields .select { height: 30px; padding: 3px 8px; font-size: 13px; }
+
+/* Visit detail */
+.detail { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 18px; align-items: start; }
+.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 22px; padding: 18px; }
+.facts dt { font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-subtle); }
+.facts dd { margin: 3px 0 0; font-size: 14.5px; }
+.pass { padding: 18px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.pass svg { width: 180px; height: 180px; }
+.code { font-family: var(--font-mono, ui-monospace, monospace); font-size: 22px; font-weight: 700; letter-spacing: .14em; }
+.timeline { list-style: none; margin: 0; padding: 6px 18px 16px; }
+.timeline li { position: relative; padding: 8px 0 8px 22px; font-size: 14px; }
+.timeline li::before { content: ""; position: absolute; left: 4px; top: 14px; width: 8px; height: 8px; border-radius: 50%; background: var(--brand-500); }
+.timeline li::after { content: ""; position: absolute; left: 7.5px; top: 24px; bottom: -6px; width: 1px; background: var(--border); }
+.timeline li:last-child::after { display: none; }
+.timeline time { display: block; font-size: 12.5px; color: var(--text-muted); }
+.actions { display: flex; flex-direction: column; gap: 10px; padding: 16px 18px; }
+
+/* Roll-call */
+.rollHead { display: flex; gap: 22px; flex-wrap: wrap; align-items: baseline; }
+.rollHead strong { font-size: 30px; font-weight: 700; }
+.roll { width: 100%; border-collapse: collapse; }
+.roll th, .roll td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--border); font-size: 14px; }
+.roll th { font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--text-subtle); }
+.roll .tick { width: 34px; }
+.roll .tick span { display: inline-block; width: 18px; height: 18px; border: 1.5px solid var(--border-strong); border-radius: 4px; }
+.kindChip { font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; padding: 2px 8px; border-radius: 6px; background: var(--brand-50); color: var(--brand-700); }
+.kindChip[data-kind="EMPLOYEE"] { background: var(--surface-sunken); color: var(--text-muted); }
+
+.code-block { background: var(--espresso-950); color: #f6e7d3; border-radius: 10px; padding: 14px 16px; font-size: 12.5px; overflow-x: auto; white-space: pre; font-family: var(--font-mono, ui-monospace, monospace); }
+
+@media (max-width: 1100px) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } .detail { grid-template-columns: 1fr; } }
+@media (max-width: 640px) {
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .item { flex-wrap: wrap; }
+  .itemActions { width: 100%; justify-content: flex-start; }
+  .facts { grid-template-columns: 1fr; }
+}
+@media print {
+  .noPrint { display: none !important; }
+  .roll th, .roll td { font-size: 12px; padding: 5px 8px; }
+}

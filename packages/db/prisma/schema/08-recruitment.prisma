@@ -95,6 +95,7 @@ model Requisition {
   @@index([tenantId, status])
   @@index([tenantId, approverUserId, status])
   @@map("requisitions")
+  @@index([replacingEmployeeId])
 }
 
 enum JobStatus {
@@ -220,6 +221,8 @@ model Job {
   @@index([tenantId, status])
   @@index([isPublished, publishedAt])
   @@map("jobs")
+  @@index([flowId])
+  @@index([requisitionId])
 }
 
 enum CandidateSource {
@@ -282,6 +285,7 @@ model Candidate {
   @@unique([tenantId, email])
   @@index([tenantId])
   @@map("candidates")
+  @@index([referredById])
 }
 
 enum ApplicationStatus {
@@ -340,6 +344,7 @@ model Application {
   @@index([tenantId, status])
   @@index([jobId, currentStageId])
   @@map("applications")
+  @@index([candidateId])
 }
 
 model ApplicationStageHistory {
