@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { useForm } from "@/components/form";
 import { clockAction } from "@/app/actions/time";
 import { ClockCapture, GeoException, type ClockFence } from "../../../_time/clock-capture";
-import { OfflineSync, enqueuePunch, isOffline, readQueue } from "../../../_time/offline-punches";
+import { OfflineOwner, OfflineSync, enqueuePunch, isOffline, readMine } from "../../../_time/offline-punches";
 import s from "./parts.module.css";
 
 /** The current instant, ticking. Null until mounted so server and client agree. */
@@ -56,17 +56,18 @@ export function ClockPanel({
   // On the phone, punches tapped without signal wait in a queue; the next direction follows the queue.
   const [queuedLast, setQueuedLast] = useState<"in" | "out" | null>(null);
   const [offlineNote, setOfflineNote] = useState<string | null>(null);
+  const userId = useContext(OfflineOwner);
   useEffect(() => {
     if (mode !== "mobile") return;
     const sync = () => {
-      const q = readQueue();
+      const q = readMine(userId);
       setQueuedLast(q.length ? q[q.length - 1].direction : null);
       if (!q.length) setOfflineNote(null); // sent: the server's record now shows it
     };
     sync();
     window.addEventListener("boss:offline-punches-changed", sync);
     return () => window.removeEventListener("boss:offline-punches-changed", sync);
-  }, [mode]);
+  }, [mode, userId]);
   const serverSince = clockedInSince ? new Date(clockedInSince).getTime() : null;
   const since = queuedLast === "in" ? (serverSince ?? Date.now()) : queuedLast === "out" ? null : serverSince;
   const t = now ? local(now, tzOffset) : null;
@@ -97,6 +98,7 @@ export function ClockPanel({
             direction: since ? "out" : "in", capturedAt: Date.now(),
             latitude: num("latitude"), longitude: num("longitude"), accuracy: num("accuracy"),
             comment: f.get("comment") ? String(f.get("comment")) : null,
+            userId,
           });
           const at = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
           setOfflineNote(ok ? `No signal — saved on this phone at ${at}. It will be sent when you're back online.` : "Too many punches are waiting on this phone. Connect to send them first.");

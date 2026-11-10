@@ -609,6 +609,8 @@ export interface OfflinePunch {
   longitude?: number | null;
   accuracy?: number | null;
   comment?: string | null;
+  /** Who was signed in on the phone when it was recorded; it is only ever sent as them. */
+  userId?: string | null;
 }
 
 /**
@@ -617,10 +619,13 @@ export interface OfflinePunch {
  * recorded location, duplicates) at the time it was recorded. Sent within
  * the trusted window it counts at once; later than that it waits for the
  * manager, because the phone's clock is not proof on its own. A punch
- * already recorded counts as delivered, so a resend is harmless.
+ * already recorded counts as delivered, so a resend is harmless. One
+ * recorded while somebody else was signed in on the phone is not taken:
+ * it stays on the phone for them.
  */
 export async function syncOfflinePunchAction(p: OfflinePunch): Promise<ActionState & { synced?: boolean }> {
   const viewer = await requireViewer();
+  if (p?.userId && p.userId !== viewer.user.id) return { ok: false, synced: false, message: "That punch was recorded for another account on this phone." };
   if (!viewer.employee) return { ok: false, synced: true, message: "No employee record linked to this login." };
   const now = Date.now();
   const at = Number(p?.capturedAt);

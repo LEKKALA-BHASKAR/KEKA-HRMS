@@ -293,6 +293,34 @@ Tests: `packages/services/test/geofence.test.ts` (31 unit tests of the rules) an
 export scoping, retention). `npm run db:seed` adds a workplace for each Acme office, a client site
 for Customer Success, and puts Shreya Banerjee and Suresh Babu on the geo-fenced policy.
 
+## The installed app: offline and push notifications
+
+Added to a phone's home screen, the web app now opens with no signal and can receive
+notifications, without a separate native app.
+
+- **Opens offline** — a small service worker (`apps/web/public/sw.js`) shows an offline page
+  when any page of the signed-in app is requested with no connection. The page knows who last
+  signed in on the phone and what their attendance policy asks for, and records a clock-in or
+  clock-out with the time and location. The punch is sent the next time the app is open
+  online, on whichever page, and checked as of the moment it was recorded. Nothing of the
+  app itself is stored on the phone, so nothing can go stale.
+- **Push notifications** — *Me › Preferences › Notifications on this device*. Whatever
+  reaches someone in the app (approvals, leave and attendance updates, payslips,
+  announcements) also arrives on their phone or browser, typically within a couple of
+  seconds, and tapping it opens the right page. Categories they muted stay muted. Messages
+  are encrypted to the device (RFC 8291) and signed by the server (VAPID, RFC 8292), with no
+  third-party service or library in between.
+- **Whose device** — a device belongs to one person at a time. Logging out forgets it;
+  someone else signing in on it drops the previous person's subscription; revoking a
+  person's sessions stops notifications to all their devices. An offline punch is only ever
+  sent as the person who recorded it.
+- **Off until configured** — `npm run push:keys >> .env` (see `docs/OPERATIONS.md`). The
+  visitor desk's notifications are not pushed.
+
+Tests: `packages/services/test/web-push.test.ts` (the RFC 8291 test vector, VAPID, the
+endpoint allow-list) and `scripts/smoke-push.ts` (subscribing and what is refused, what is
+pushed and when, delivery exactly once, revoked sessions, shared devices, offline punches).
+
 ## Known limitations
 
 - **Statutory reference tables need verification before go-live.** PT slabs, LWF rules and
@@ -309,6 +337,10 @@ for Customer Success, and puts Shreya Banerjee and Suresh Babu on the geo-fenced
   2027 brings attendance up to the day; outside that window the data ends on 25 Sep 2026.
 - **Not built from the Keka screens:** single sign-on (Google, Microsoft, mobile OTP) and real
   photos (avatars are initials).
+- **Offline is clock-in only.** With no connection the phone can record a punch and nothing
+  else; a punch that needs a selfie still needs signal. Punches wait until the app is next
+  opened online: the phone does not send them in the background.
+- **Push on iPhone needs the home-screen app** (iOS 16.4+); in Safari itself Apple offers none.
 - **Survey anonymity is an application guarantee.** Responses carry no name and are only
   shown in groups of the minimum size, but someone with direct database access and the
   insertion order could still try to correlate rows. Use a separate store if that matters.

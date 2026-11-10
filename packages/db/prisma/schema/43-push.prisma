@@ -1,0 +1,38 @@
+// ============================================================================
+//  Push notifications to phones and browsers (Web Push, RFC 8030).
+//  A device that turns notifications on registers a subscription with its
+//  browser's push service; the server keeps the address and the two keys it
+//  needs to encrypt a message only that browser can read. What is pushed is
+//  the person's own in-app notification, at the time in Notification.pushAt.
+// ============================================================================
+
+/// One browser or installed web app that asked for notifications. A person
+/// may have several (phone and laptop); a device belongs to one person at a
+/// time, so signing in as someone else on it moves or removes the row.
+model PushSubscription {
+  id         String    @id @default(cuid())
+  tenantId   String
+  tenant     Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  userId     String
+  /// The push service's URL for this device. Unguessable, and the only
+  /// place a message for it can be sent.
+  endpoint   String    @unique
+  /// The browser's public key and shared secret (base64url), as it gave them.
+  p256dh     String
+  auth       String
+  userAgent  String?
+  /// The person's User.sessionVersion when this device was last seen signed
+  /// in. Revoking their sessions (a password reset, "sign out everywhere",
+  /// a disabled login) bumps that number, and a device left behind on the
+  /// old one stops receiving anything.
+  sessionVersion Int   @default(0)
+  createdAt  DateTime  @default(now())
+  lastSentAt DateTime?
+  /// Consecutive sends the push service did not accept; reset on success.
+  failures   Int       @default(0)
+  lastError  String?
+
+  @@index([tenantId])
+  @@index([userId])
+  @@map("push_subscriptions")
+}

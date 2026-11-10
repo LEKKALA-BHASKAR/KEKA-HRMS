@@ -27,7 +27,7 @@ BOSS HR column from this repository; "tested" means an automated check exists.*
 | | Pay "why did it change" explanation | ❌ | ✅ | `services/explain.ts` |
 | **Experience** | Navigation | Icon rail + rows of up to 20+ tabs | Grouped sidebar, breadcrumbs, search for any page | `lib/nav.ts`, `components/shell.tsx` |
 | | Act from Home | Widgets | One-click approve, your requests, balances, pay, coming up | `app/(app)/page.tsx` |
-| | Phone experience | Native apps (4.7★) | Responsive web with a bottom bar and centre clock-in; add-to-home-screen web app (manifest) | 390 px screenshots |
+| | Phone experience | Native apps (4.7★) | Responsive web with a bottom bar and centre clock-in; add-to-home-screen web app that opens without signal and receives push notifications | 390 px screenshots, `smoke-push`, browser test |
 | | Search | People and actions | People, actions and every page ("Go to"), `/` or ⌘K | `search-palette.tsx` |
 | **AI** | Assistant | Keka Copilot (waitlist, R§A12) | Ask BOSS: live, works without a key, Hinglish, numbers checked | `smoke-assistant` |
 | | AI writing help (goals, job descriptions, helpdesk replies) | ✅ | ✅ when a key is configured | `lib/ai.ts` |
@@ -43,8 +43,9 @@ BOSS HR column from this repository; "tested" means an automated check exists.*
 
 ## Where KEKA is still ahead (be honest in sales)
 
-- **Native mobile apps** (4.7★, 15 languages). Ours is a responsive web app that can be added to the home
-  screen. It queues punches without signal, but cannot yet open from scratch while offline (no service worker).
+- **Native mobile apps** (4.7★, 15 languages, in the app stores). Ours is a responsive web app added to
+  the home screen. It opens without signal to record a punch and receives push notifications, but it is not
+  in the stores, is English only, and on iPhone gets notifications only once added to the home screen.
 - **Ecosystem:** a marketplace of 100+ integrations (claimed), Slack commands, an MCP server.
 - **Scale proof:** a large installed base and published case studies.
 - **US and GCC payroll.**

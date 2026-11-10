@@ -171,6 +171,12 @@ export function DecisionBar({ entity, requestId, canDecide, placeholder = "Add c
 }) {
   const router = useRouter();
   const [note, setNote] = useState("");
+  // Which button was pressed travels in a hidden field, not in the buttons'
+  // own name: React takes over the name of a button whose formAction is a
+  // function, so on a page loaded directly (a refresh, a bookmark, a tapped
+  // notification) "approve" would never reach the server.
+  const decision = useRef<HTMLInputElement>(null);
+  const choose = (value: "approve" | "reject") => { if (decision.current) decision.current.value = value; };
   const [decided, decide, deciding] = useActionState(decideTimeRequestAction, {} as ActionState);
   const [commented, comment, commenting] = useActionState(
     async (prev: ActionState, fd: FormData) => {
@@ -187,6 +193,7 @@ export function DecisionBar({ entity, requestId, canDecide, placeholder = "Add c
       <form className={s.decisionBar}>
         <input type="hidden" name="entity" value={entity} />
         <input type="hidden" name="requestId" value={requestId} />
+        <input type="hidden" name="decision" ref={decision} defaultValue="" />
         <input name="note" className={s.decisionInput} placeholder={placeholder} value={note} maxLength={1000}
           onChange={(e) => setNote(e.target.value)} aria-label={placeholder} />
         <button type="submit" formAction={comment} className={s.commentBtn} disabled={busy || !note.trim()} aria-label="Post comment" title="Post comment">
@@ -194,9 +201,9 @@ export function DecisionBar({ entity, requestId, canDecide, placeholder = "Add c
         </button>
         {canDecide ? (
           <>
-            <button type="submit" formAction={decide} name="decision" value="approve" className={`btn ${s.approve}`} disabled={busy}>Approve</button>
-            <button type="submit" formAction={decide} name="decision" value="reject" className={`btn ${s.reject}`} disabled={busy}
-              onClick={(e) => { if (!note.trim()) { e.preventDefault(); toast("Add a comment as the reason for rejecting.", "danger"); } }}>Reject</button>
+            <button type="submit" formAction={decide} className={`btn ${s.approve}`} disabled={busy} onClick={() => choose("approve")}>Approve</button>
+            <button type="submit" formAction={decide} className={`btn ${s.reject}`} disabled={busy}
+              onClick={(e) => { if (!note.trim()) { e.preventDefault(); toast("Add a comment as the reason for rejecting.", "danger"); return; } choose("reject"); }}>Reject</button>
           </>
         ) : null}
       </form>

@@ -91,6 +91,13 @@ log "Preparing the database and secrets"
 # auth secret clear of the start-up placeholder check.
 [ -f "$STATE_DIR/db_password" ] || openssl rand -hex 24 > "$STATE_DIR/db_password"
 [ -f "$STATE_DIR/auth_secret" ] || openssl rand -hex 48 > "$STATE_DIR/auth_secret"
+# Push notifications to phones: this server's own key pair, made once and kept
+# (a new pair would make every phone subscribe again). If it cannot be made the
+# install carries on, and the app simply offers no notifications to devices.
+if [ ! -s "$STATE_DIR/vapid_env" ]; then
+  node -e 'const e = require("crypto").createECDH("prime256v1"); e.generateKeys(); console.log("VAPID_PUBLIC_KEY=\"" + e.getPublicKey("base64url") + "\"\nVAPID_PRIVATE_KEY=\"" + e.getPrivateKey("base64url") + "\"");' \
+    > "$STATE_DIR/vapid_env" 2>/dev/null || rm -f "$STATE_DIR/vapid_env"
+fi
 chmod 600 "$STATE_DIR"/*
 DB_PASS="$(cat "$STATE_DIR/db_password")"
 
@@ -111,6 +118,7 @@ APP_BASE_DOMAIN="${DOMAIN}"
 STORAGE_DIR="${DATA_DIR}/storage"
 MAIL_DIR="${DATA_DIR}/mail"
 EOF
+if [ -s "$STATE_DIR/vapid_env" ]; then cat "$STATE_DIR/vapid_env" >> "$APP_DIR/.env"; fi
 chown "$APP_USER:$APP_USER" "$APP_DIR/.env"
 chmod 600 "$APP_DIR/.env"
 

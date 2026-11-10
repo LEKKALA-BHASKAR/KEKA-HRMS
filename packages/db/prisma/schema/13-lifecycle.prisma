@@ -347,10 +347,14 @@ model Notification {
   kind      String
   readAt    DateTime?
   createdAt DateTime  @default(now())
+  /// When to push this to the person's devices; null once it has been
+  /// handed to the push service, or when there is nothing to push.
+  pushAt    DateTime?
 
   @@index([userId, readAt])
   @@map("notifications")
   @@index([tenantId])
+  @@index([pushAt])
 }
 
 enum OutboxStatus {

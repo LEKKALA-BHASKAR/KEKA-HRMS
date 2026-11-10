@@ -80,7 +80,8 @@ KEKA's G2 average is about 2 months (R§D7). Ours:
 
 **Next (4–6 weeks):**
 1. SAML SSO and SCIM provisioning; let admins require the authenticator app (not just any second step) (R§A13).
-2. A service worker so the phone clock-in opens without signal (the offline punch queue itself shipped) (R§D5).
+2. ~~A service worker so the phone clock-in opens without signal~~ — shipped 10 Nov 2026, with push
+   notifications to phones and browsers (see `release-notes-2026-11-10.md`) (R§D5).
 3. A parallel-run reconciliation pack for payroll cutover (R§D7–8).
 4. Contractor man-days: VMS contractor visits feed contingent-workforce billing.
 5. Global toast notifications and consistent empty, loading and error states everywhere.

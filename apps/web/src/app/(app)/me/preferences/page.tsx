@@ -1,18 +1,20 @@
 import Link from "next/link";
 import { prisma } from "@keka/db";
-import { MUTABLE_NOTIFICATION_KINDS } from "@keka/services";
+import { MUTABLE_NOTIFICATION_KINDS, pushPublicKey } from "@keka/services";
 import { requireViewer } from "@/lib/context";
 import { managedTeam } from "@/lib/core-hr";
 import { PageHead, Card, Callout } from "@/components/ui";
 import { SpecForm, ActionButton } from "@/components/spec-form";
 import { savePreferencesAction, sendManagerDigestAction } from "@/app/actions/core2-people";
+import { PushToggle } from "./push-toggle";
 
 export const metadata = { title: "My preferences — BOSS-HR" };
 
 /**
  * How BOSS-HR talks to me and looks to me: which notifications arrive by
- * email or in the app, a team digest for managers, text size, contrast,
- * motion and link underlines, and how numbers are written.
+ * email or in the app, whether this phone or browser gets them as push
+ * notifications, a team digest for managers, text size, contrast, motion
+ * and link underlines, and how numbers are written.
  */
 export default async function PreferencesPage() {
   const viewer = await requireViewer();
@@ -37,6 +39,9 @@ export default async function PreferencesPage() {
           { name: "reducedMotion", label: "Reduce motion", kind: "checkbox", defaultChecked: pref?.reducedMotion ?? false },
           { name: "underlineLinks", label: "Underline links", kind: "checkbox", defaultChecked: pref?.underlineLinks ?? false },
         ]} />
+      </Card>
+      <Card title="Notifications on this device" description="Whatever reaches you in the app can also arrive on this phone or browser. Anything you mute above stays muted here.">
+        <PushToggle serverKey={pushPublicKey()} />
       </Card>
       {team.size ? (
         <Card title="Team digest" description={`A summary of what needs you across your ${team.size} people.`} action={<ActionButton action={sendManagerDigestAction} hidden={{}} label="Send me one now" />}>

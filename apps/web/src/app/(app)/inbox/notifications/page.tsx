@@ -90,6 +90,7 @@ export default async function NotificationsTab({ searchParams }: { searchParams:
             <span>Show</span>
             <Link href={hrefFor(view, { extra: { unread: null } })} aria-current={!unreadOnly ? "true" : undefined} scroll={false}>All</Link>
             <Link href={hrefFor(view, { extra: { unread: "1" } })} aria-current={unreadOnly ? "true" : undefined} scroll={false}>Unread</Link>
+            <Link href="/me/preferences" style={{ marginLeft: "auto" }} title="Get these as notifications on this phone or browser">Notify this device</Link>
           </>
         )} />
       {n ? (

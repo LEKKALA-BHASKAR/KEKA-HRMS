@@ -15,7 +15,7 @@ import {
 import { requireViewer } from "@/lib/context";
 import { hostSubdomain } from "@/lib/tenant-host";
 import { companyUrl } from "@/lib/tenant-host-shared";
-import { passwordAllowed, signInIpAllowed, verifyTotp, looksLikeRecoveryCode, hashRecoveryCode } from "@keka/services";
+import { passwordAllowed, signInIpAllowed, verifyTotp, looksLikeRecoveryCode, hashRecoveryCode, removeAllPushSubscriptions } from "@keka/services";
 import { open as openSecret } from "@/lib/secret-box";
 import { throttled } from "@/lib/throttle";
 
@@ -219,6 +219,8 @@ export async function signOut(): Promise<void> {
 export async function signOutEverywhere(): Promise<void> {
   const viewer = await requireViewer();
   await prisma.user.update({ where: { id: viewer.user.id }, data: { sessionVersion: { increment: 1 } } });
+  // Their phones and browsers stop receiving notifications too.
+  await removeAllPushSubscriptions(viewer.user.id);
   await destroySession();
   redirect("/signin");
 }

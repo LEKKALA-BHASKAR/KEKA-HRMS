@@ -4,6 +4,7 @@
  *
  *   tsx scripts/jobs.ts deliver-mail          every few minutes
  *   tsx scripts/jobs.ts deliver-webhooks      every minute or two; retries back off on their own
+ *   tsx scripts/jobs.ts deliver-push          sends push notifications that are due; every job run also ends with this, so the deliver-mail schedule already covers it
  *   tsx scripts/jobs.ts auto-clock-out        nightly (before process-attendance); closes punches left open past the shift's auto clock-out
  *   tsx scripts/jobs.ts process-attendance    nightly; re-evaluates the last 3 days
  *   tsx scripts/jobs.ts geo-retention         nightly; deletes geo-fence punch attempts (and their coordinates) past the policy's retention
@@ -57,6 +58,9 @@ async function record(name: string, job: Job): Promise<boolean> {
 }
 
 async function main() {
+  // Notifications raised by a job reach phones during the day only; one raised
+  // at night is held until seven the next morning (see daytimePushTime).
+  process.env.PUSH_MODE ??= "scheduled";
   const svc = await import("@keka/services");
   const { fileTransport } = await import("../apps/web/src/lib/mail");
   const [cmd, arg] = process.argv.slice(2);
@@ -65,6 +69,7 @@ async function main() {
   const jobs: Record<string, Job> = {
     "deliver-mail": async () => svc.deliverOutbox(fileTransport, { limit: 500 }),
     "deliver-webhooks": async () => svc.deliverWebhooks({ limit: 500 }),
+    "deliver-push": async () => svc.deliverPendingPush(),
     "auto-clock-out": async () => {
       let checked = 0, closed = 0;
       for (const t of tenants) { const s = await svc.runAutoClockOut(t.id); checked += s.checked; closed += s.closed; }
@@ -222,6 +227,11 @@ async function main() {
     console.error(`Usage: tsx scripts/jobs.ts <${[...Object.keys(jobs), "nightly"].join("|")}> [YYYY-MM]`);
     process.exitCode = 2;
     return;
+  }
+  // Whatever this run told people, and anything held overnight whose time has
+  // come, goes to their phones now. Does nothing when push is not configured.
+  if (cmd !== "deliver-push") {
+    await svc.deliverPendingPush().catch((err) => console.error(JSON.stringify({ level: "error", job: "deliver-push", ok: false, error: err instanceof Error ? err.message : String(err) })));
   }
   if (!ok) process.exitCode = 1;
 }
