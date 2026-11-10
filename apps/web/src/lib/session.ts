@@ -28,14 +28,23 @@ export interface SessionPayload {
   sv?: number;
 }
 
-export async function createSession(payload: SessionPayload, hours?: number): Promise<void> {
+/**
+ * The signed session token, without setting it anywhere. The web sets it as
+ * the cookie; the mobile app keeps it in the phone's keystore and sends it
+ * back as the same cookie, so both get identical expiry and revocation.
+ */
+export async function signSessionToken(payload: SessionPayload, hours?: number): Promise<{ token: string; maxAge: number }> {
   const maxAge = hours ? Math.round(hours * 3600) : MAX_AGE_SECONDS;
   const token = await new SignJWT({ ...payload })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime(`${maxAge}s`)
     .sign(secret());
+  return { token, maxAge };
+}
 
+export async function createSession(payload: SessionPayload, hours?: number): Promise<void> {
+  const { token, maxAge } = await signSessionToken(payload, hours);
   const store = await cookies();
   store.set(COOKIE_NAME, token, {
     httpOnly: true,
@@ -52,8 +61,13 @@ const PENDING_COOKIE = "keka_2fa";
 
 export interface PendingSignIn { userId: string; tenantId: string; email: string; challengeId: string; next?: string }
 
+/** Proof that the password step passed, good for ten minutes. */
+export async function signPendingToken(p: PendingSignIn): Promise<string> {
+  return new SignJWT({ ...p, purpose: "2fa" }).setProtectedHeader({ alg: "HS256" }).setIssuedAt().setExpirationTime("10m").sign(secret());
+}
+
 export async function setPendingSignIn(p: PendingSignIn): Promise<void> {
-  const token = await new SignJWT({ ...p, purpose: "2fa" }).setProtectedHeader({ alg: "HS256" }).setIssuedAt().setExpirationTime("10m").sign(secret());
+  const token = await signPendingToken(p);
   const store = await cookies();
   store.set(PENDING_COOKIE, token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/signin", maxAge: 600 });
 }
@@ -104,6 +118,7 @@ export async function destroySession(): Promise<void> {
 }
 
 export const SESSION_COOKIE_NAME = COOKIE_NAME;
+export const PENDING_COOKIE_NAME = PENDING_COOKIE;
 
 // --- A single sign-on round trip in flight ----------------------------------
 
