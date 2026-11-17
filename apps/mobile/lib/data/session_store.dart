@@ -60,6 +60,9 @@ class SessionStore {
   static const _kAppLock = 'boss.settings.appLock';
   static const _kConfirm = 'boss.settings.biometricConfirm';
   static const _kQueue = 'boss.offlinePunches';
+  static const _kAssistant = 'boss.assistant.enabled';
+  static const _kAssistantWake = 'boss.assistant.wakeByVoice';
+  static const _kAssistantSpeaks = 'boss.assistant.spokenReplies';
 
   Future<Session?> readSession() async {
     final prefs = await SharedPreferences.getInstance();
@@ -151,6 +154,28 @@ class SessionStore {
 
   Future<void> setBiometricConfirm(bool on) async =>
       (await SharedPreferences.getInstance()).setBool(_kConfirm, on);
+
+  // --- The AI assistant -----------------------------------------------------
+  // A choice about this phone, like the app lock: it stays when the person
+  // signs out, and it is off until someone turns it on.
+
+  Future<bool> assistantEnabled() async => (await SharedPreferences.getInstance()).getBool(_kAssistant) ?? false;
+
+  Future<void> setAssistantEnabled(bool on) async => (await SharedPreferences.getInstance()).setBool(_kAssistant, on);
+
+  /// Listening for the wake phrases while the app is open.
+  Future<bool> assistantWakeByVoice() async =>
+      (await SharedPreferences.getInstance()).getBool(_kAssistantWake) ?? false;
+
+  Future<void> setAssistantWakeByVoice(bool on) async =>
+      (await SharedPreferences.getInstance()).setBool(_kAssistantWake, on);
+
+  /// Reading answers aloud. On unless switched off.
+  Future<bool> assistantSpokenReplies() async =>
+      (await SharedPreferences.getInstance()).getBool(_kAssistantSpeaks) ?? true;
+
+  Future<void> setAssistantSpokenReplies(bool on) async =>
+      (await SharedPreferences.getInstance()).setBool(_kAssistantSpeaks, on);
 
   // --- Punches recorded without signal -------------------------------------
 

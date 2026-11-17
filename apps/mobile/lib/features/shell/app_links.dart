@@ -9,22 +9,9 @@ import '../pay/payslips_screen.dart';
 import '../portal/holidays_screen.dart';
 import '../portal/notifications_screen.dart';
 import '../shift/attendance_request_sheet.dart';
+import 'app_destination.dart';
 
-/// The places in the app something can send you to.
-enum AppDestination {
-  home,
-  shift,
-  assistant,
-  inbox,
-  portal,
-  leave,
-  applyLeave,
-  payslips,
-  holidays,
-  notifications,
-  requestWfh,
-  regularize,
-}
+export 'app_destination.dart';
 
 /// One way to move around the app, used by quick actions, cards and the
 /// links that Ask BOSS attaches to its answers.
