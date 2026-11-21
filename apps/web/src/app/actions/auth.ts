@@ -9,15 +9,15 @@ import {
   createSession, destroySession, readSession, setPendingSignIn, readPendingSignIn, clearPendingSignIn,
 } from "@/lib/session";
 import {
-  securityPolicy, ipLimited, emailLocked, logLogin, issueOtp, verifyOtp, needsSecondFactor,
-  passwordIssues, isRecentlyUsed, newPasswordFields, passwordExpired, findResetChallenge,
+  securityPolicy, ipLimited, logLogin, issueOtp, verifyOtp,
+  passwordIssues, isRecentlyUsed, newPasswordFields, findResetChallenge,
 } from "@/lib/auth-policy";
 import { requireViewer } from "@/lib/context";
 import { hostSubdomain } from "@/lib/tenant-host";
 import { companyUrl } from "@/lib/tenant-host-shared";
-import { passwordAllowed, signInIpAllowed, verifyTotp, looksLikeRecoveryCode, hashRecoveryCode, removeAllPushSubscriptions } from "@keka/services";
-import { open as openSecret } from "@/lib/secret-box";
-import { throttled } from "@/lib/throttle";
+import { removeAllPushSubscriptions } from "@keka/services";
+import { TOTP_CHALLENGE, verifyTotpSignIn } from "@/lib/totp-signin";
+import { checkPassword, recordSignIn, type SignInUser } from "@/lib/sign-in-flow";
 
 /**
  * Sign-in, second factor, password change and reset.
@@ -32,7 +32,6 @@ export interface SignInState {
   info?: string;
 }
 
-const GENERIC_ERROR = "That email and password combination is not recognised.";
 const DUMMY_HASH = "$2a$10$invalidinvalidinvalidinvalidinvalidinvalidinvalidinvalidin";
 
 async function client() {
@@ -43,18 +42,10 @@ async function client() {
   };
 }
 
-async function completeSignIn(user: { id: string; email: string; tenantId: string; sessionVersion: number; mustChangePassword: boolean; passwordChangedAt: Date | null; createdAt: Date }, next?: string) {
-  const policy = await securityPolicy(user.tenantId);
-  const expired = passwordExpired(user, policy);
-  await prisma.user.update({
-    where: { id: user.id },
-    data: { lastLoginAt: new Date(), failedLoginCount: 0, lockedUntil: null, ...(expired ? { mustChangePassword: true } : {}) },
-  });
-  await prisma.auditLog.create({
-    data: { tenantId: user.tenantId, module: "AUTH", action: "LOGIN", entityType: "User", entityId: user.id, actorId: user.id, actorLabel: user.email, summary: `${user.email} signed in` },
-  });
-  await createSession({ userId: user.id, tenantId: user.tenantId, email: user.email, sv: user.sessionVersion }, policy.sessionHours);
-  redirect(user.mustChangePassword || expired ? "/account/password?required=1" : next ?? "/");
+async function completeSignIn(user: SignInUser, next?: string) {
+  const { sessionHours, mustChangePassword } = await recordSignIn(user);
+  await createSession({ userId: user.id, tenantId: user.tenantId, email: user.email, sv: user.sessionVersion }, sessionHours);
+  redirect(mustChangePassword ? "/account/password?required=1" : next ?? "/");
 }
 
 export async function signIn(_prev: SignInState, formData: FormData): Promise<SignInState> {
@@ -65,113 +56,15 @@ export async function signIn(_prev: SignInState, formData: FormData): Promise<Si
   const next = safeNext(formData.get("next"));
   const { ip, userAgent } = await client();
 
-  if (!email || !password) return { error: "Enter both your email address and password." };
-
-  if (await ipLimited(ip)) {
-    await logLogin({ email, ip, userAgent, success: false, outcome: "RATE_LIMITED" });
-    return { error: "Too many sign-in attempts from your network. Wait a few minutes and try again." };
-  }
-
-  if (!subdomain) return { error: "Enter your company code." };
-  const tenant = await prisma.tenant.findUnique({ where: { subdomain } });
-  if (!tenant) {
-    await logLogin({ email, ip, userAgent, success: false, outcome: "BAD_CREDENTIALS" });
-    return { error: GENERIC_ERROR };
-  }
-  if (!tenant.isActive) {
-    await logLogin({ tenantId: tenant.id, email, ip, userAgent, success: false, outcome: "DISABLED" });
-    return { error: "This company's BOSS-HR account is suspended. Contact your administrator." };
-  }
-  const policy = await securityPolicy(tenant.id);
-
-  // The company's IP allowlist (Admin > Security), when enforced, applies before anything else is checked.
-  if (!(await signInIpAllowed(tenant.id, ip))) {
-    await logLogin({ tenantId: tenant.id, email, ip, userAgent, success: false, outcome: "IP_BLOCKED" });
-    return { error: "Your company only allows sign-in from approved networks. Connect from the office or VPN and try again." };
-  }
-
-  const lock = await emailLocked(tenant.id, email, policy);
-  if (lock.locked) {
-    await logLogin({ tenantId: tenant.id, email, ip, userAgent, success: false, outcome: "LOCKED" });
-    return { error: `Too many failed attempts. Try again in ${lock.minutesLeft} minute${lock.minutesLeft === 1 ? "" : "s"}, or reset your password.` };
-  }
-
-  const user = await prisma.user.findUnique({ where: { tenantId_email: { tenantId: tenant.id, email } } });
-  // Compare against a dummy hash when there is no user so timing reveals nothing.
-  const ok = await bcrypt.compare(password, user?.passwordHash ?? DUMMY_HASH);
-
-  if (!user || !ok) {
-    await logLogin({ tenantId: tenant.id, userId: user?.id, email, ip, userAgent, success: false, outcome: "BAD_CREDENTIALS" });
-    if (user) {
-      const failed = user.failedLoginCount + 1;
-      await prisma.user.update({
-        where: { id: user.id },
-        data: { failedLoginCount: failed, ...(failed >= policy.maxFailedAttempts ? { lockedUntil: new Date(Date.now() + policy.lockoutMinutes * 60_000) } : {}) },
-      });
-    }
-    return { error: GENERIC_ERROR };
-  }
-
-  if (user.loginDisabled || user.isDeactivated) {
-    await logLogin({ tenantId: tenant.id, userId: user.id, email, ip, userAgent, success: false, outcome: "DISABLED" });
-    return { error: user.loginDisabled ? "Login for this account has been disabled. Contact your administrator." : "This account is deactivated. Contact your administrator." };
-  }
-
-  // With SSO required, a correct password is not enough unless they manage authentication (the way back in if the IdP breaks).
-  if (!(await passwordAllowed(tenant.id, user.id))) {
-    await logLogin({ tenantId: tenant.id, userId: user.id, email, ip, userAgent, success: false, outcome: "SSO_REQUIRED" });
-    return { error: "Your company signs in with single sign-on. Use the sign-in button above." };
-  }
-
-  // Someone who set up an authenticator app always uses it — and it satisfies the company's second-step rule.
-  if (user.totpEnabledAt && user.totpSecret) {
-    await logLogin({ tenantId: tenant.id, userId: user.id, email, ip, userAgent, success: false, outcome: "TOTP_REQUIRED" });
-    await setPendingSignIn({ userId: user.id, tenantId: tenant.id, email, challengeId: TOTP_CHALLENGE, next });
+  // The checks themselves are shared with the mobile API (lib/sign-in-flow).
+  const step = await checkPassword({ subdomain, email, password, ip, userAgent });
+  if (!step.ok) return { error: step.error };
+  if (step.second) {
+    await setPendingSignIn({ userId: step.user.id, tenantId: step.user.tenantId, email, challengeId: step.second.challengeId, next });
     redirect("/signin/verify");
   }
-
-  if (await needsSecondFactor(user.id, policy)) {
-    const { challengeId, code } = await issueOtp(tenant.id, email, "TWO_FACTOR");
-    await prisma.emailOutbox.create({
-      data: {
-        tenantId: tenant.id, toAddress: email, subject: `${code} is your ${tenant.name} sign-in code`,
-        textBody: `Your sign-in code is ${code}. It expires in 10 minutes.\n\nIf you did not try to sign in, change your password now.`,
-        relatedType: "OtpChallenge", relatedId: challengeId,
-      },
-    });
-    await logLogin({ tenantId: tenant.id, userId: user.id, email, ip, userAgent, success: false, outcome: "OTP_SENT" });
-    await setPendingSignIn({ userId: user.id, tenantId: tenant.id, email, challengeId, next });
-    redirect("/signin/verify");
-  }
-
-  await logLogin({ tenantId: tenant.id, userId: user.id, email, ip, userAgent, success: true, outcome: "OK" });
-  await completeSignIn(user, next);
+  await completeSignIn(step.user, next);
   return {};
-}
-
-/** The pending sign-in waits for an authenticator-app code rather than an emailed one. */
-const TOTP_CHALLENGE = "totp";
-
-/** An authenticator-app code (or a single-use recovery code), never accepted twice. */
-async function verifyTotpSignIn(userId: string, code: string): Promise<{ ok: true } | { ok: false; reason: string }> {
-  if (throttled(`totp-signin|${userId}`, 6, 10 * 60_000)) return { ok: false, reason: "Too many attempts. Wait a few minutes and start again." };
-  const user = await prisma.user.findUnique({ where: { id: userId }, select: { totpSecret: true, totpEnabledAt: true, totpLastStep: true, totpRecoveryHashes: true } });
-  const secret = user?.totpEnabledAt && user.totpSecret ? openSecret(user.totpSecret) : null;
-  if (!user || !secret) return { ok: false, reason: "This account has no authenticator app. Start again." };
-  const res = verifyTotp(secret, code, { lastStep: user.totpLastStep });
-  if (res.ok) {
-    // Only a later step moves forward, so two tabs racing with one code cannot both win.
-    const moved = await prisma.user.updateMany({ where: { id: userId, OR: [{ totpLastStep: null }, { totpLastStep: { lt: res.step } }] }, data: { totpLastStep: res.step } });
-    return moved.count ? { ok: true } : { ok: false, reason: "That code was already used. Wait for the next one." };
-  }
-  if (looksLikeRecoveryCode(code)) {
-    const hash = hashRecoveryCode(code);
-    if (user.totpRecoveryHashes.includes(hash)) {
-      await prisma.user.update({ where: { id: userId }, data: { totpRecoveryHashes: user.totpRecoveryHashes.filter((h) => h !== hash) } });
-      return { ok: true };
-    }
-  }
-  return { ok: false, reason: "That code didn't match. Use the newest code in your authenticator app." };
 }
 
 export async function verifySecondFactor(_prev: SignInState, formData: FormData): Promise<SignInState> {
