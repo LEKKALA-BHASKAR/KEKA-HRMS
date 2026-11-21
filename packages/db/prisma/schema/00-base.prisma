@@ -632,6 +632,8 @@ model Tenant {
   vmsEvents                     VmsEvent[]
   vmsSettings                   VmsSettings?
 
+  pushSubscriptions             PushSubscription[]
+
   @@index([subdomain])
   @@map("tenants")
 }

@@ -10,6 +10,9 @@ import { Avatar } from "./avatar";
 import { Assistant } from "./assistant";
 import { Toaster } from "./toast";
 import { ThemePicker } from "./theme-picker";
+import { Pwa } from "./pwa";
+import { OfflineOwner } from "@/app/(app)/_time/offline-punches";
+import { forgetDevice } from "@/lib/push-client";
 import {
   IconHome, IconUser, IconInbox, IconTeam, IconDollarCircle, IconOrg, IconEngage, IconUsers, IconUserPlus,
   IconTarget, IconTimer, IconWallet, IconLedger, IconSettings, IconBell, IconMenu, IconAlarm, IconGraduationCap, IconChart,
@@ -62,7 +65,7 @@ export function activeLocation(sections: NavSection[], pathname: string, search:
   return best.score < 0 ? null : { section: sections[best.section], tab: sections[best.section].tabs[best.tab] };
 }
 
-export interface ShellUser { name: string; email: string; roles: string[]; title: string | null; employeeId: string | null; photoUrl: string | null }
+export interface ShellUser { id: string; name: string; email: string; roles: string[]; title: string | null; employeeId: string | null; photoUrl: string | null }
 export interface CreateAction { label: string; href: string; hint: string }
 
 /** Badge counts, fetched after the page is on screen: by section key, and by tab href. */
@@ -77,13 +80,15 @@ export interface NavBadgeCounts { sections: Record<string, number>; tabs: Record
  * Clicks highlight at once and pages are fetched on hover, so moving around
  * feels instant; badge counts arrive after the page, never holding it up.
  */
-export function AppShell({ sections, user, company, actions, creates, settingsHref, askSuggestions, theme, children }: {
+export function AppShell({ sections, user, company, actions, creates, settingsHref, askSuggestions, theme, pushKey, children }: {
   sections: NavSection[]; user: ShellUser; company: string; actions: QuickAction[];
   creates: CreateAction[];
   settingsHref: string | null;
   askSuggestions: string[];
   /** The viewer's saved theme value (null = the default). */
   theme: string | null;
+  /** The key browsers subscribe to push notifications with; null when the server has none. */
+  pushKey: string | null;
   children: ReactNode;
 }) {
   const pathname = usePathname();
@@ -184,7 +189,9 @@ export function AppShell({ sections, user, company, actions, creates, settingsHr
         {here && here.section.tabs.length > 1 ? (
           <TabBar key={here.section.key} section={here.section} active={here.tab} onGo={go} warm={warm} count={tabCount} />
         ) : null}
-        <main id="main" className="content" tabIndex={-1} aria-busy={!!pending}>{children}</main>
+        <main id="main" className="content" tabIndex={-1} aria-busy={!!pending}>
+          <OfflineOwner.Provider value={user.id}>{children}</OfflineOwner.Provider>
+        </main>
       </div>
 
       <nav className="b-mobilebar" aria-label="Quick">
@@ -201,6 +208,7 @@ export function AppShell({ sections, user, company, actions, creates, settingsHr
         </button>
       </nav>
       <Toaster />
+      <Pwa userId={user.id} pushKey={pushKey} />
     </div>
   );
 }
@@ -418,8 +426,9 @@ function AvatarMenu({ user }: { user: ShellUser }) {
             {user.employeeId ? <Link role="menuitem" href="/me/preferences" onClick={() => setOpen(false)}>Preferences</Link> : null}
             <Link role="menuitem" href="/me/security" onClick={() => setOpen(false)}>Sign-in &amp; security</Link>
             <Link role="menuitem" href="/account/password" onClick={() => setOpen(false)}>Change password</Link>
-            <form action={signOutEverywhere}><button role="menuitem" type="submit">Sign out of all devices</button></form>
-            <form action={signOut}><button role="menuitem" type="submit" className="danger">Log out</button></form>
+            {/* On the way out, this device stops getting the person's notifications and offline clock-in. */}
+            <form action={async () => { await forgetDevice(); await signOutEverywhere(); }}><button role="menuitem" type="submit">Sign out of all devices</button></form>
+            <form action={async () => { await forgetDevice(); await signOut(); }}><button role="menuitem" type="submit" className="danger">Log out</button></form>
           </div>
         </div>
       ) : null}

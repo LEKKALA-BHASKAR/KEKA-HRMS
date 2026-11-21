@@ -10,6 +10,7 @@ import type { FnfEffects } from "./fnf-math";
 import { planEmail } from "./core-hr-workflows-math";
 import { notificationAudience } from "./core2-math";
 import { notificationEvent, OFF_BY_DEFAULT } from "./notification-events";
+import { planPush, schedulePushDelivery } from "./push";
 
 /**
  * The employee lifecycle beyond the payroll month: journeys that follow from
@@ -53,7 +54,8 @@ export interface NotifyInput {
 /**
  * In-app notification, and optionally an email written to the outbox in the
  * same call. The outbox is delivered separately, so a mail failure never
- * undoes the change that caused it.
+ * undoes the change that caused it. The same goes for the push to a
+ * person's phone: the row is only stamped here and sent afterwards.
  */
 export async function notify(input: NotifyInput, tx: Prisma.TransactionClient = prisma): Promise<number> {
   const ids = [...new Set(input.userIds.filter((u): u is string => !!u))];
@@ -61,12 +63,16 @@ export async function notify(input: NotifyInput, tx: Prisma.TransactionClient = 
   // People may mute a category, in the app or by email (Me › Preferences).
   const prefs = await tx.userPreference.findMany({ where: { userId: { in: ids } }, select: { userId: true, inAppMuted: true, emailMuted: true, preferredChannel: true } });
   const audience = notificationAudience(input.kind, ids, prefs);
+  // Whoever has notifications turned on for a phone or browser also gets this as a push.
+  const push = await planPush(input.kind, audience.inApp, tx);
   if (audience.inApp.length) await tx.notification.createMany({
     data: audience.inApp.map((userId) => ({
       tenantId: input.tenantId, userId, kind: input.kind, title: input.title,
       body: input.body ?? null, link: input.link ?? null,
+      pushAt: push?.userIds.has(userId) ? push.at : null,
     })),
   });
+  if (push) schedulePushDelivery();
   if (input.email) {
     let addresses = await emailAddressesFor(input, ids, tx);
     if (audience.emailBlocked.size) {

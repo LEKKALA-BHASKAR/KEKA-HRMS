@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { prisma } from "@keka/db";
 import { PERMISSIONS } from "@keka/rbac";
-import { suggestions as askSuggestions, themeCss } from "@keka/services";
+import { suggestions as askSuggestions, themeCss, pushPublicKey } from "@keka/services";
 import { requireViewer, can } from "@/lib/context";
 import { AppShell } from "@/components/shell";
 import { buildNav, quickActions, createActions, settingsLink } from "@/lib/nav";
@@ -44,12 +44,13 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         creates={createActions(viewer)}
         settingsHref={settingsLink(viewer)}
         theme={theme}
+        pushKey={pushPublicKey()}
         askSuggestions={askSuggestions({
           employee: !!viewer.employee, manager: viewer.allReportIds.size > 0,
           desk: can(viewer, P.VISITOR_VIEW) || can(viewer, P.VISITOR_MANAGE), hr: can(viewer, P.EMPLOYEE_VIEW_ALL),
         })}
         user={{
-          name, email: viewer.user.email, roles: viewer.roleNames, title: viewer.employee?.jobTitleName ?? null,
+          id: viewer.user.id, name, email: viewer.user.email, roles: viewer.roleNames, title: viewer.employee?.jobTitleName ?? null,
           employeeId: viewer.employee?.id ?? null, photoUrl: viewer.employee?.photoUrl ?? null,
         }}
       >
