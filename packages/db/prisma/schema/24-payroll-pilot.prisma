@@ -102,6 +102,8 @@ model PaymentBatchItem {
   /// Bank reference (UTR) for a paid transfer.
   reference     String?
   failureReason String?
+  /// How the transfer was divided across the employee's accounts (pay splits), snapshot at batching.
+  allocations   Json?
   markedAt      DateTime?
   markedBy      String?
 

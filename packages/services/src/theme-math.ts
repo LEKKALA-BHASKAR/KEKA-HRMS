@@ -18,12 +18,44 @@ export interface ThemePreset {
   surface: SurfaceTone;
   /** A light rail with dark text. */
   lightRail?: boolean;
+  /** Exact values that win over the generated ones (the light and dark palettes are hand-tuned). */
+  vars?: Record<string, string>;
+  /** Dark backgrounds with light text. */
+  dark?: boolean;
 }
 
-export const DEFAULT_THEME = "espresso";
+export const DEFAULT_THEME = "classic";
 
 export const THEME_PRESETS: ThemePreset[] = [
-  { key: "espresso", label: "Espresso", accent: "#c68642", rail: "#2a1910", primary: "#3b2416", surface: "warm" },
+  {
+    key: "classic", label: "Light", accent: "#0968ca", rail: "#091d2c", primary: "#0968ca", surface: "cool",
+    vars: {
+      "--brand-50": "#e8f2fc", "--brand-100": "#d0e4f8", "--brand-200": "#a4cbf1", "--brand-300": "#6eabe8", "--brand-400": "#3a8cdb",
+      "--brand-500": "#0968ca", "--brand-600": "#0858b0", "--brand-700": "#074a94", "--brand-800": "#063c78", "--brand-900": "#052f5e",
+      "--espresso-800": "#0858b0", "--espresso-950": "#074a94",
+      "--bg": "#f3f5f8", "--surface": "#ffffff", "--surface-2": "#fafbfc", "--surface-sunken": "#f0f2f5", "--surface-hover": "#f4f7fa",
+      "--border": "#e1e6ec", "--border-strong": "#cbd3dc", "--text": "#1f2731", "--text-muted": "#5f6b78", "--text-subtle": "#8994a0",
+      "--neutral-bg": "#eef1f4", "--k-rail-hover": "#0f2639", "--k-rail-active": "#122e44", "--k-rail-accent": "#ffffff",
+    },
+  },
+  {
+    key: "dark", label: "Dark", accent: "#0968ca", rail: "#091d2c", primary: "#0968ca", surface: "cool", dark: true,
+    vars: {
+      "--brand-50": "#0f2a45", "--brand-100": "#133a5e", "--brand-200": "#1a4f7d", "--brand-300": "#3a8cdb", "--brand-400": "#4d9ae0",
+      "--brand-500": "#0968ca", "--brand-600": "#1f6fc0", "--brand-700": "#5aa6dd", "--brand-800": "#7fbbe6", "--brand-900": "#a9d1ef",
+      "--espresso-800": "#0858b0", "--espresso-950": "#074a94",
+      "--bg": "#0b151d", "--surface": "#091d2c", "--surface-2": "#0c2234", "--surface-sunken": "#0f2a40", "--surface-hover": "#11253f",
+      "--border": "#143752", "--border-strong": "#1d4a6c", "--text": "#e3e8ed", "--text-muted": "#97a1a9", "--text-subtle": "#6d7b88",
+      "--neutral-bg": "#12293d",
+      "--success": "#3fb37f", "--success-bg": "#10352a", "--warning": "#e0a03a", "--warning-bg": "#3a2b12",
+      "--danger": "#ef6b6b", "--danger-bg": "#3d1b20", "--info": "#5aa6dd", "--info-bg": "#0f2a45",
+      "--shadow-xs": "0 1px 2px rgba(0, 0, 0, .4)", "--shadow-sm": "0 1px 3px rgba(0, 0, 0, .45)",
+      "--shadow": "0 4px 12px rgba(0, 0, 0, .5)", "--shadow-lg": "0 12px 32px rgba(0, 0, 0, .55)",
+      "--k-rail-hover": "#0f2639", "--k-rail-active": "#122e44", "--k-rail-accent": "#ffffff",
+      "--tint-woff": "#2b3740", "--tint-hldy": "#263b30", "--tint-leave": "#262a4a", "--widget-plain": "#091d2c", "--widget-plain-ink": "#e3e8ed",
+    },
+  },
+  { key: "espresso", label: "BOSS Espresso", accent: "#c68642", rail: "#2a1910", primary: "#3b2416", surface: "warm" },
   { key: "ocean", label: "Ocean", accent: "#2f6fde", rail: "#0f2747", surface: "cool" },
   { key: "forest", label: "Forest", accent: "#1f8a5c", rail: "#0f2e23", surface: "neutral" },
   { key: "plum", label: "Plum", accent: "#8e4fc4", rail: "#2a1838", surface: "neutral" },
@@ -136,11 +168,18 @@ export function themeVariables(theme: ThemePreset): Record<string, string> {
     "--k-rail-text-active": railText,
     "--k-rail-accent": theme.lightRail ? ramp["--brand-600"] : mix(a, "#ffffff", 0.35),
     "--k-rail-border": theme.lightRail ? "#ecdfcd" : "transparent",
+    ...theme.vars,
   };
+}
+
+/** Whether a stored theme value is the dark one. */
+export function isDarkTheme(value: string | null | undefined): boolean {
+  return !!parseTheme(value).dark;
 }
 
 /** The `:root { … }` block for a stored theme value. */
 export function themeCss(value: string | null | undefined): string {
-  const vars = themeVariables(parseTheme(value));
-  return `:root{${Object.entries(vars).map(([k, v]) => `${k}:${v}`).join(";")}}`;
+  const theme = parseTheme(value);
+  const vars = themeVariables(theme);
+  return `:root{${Object.entries(vars).map(([k, v]) => `${k}:${v}`).join(";")}${theme.dark ? ";color-scheme:dark" : ""}}`;
 }

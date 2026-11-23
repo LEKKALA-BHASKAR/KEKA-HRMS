@@ -75,7 +75,7 @@ export async function saveAnnouncementAction(_prev: ActionState, f: FormData): P
     const merged = { ...((a.translations ?? {}) as Record<string, unknown>), ...translations };
     await prisma.announcement.update({ where: { id }, data: { ...data, audience: empty ? Prisma.DbNull : data.audience, translations: Object.keys(merged).length ? (merged as Prisma.InputJsonValue) : undefined, ...(a.status === "PUBLISHED" ? {} : { status: "DRAFT", approvalStatus: a.approvalStatus === "APPROVED" ? null : a.approvalStatus }) } });
     await writeAudit(viewer, { module: "EMPLOYEE", action: "UPDATE", entityType: "Announcement", entityId: id, summary: `Edited announcement "${title}"`, oldValue: { title: a.title, body: a.body.slice(0, 500), audience: a.audience }, newValue: { title, body: body.slice(0, 500), audience } });
-    if (a.status === "PUBLISHED") return done([A, "/", "/wall"], "Saved. The published announcement is updated.");
+    if (a.status === "PUBLISHED") return done([A, "/"], "Saved. The published announcement is updated.");
   } else {
     const created = await prisma.announcement.create({ data: { ...data, tenantId: viewer.tenantId, status: "DRAFT", translations: Object.keys(translations).length ? translations : undefined, createdBy: viewer.employee?.id ?? null } });
     annId = created.id;
@@ -100,7 +100,7 @@ async function publishOrSubmit(viewer: Viewer, id: string): Promise<ActionState>
   }
   const outcome = await releaseAnnouncement(viewer.tenantId, a.id, viewer.user.id);
   if (!outcome) return { ok: false, message: "Only a draft or scheduled announcement can be published." };
-  return done([A, "/", "/wall"], outcome === "SCHEDULED" ? "Scheduled." : a.isEmergency ? "Emergency broadcast sent to everyone." : "Published.");
+  return done([A, "/"], outcome === "SCHEDULED" ? "Scheduled." : a.isEmergency ? "Emergency broadcast sent to everyone." : "Published.");
 }
 
 export async function announcementOpAction(_prev: ActionState, f: FormData): Promise<ActionState> {
@@ -118,7 +118,7 @@ export async function announcementOpAction(_prev: ActionState, f: FormData): Pro
     if (op === "unarchive" && a.status !== "ARCHIVED") return { ok: false, message: "It is not archived." };
     await prisma.announcement.update({ where: { id: a.id }, data: { status: op === "archive" ? "ARCHIVED" : "PUBLISHED", ...(op === "unarchive" && a.expiresAt && a.expiresAt < new Date() ? { expiresAt: null } : {}) } });
     await writeAudit(viewer, { module: "EMPLOYEE", action: "UPDATE", entityType: "Announcement", entityId: a.id, summary: `${op === "archive" ? "Archived" : "Restored"} "${a.title}"` });
-    return done([A, "/", "/wall"], op === "archive" ? "Archived." : "Restored and live again.");
+    return done([A, "/"], op === "archive" ? "Archived." : "Restored and live again.");
   }
   if (op === "unschedule") {
     if (a.status !== "SCHEDULED") return { ok: false, message: "It is not scheduled." };
@@ -146,7 +146,7 @@ export async function acknowledgeAnnouncementAction(_prev: ActionState, f: FormD
     create: { announcementId: a.id, employeeId: viewer.employee.id, acknowledgedAt: new Date() },
     update: { acknowledgedAt: new Date() },
   });
-  return done([A, "/", "/wall"], "Acknowledged.");
+  return done([A, "/"], "Acknowledged.");
 }
 
 // ---------------------------------------------------------------------------
@@ -319,7 +319,7 @@ export async function decideReportAction(_prev: ActionState, f: FormData): Promi
   // Every open report on the same post is settled together.
   await prisma.contentReport.updateMany({ where: { tenantId: viewer.tenantId, targetType: r.targetType, targetId: r.targetId, status: "OPEN" }, data: { status: remove ? "REMOVED" : "DISMISSED", decidedBy: viewer.user.id, decidedAt: new Date() } });
   await writeAudit(viewer, { module: "EMPLOYEE", action: remove ? "DELETE" : "UPDATE", entityType: r.targetType === "WALL_POST" ? "WallPost" : "CommunityPost", entityId: r.targetId, summary: `Moderation: ${remove ? "removed" : "kept"} a reported post (${r.reason})` });
-  return done([C, "/", "/wall"], remove ? "Removed." : "Dismissed; the post stays.");
+  return done([C, "/"], remove ? "Removed." : "Dismissed; the post stays.");
 }
 
 // ---------------------------------------------------------------------------

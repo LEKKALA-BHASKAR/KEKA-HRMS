@@ -58,13 +58,13 @@ export default async function TeamSummaryPage({ searchParams }: { searchParams: 
       <ListModal id="pop-notin" title={`Not in yet today (${notIn.length})`} members={notIn} meta={(m) => m.jobTitleName ?? ""} />
 
       <div className={s.stats}>
-        <StatCard label="Employees On Time today" accent="#1f8a70" id="pop-ontime" members={onTime}
+        <StatCard label="Employees On Time today" accent="#36b8c9" id="pop-ontime" members={onTime}
           meta={(m) => `In at ${at(t(m).firstIn!)}`} />
         <StatCard label="Late Arrivals today" accent="#e5484d" id="pop-late" members={late}
           meta={(m) => `In at ${at(t(m).firstIn!)} · ${t(m).lateBy} min after shift start`} />
         <StatCard label="Work from Home / On Duty today" accent="#f0a020" id="pop-remote" members={remote}
           meta={(m) => (t(m).remote === "ON_DUTY" ? "On duty" : "Work from home")} />
-        <StatCard label="Remote Clock-ins today" accent="#5562a8" id="pop-remotein" members={remoteIn}
+        <StatCard label="Remote Clock-ins today" accent="#8a63d2" id="pop-remotein" members={remoteIn}
           meta={(m) => { const r = t(m).remoteClockIn!; return `${r.source === "MOBILE" ? "Mobile app" : "Web"} · ${at(r.at)}`; }} />
       </div>
 

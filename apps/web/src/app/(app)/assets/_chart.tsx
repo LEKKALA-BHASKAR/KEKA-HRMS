@@ -11,7 +11,7 @@ import s from "./assets.module.css";
  */
 
 export const CONDITION_COLOUR: Record<string, string> = {
-  NEW: "#1f8a70", GOOD: "#b8732f", FAIR: "#b38a14", POOR: "#d0643c", DAMAGED: "#6c4fa3", UNUSABLE: "#b5482a",
+  NEW: "#0f766e", GOOD: "#3b66f6", FAIR: "#f2c744", POOR: "#f0a35e", DAMAGED: "#8b5cf6", UNUSABLE: "#ef6f6f",
 };
 
 function niceMax(v: number): number {

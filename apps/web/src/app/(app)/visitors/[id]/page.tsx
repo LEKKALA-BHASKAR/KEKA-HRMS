@@ -81,7 +81,7 @@ export default async function VisitPage({ params, searchParams }: { params: Prom
             <section className={s.panel} aria-label="Pass">
               <header className={s.panelHead}><h2>Pass</h2></header>
               <div className={s.pass}>
-                <span dangerouslySetInnerHTML={{ __html: qrSvg(`${PASS_QR_PREFIX}${v.passCode}`, { color: "#2a1910" }) }} />
+                <span dangerouslySetInnerHTML={{ __html: qrSvg(`${PASS_QR_PREFIX}${v.passCode}`, { color: "#10131a" }) }} />
                 <span className={s.code}>{formatPassCode(v.passCode)}</span>
                 <span className="text-sm muted">The visitor shows this at reception or types it at the lobby kiosk.</span>
                 <a className="btn sm" href={passUrl(viewer, v.passToken)} target="_blank" rel="noreferrer">Open the visitor&apos;s pass page</a>

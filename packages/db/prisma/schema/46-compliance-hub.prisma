@@ -1,0 +1,33 @@
+// ============================================================================
+//  Compliance Hub (Gusto Compliance Hub, ADP Compliance on Demand) for Indian
+//  employers: which labour laws apply as headcount grows, the statutory
+//  calendar, and final-settlement deadlines. Most findings are worked out
+//  from live data each time; these tables only hold what HR confirms by hand
+//  (e.g. "Internal Committee constituted") and which alerts were already sent.
+// ============================================================================
+
+model ComplianceHubConfirmation {
+  id            String   @id @default(cuid())
+  tenantId      String
+  tenant        Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  /// The finding it settles, e.g. "POSH_IC:<locationId>" or "DUE:PT-KA-2026-10".
+  key           String
+  note          String
+  confirmedById String?
+  confirmedAt   DateTime @default(now())
+
+  @@unique([tenantId, key])
+  @@map("compliance_hub_confirmations")
+}
+
+model ComplianceHubNotice {
+  id         String   @id @default(cuid())
+  tenantId   String
+  tenant     Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  key        String
+  severity   String
+  notifiedAt DateTime @default(now())
+
+  @@unique([tenantId, key, severity])
+  @@map("compliance_hub_notices")
+}

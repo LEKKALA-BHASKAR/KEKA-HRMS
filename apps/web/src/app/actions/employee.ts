@@ -4,7 +4,7 @@ import bcrypt from "bcryptjs";
 import { prisma, type Prisma } from "@keka/db";
 import { PERMISSIONS, canAccessEmployee } from "@keka/rbac";
 import { selectStructureForCtc } from "@keka/payroll";
-import { startJourney, recomputeProfileCompletion, enrolInMandatoryCourses, startProbation, requestMandatoryDocuments, emitEvent, openApproval, applySalaryRevision, requestJobChange, jobChangeLabel, jobChangeDue, beyondPlanWarning, employeeOnHold, fireLetterTriggers, lifecycleDependencyIssues, dependentRelationIssue, matchTransferRule, transferRuleIssues } from "@keka/services";
+import { startJourney, recomputeProfileCompletion, enrolInMandatoryCourses, startProbation, requestMandatoryDocuments, emitEvent, openApproval, applySalaryRevision, requestJobChange, jobChangeLabel, jobChangeDue, beyondPlanWarning, employeeOnHold, fireLetterTriggers, lifecycleDependencyIssues, dependentRelationIssue, matchTransferRule, transferRuleIssues, rerouteFailedPayments } from "@keka/services";
 import { requireAuth, requireViewer } from "@/lib/context";
 import { foreignReference } from "@/lib/ownership";
 import {
@@ -791,6 +791,8 @@ export async function saveEmployeeBank(_prev: ActionState, formData: FormData): 
       module: "FINANCE", action: "UPDATE", entityType: "EmployeeBankAccount", entityId: employeeId,
       summary: `Added a bank account for an employee (${rest.bankName})`,
     });
+    // Salary that bounced from the old account goes again, to the new one.
+    if (isPrimary) await rerouteFailedPayments(viewer.tenantId, employeeId, viewer.user.id);
     return done([`/employees/${employeeId}`], `Added ${rest.bankName}.`);
   } catch (err) {
     return toErrorState(err, parsed.data as never);

@@ -24,12 +24,12 @@ const SCOPE_LABEL: Record<GoalScope, string> = { team: "My Team Goals", mine: "M
 const SCOPE_ICON: Record<GoalScope, typeof IconUser> = { team: IconUsers, mine: IconUser, department: IconUsers, company: IconBuilding };
 
 export const BUCKETS: Array<{ key: GoalBucket; label: string; colour: string }> = [
-  { key: "NOT_STARTED", label: "Not started", colour: "#8a7360" },
+  { key: "NOT_STARTED", label: "Not started", colour: "#8891a3" },
   { key: "AT_RISK", label: "At risk", colour: "#e5484d" },
   { key: "NEEDS_ATTENTION", label: "Needs attention", colour: "#f5b83d" },
   { key: "ON_TRACK", label: "On track", colour: "#46a758" },
-  { key: "CLOSED", label: "Closed", colour: "#6c4fa3" },
-  { key: "DRAFT", label: "Draft", colour: "#cfbba3" },
+  { key: "CLOSED", label: "Closed", colour: "#3b82f6" },
+  { key: "DRAFT", label: "Draft", colour: "#c4c9d4" },
 ];
 const BUCKET = new Map(BUCKETS.map((b) => [b.key, b]));
 const LEVEL_LABEL: Record<string, string> = { INDIVIDUAL: "Individual", TEAM: "Team", DEPARTMENT: "Department", COMPANY: "Company" };
@@ -307,9 +307,9 @@ function Spark({ series }: { series: number[] }) {
   const actual = series.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(" ");
   return (
     <svg className={s.spark} viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" role="img" aria-label={`Average progress over time, now ${series[series.length - 1] ?? 0}%`}>
-      <line x1={x(0)} y1={y(0)} x2={x(series.length - 1)} y2={y(100)} stroke="#8a7360" strokeWidth="1.3" strokeDasharray="5 4" />
-      <path d={actual} fill="none" stroke="#b8732f" strokeWidth="2.2" strokeLinejoin="round" />
-      <text x={pad} y={h - 1} fontSize="9" fill="#8a7360">0</text>
+      <line x1={x(0)} y1={y(0)} x2={x(series.length - 1)} y2={y(100)} stroke="#8891a3" strokeWidth="1.3" strokeDasharray="5 4" />
+      <path d={actual} fill="none" stroke="#7c6fe0" strokeWidth="2.2" strokeLinejoin="round" />
+      <text x={pad} y={h - 1} fontSize="9" fill="#8891a3">0</text>
     </svg>
   );
 }

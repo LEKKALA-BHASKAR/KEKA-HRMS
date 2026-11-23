@@ -35,7 +35,7 @@ export default async function CareerSiteSettingsPage() {
           <div className={s.listHead}><span className={s.listTitle}>Branding</span></div>
           <div style={{ padding: 18 }}>
             <CareerSiteForm v={{
-              headline: site?.headline ?? "", about: site?.about ?? "", primaryColor: site?.primaryColor ?? "#3b2416", accentColor: site?.accentColor ?? "#935a2a",
+              headline: site?.headline ?? "", about: site?.about ?? "", primaryColor: site?.primaryColor ?? "#1e2d8a", accentColor: site?.accentColor ?? "#2547eb",
               embedEnabled: site?.embedEnabled ?? true, collectEeo: site?.collectEeo ?? false, hasLogo: !!site?.logoFileId, hasBanner: !!site?.bannerFileId,
             }} />
           </div>

@@ -17,19 +17,23 @@ describe("themes", () => {
   for (const key of all) {
     test(`${key}: buttons, links and the rail stay readable`, () => {
       const v = themeVariables(parseTheme(key));
+      const card = v["--surface"] ?? "#ffffff";
       assert.ok(contrast(v["--primary"], "#ffffff") >= 4.5, `primary ${v["--primary"]}`);
-      assert.ok(contrast(v["--brand-700"], "#ffffff") >= 4.5, `brand-700 ${v["--brand-700"]}`);
+      assert.ok(contrast(v["--brand-700"], card) >= 4.5, `links ${v["--brand-700"]} on ${card}`);
       assert.ok(contrast(v["--brand-600"], "#ffffff") >= 4.5, `brand-600 ${v["--brand-600"]}`);
       assert.ok(contrast(v["--text"], v["--bg"]) >= 7, "body text");
-      assert.ok(contrast(v["--text-muted"], "#ffffff") >= 4.5, "muted text on cards");
+      assert.ok(contrast(v["--text-muted"], card) >= 4.5, "muted text on cards");
       const railText = v["--k-rail-text-active"];
       assert.ok(contrast(railText, v["--k-rail"]) >= 4.5, `rail text ${railText} on ${v["--k-rail"]}`);
     });
   }
-  test("the default is the BOSS HR espresso theme", () => {
+  test("the default is the light blue theme, and dark is available", () => {
     assert.equal(parseTheme(null).key, DEFAULT_THEME);
     assert.equal(parseTheme("nonsense").key, DEFAULT_THEME);
-    assert.equal(themeVariables(parseTheme(null))["--primary"], "#3b2416");
+    assert.equal(themeVariables(parseTheme(null))["--primary"], "#0968ca");
+    assert.equal(parseTheme("dark").dark, true);
+    assert.ok(themeCss("dark").includes("color-scheme:dark"));
+    assert.equal(themeVariables(parseTheme("espresso"))["--primary"], "#3b2416");
   });
   test("a custom colour picks background tones to suit it", () => {
     assert.equal(parseTheme("custom:#1a73e8").surface, "cool");

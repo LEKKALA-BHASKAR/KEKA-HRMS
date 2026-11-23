@@ -568,3 +568,45 @@ export async function compPlanSummary(tenantId: string, planId: string) {
   const budget = (payroll * Number(p.budgetPct)) / 100;
   return { lines: items.length, eligible: live.length, payroll: r2(payroll), cost: r2(cost), budget: r2(budget), costPct: payroll ? r2((cost / payroll) * 100) : 0, overBudget: cost > budget + 0.5, avgPct: live.length ? r2(live.reduce((s, i) => s + Number(i.totalPct), 0) / live.length) : 0, exceptionsPending: items.filter((i) => i.exceptionStatus === "PENDING").length };
 }
+
+// ---------------------------------------------------------------------------
+//  Closing pay gaps within a budget
+// ---------------------------------------------------------------------------
+
+/** Each pay-equity cohort's people with their current CTC (as the analysis counts them). */
+async function equityCohortPeople(tenantId: string) {
+  const cohorts = await prisma.payEquityCohort.findMany({ where: { tenantId }, orderBy: { name: "asc" } });
+  const titles = new Map((await prisma.jobTitle.findMany({ where: { tenantId, id: { in: cohorts.map((c) => c.designationId).filter((x): x is string => !!x) } }, select: { id: true, name: true } })).map((j) => [j.id, j.name]));
+  const out: Array<{ cohortId: string; name: string; people: Array<{ id: string; gender: string | null; ctc: number }> }> = [];
+  for (const c of cohorts) {
+    const where: Prisma.EmployeeWhereInput = { ...(c.departmentId ? { departmentId: c.departmentId } : {}), ...(c.bandId ? { bandId: c.bandId } : {}), ...(c.payGradeId ? { payGradeId: c.payGradeId } : {}), ...(c.designationId ? { jobTitleName: titles.get(c.designationId) ?? "__none__" } : {}), ...(c.locationId ? { locationId: c.locationId } : {}) };
+    const emps = await prisma.employee.findMany({ where: { tenantId, status: { notIn: ["EXITED", "PREBOARDING"] }, ...where }, select: { id: true, gender: true, salaryRevisions: { where: { status: "APPLIED" }, orderBy: { effectiveFrom: "desc" }, take: 1, select: { annualCtc: true } } } });
+    out.push({ cohortId: c.id, name: c.name, people: emps.map((e) => ({ id: e.id, gender: e.gender as string | null, ctc: Number(e.salaryRevisions[0]?.annualCtc ?? 0) })).filter((p) => p.ctc > 0) });
+  }
+  return out;
+}
+
+export async function payEquityPlan(tenantId: string, budget: number) {
+  const { planEquityRaises } = await import("./pay-equity-plan");
+  return planEquityRaises(await equityCohortPeople(tenantId), budget);
+}
+
+/**
+ * Turn a budget plan into draft salary revisions (one per person, the
+ * biggest raise when someone sits in two cohorts), for the normal revision
+ * approval. Nothing is applied here.
+ */
+export async function createEquityRevisions(input: { tenantId: string; budget: number; effectiveFrom: Date; actorUserId: string }): Promise<R & { created?: number }> {
+  if (!(input.budget > 0)) return { ok: false, message: "Enter a budget above zero." };
+  const plan = await payEquityPlan(input.tenantId, input.budget);
+  if (!plan.raises.length) return { ok: false, message: "No pay gap to close in your cohorts." };
+  const best = new Map<string, (typeof plan.raises)[number]>();
+  for (const r of plan.raises) if (!best.has(r.employeeId) || best.get(r.employeeId)!.raise < r.raise) best.set(r.employeeId, r);
+  const pending = await prisma.salaryRevision.findMany({ where: { employeeId: { in: [...best.keys()] }, status: { in: ["DRAFT", "PENDING_APPROVAL"] } }, select: { employeeId: true } });
+  const skip = new Set(pending.map((p) => p.employeeId));
+  const rows = [...best.values()].filter((r) => !skip.has(r.employeeId));
+  if (!rows.length) return { ok: false, message: "Everyone in the plan already has a revision waiting." };
+  await prisma.salaryRevision.createMany({ data: rows.map((r) => ({ employeeId: r.employeeId, effectiveFrom: input.effectiveFrom, annualCtc: r.to, previousCtc: r.from, status: "DRAFT" as const, reason: "Pay equity adjustment", createdBy: input.actorUserId })) });
+  await prisma.auditLog.create({ data: { tenantId: input.tenantId, module: "PAYROLL", action: "CREATE", entityType: "SalaryRevision", summary: `Drafted ${rows.length} pay equity revision(s), ₹${rows.reduce((a, r) => a + r.raise, 0).toLocaleString("en-IN")} a year${skip.size ? `; ${skip.size} skipped (revision already waiting)` : ""}`, actorId: input.actorUserId } });
+  return { ok: true, message: `${rows.length} draft revision(s) created for approval.`, created: rows.length };
+}

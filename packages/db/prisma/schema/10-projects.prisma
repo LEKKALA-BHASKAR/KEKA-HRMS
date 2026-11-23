@@ -39,6 +39,11 @@ model Client {
   opportunities   Opportunity[]
   projectRequests ProjectRequest[]
   creditNotes     CreditNote[]
+  // --- Staffing (43-staffing) ---
+  contacts           ClientContact[]
+  staffingJobOrders  StaffingJobOrder[]
+  staffingPlacements StaffingPlacement[]
+  staffingInvoices   StaffingInvoice[]
 
   @@unique([tenantId, name])
   @@index([tenantId])

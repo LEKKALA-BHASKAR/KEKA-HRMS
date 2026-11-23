@@ -22,7 +22,9 @@ export type SystemRoleKey =
   | "TRAVEL_DESK_MANAGER"
   | "HELP_DESK_MANAGER"
   | "REQUISITION_MANAGER"
-  | "FRONT_DESK";
+  | "FRONT_DESK"
+  | "STAFFING_RECRUITER"
+  | "STAFFING_MANAGER";
 
 export interface SystemRoleDefinition {
   key: SystemRoleKey;
@@ -138,6 +140,7 @@ export const SYSTEM_ROLES: SystemRoleDefinition[] = [
       P.AUDIT_LOG_VIEW, P.REPORT_VIEW, P.REPORT_BUILD,
       P.ANALYTICS_VIEW,
       P.COMPLIANCE_VIEW,
+      P.PAY_EWA_MANAGE, P.PAY_GARNISHMENT_MANAGE, P.PAY_GIVING_MANAGE, P.PAY_AUTOPILOT_MANAGE, P.PAY_BENCHMARK_VIEW, P.PAY_BENCHMARK_MANAGE,
     ],
   },
   {
@@ -230,6 +233,28 @@ export const SYSTEM_ROLES: SystemRoleDefinition[] = [
       P.OFFER_MANAGE, P.CAREER_PORTAL_MANAGE,
       P.ANNOUNCEMENT_VIEW,
       P.REPORT_VIEW,
+    ],
+  },
+  {
+    key: "STAFFING_RECRUITER",
+    name: "Staffing Recruiter",
+    description: "Works job orders for clients: submits candidates, creates placements, tracks credentials and enters temps' timesheets.",
+    permissions: [
+      P.EMPLOYEE_VIEW,
+      P.STAFFING_VIEW, P.STAFFING_MANAGE,
+      P.CANDIDATE_MANAGE,
+      P.ANNOUNCEMENT_VIEW,
+    ],
+  },
+  {
+    key: "STAFFING_MANAGER",
+    name: "Staffing Manager",
+    description: "Runs the staffing desk: approves placements and rate changes, sees margins and commissions, invoices clients and sets staffing defaults.",
+    permissions: [
+      P.EMPLOYEE_VIEW,
+      P.STAFFING_VIEW, P.STAFFING_MANAGE, P.STAFFING_APPROVE, P.STAFFING_FINANCE, P.STAFFING_SETTINGS,
+      P.CANDIDATE_MANAGE,
+      P.ANNOUNCEMENT_VIEW, P.REPORT_VIEW,
     ],
   },
   {
@@ -355,6 +380,10 @@ export const SELF_PERMISSIONS: Permission[] = [
   P.TASK_VIEW,
   P.TIMESHEET_SUBMIT,
   P.VISITOR_INVITE,
+  P.PAY_EWA_REQUEST,
+  P.PAY_SPLIT_SELF,
+  P.PAY_GIVING_SELF,
+  P.VERIFY_EMPLOYMENT_SELF,
 ];
 
 export const SYSTEM_ROLE_BY_KEY = new Map(SYSTEM_ROLES.map((r) => [r.key, r]));

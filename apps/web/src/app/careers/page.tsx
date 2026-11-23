@@ -70,7 +70,7 @@ export default async function CareersPage({ searchParams }: { searchParams: Prom
       ) : null}
       {site?.bannerFileId ? <img src={`/careers/asset/${site.bannerFileId}`} alt="" style={{ width: "100%", maxHeight: 240, objectFit: "cover", borderRadius: 8, marginBottom: 18, display: "block" }} /> : null}
       <h1 style={{ fontSize: 28, margin: "0 0 4px" }}>{site?.headline || "Work with us"}</h1>
-      {site?.about ? <div style={{ margin: "8px 0 16px", padding: "12px 16px", borderLeft: `3px solid ${site.accentColor}`, background: "#fff", borderRadius: 4, whiteSpace: "pre-wrap", lineHeight: 1.6 }} data-testid="careers-about">{site.about}</div> : null}
+      {site?.about ? <div style={{ margin: "8px 0 16px", padding: "12px 16px", borderLeft: `3px solid ${site.accentColor}`, background: "var(--surface)", borderRadius: 4, whiteSpace: "pre-wrap", lineHeight: 1.6 }} data-testid="careers-about">{site.about}</div> : null}
       {of("EVP").length ? <section aria-label="Why join us" className="grid grid-2" style={{ gap: 12, margin: "12px 0" }}>{of("EVP").map(card)}</section> : null}
       <p className="muted" style={{ marginTop: 0 }}>{jobs.length} open role{jobs.length === 1 ? "" : "s"} at {tenant.name}.</p>
       <form className="row gap-2" style={{ margin: "16px 0", flexWrap: "wrap" }}>

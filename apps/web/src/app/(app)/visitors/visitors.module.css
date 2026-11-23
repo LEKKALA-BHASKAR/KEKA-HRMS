@@ -10,7 +10,7 @@
 
 .passBar {
   display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 16px 18px; border-radius: 14px;
-  background: linear-gradient(120deg, #fffaf3, var(--brand-50)); border: 1px solid var(--brand-100);
+  background: linear-gradient(120deg, #ffffff, var(--brand-50)); border: 1px solid var(--brand-100);
 }
 .passBar form { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; flex: 1; }
 .passBar .passInput { font-family: var(--font-mono, ui-monospace, monospace); font-size: 18px; letter-spacing: .12em; text-transform: uppercase; width: 190px; }
@@ -67,7 +67,7 @@ a.itemTitle:hover { color: var(--brand-700); }
 .kindChip { font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; padding: 2px 8px; border-radius: 6px; background: var(--brand-50); color: var(--brand-700); }
 .kindChip[data-kind="EMPLOYEE"] { background: var(--surface-sunken); color: var(--text-muted); }
 
-.code-block { background: var(--espresso-950); color: #f6e7d3; border-radius: 10px; padding: 14px 16px; font-size: 12.5px; overflow-x: auto; white-space: pre; font-family: var(--font-mono, ui-monospace, monospace); }
+.code-block { background: var(--espresso-950); color: #dbe6fe; border-radius: 10px; padding: 14px 16px; font-size: 12.5px; overflow-x: auto; white-space: pre; font-family: var(--font-mono, ui-monospace, monospace); }
 
 @media (max-width: 1100px) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } .detail { grid-template-columns: 1fr; } }
 @media (max-width: 640px) {

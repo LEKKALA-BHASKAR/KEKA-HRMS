@@ -9,6 +9,9 @@
  *   tsx scripts/jobs.ts process-attendance    nightly; re-evaluates the last 3 days
  *   tsx scripts/jobs.ts geo-retention         nightly; deletes geo-fence punch attempts (and their coordinates) past the policy's retention
  *   tsx scripts/jobs.ts visitors              nightly; marks missed visits as no-shows, deletes closed visits past each company's retention
+ *   tsx scripts/jobs.ts staffing              nightly; starts and ends placements, alerts recruiters about assignments ending soon and expiring credentials, sends NPS surveys
+ *   tsx scripts/jobs.ts pay-plus              nightly; puts the month's garnishment instalments and charity gifts into payroll, runs payroll autopilot
+ *   tsx scripts/jobs.ts compliance-hub        nightly; alerts compliance managers about laws that now apply, deadlines and late final settlements
  *   tsx scripts/jobs.ts roles-sync            nightly (and after a deploy); grants built-in roles any permission added to the code since
  *   tsx scripts/jobs.ts journeys              nightly; closes tasks the system can verify
  *   tsx scripts/jobs.ts probation             nightly; opens probation reviews, auto-confirms ended probations
@@ -79,6 +82,35 @@ async function main() {
       const noShows = await svc.markNoShows();
       const purged = await svc.purgeVisits();
       return { noShows, ...purged };
+    },
+    staffing: async () => {
+      const { companyUrl } = await import("../apps/web/src/lib/tenant-host-shared");
+      let started = 0, ended = 0, alerted = 0, nps = 0, credentials = 0;
+      for (const t of tenants) {
+        const r = await svc.runStaffingDaily(t.id); started += r.started; ended += r.ended; alerted += r.alerted;
+        nps += (await svc.sendDueNps(t.id, (tok) => `${companyUrl(t.subdomain)}/nps/${tok}`)).sent;
+        credentials += (await svc.credentialExpiryAlerts(t.id)).alerted;
+      }
+      // Texts wait in the queue until an SMS provider is connected.
+      const sms = await svc.deliverSms(null);
+      return { tenants: tenants.length, started, ended, alerted, nps, credentials, smsWaiting: sms.waiting };
+    },
+    "pay-plus": async () => {
+      const now = new Date(Date.now() + 330 * 60_000);
+      const year = now.getUTCFullYear(), month = now.getUTCMonth() + 1;
+      let garnishments = 0, gifts = 0, scheduled = 0, submitted = 0, blocked = 0;
+      for (const t of tenants) {
+        const a = await svc.applyMonthlyDeductions(t.id, year, month, { userId: null, label: "Nightly job" });
+        garnishments += a.garnishments; gifts += a.gifts;
+        const p = await svc.runAutopilot(t.id);
+        scheduled += p.scheduled; submitted += p.submitted; blocked += p.blocked;
+      }
+      return { tenants: tenants.length, garnishments, gifts, scheduled, submitted, blocked };
+    },
+    "compliance-hub": async () => {
+      let sent = 0;
+      for (const t of tenants) sent += (await svc.runComplianceAlerts(t.id)).sent;
+      return { tenants: tenants.length, sent };
     },
     "roles-sync": async () => svc.syncSystemRoles(),
     "geo-retention": async () => {
@@ -219,7 +251,7 @@ async function main() {
 
   let ok = true;
   if (cmd === "nightly") {
-    for (const name of ["roles-sync", "auto-clock-out", "process-attendance", "geo-retention", "visitors", "leave-auto-approve", "shift-allowance", "job-changes", "change-requests", "workforce", "journeys", "probation", "leave-year-end", "invoices", "timesheet-reminders", "ledger-check", "scheduled-reports", "governance", "engage", "cases-docs", "hire-alerts", "join-daily", "insight", "ops", "core-hr", "deliver-mail"]) ok = (await record(name, jobs[name])) && ok;
+    for (const name of ["roles-sync", "auto-clock-out", "process-attendance", "geo-retention", "visitors", "staffing", "pay-plus", "compliance-hub", "leave-auto-approve", "shift-allowance", "job-changes", "change-requests", "workforce", "journeys", "probation", "leave-year-end", "invoices", "timesheet-reminders", "ledger-check", "scheduled-reports", "governance", "engage", "cases-docs", "hire-alerts", "join-daily", "insight", "ops", "core-hr", "deliver-mail"]) ok = (await record(name, jobs[name])) && ok;
     if (new Date().getUTCDate() === 1) ok = (await record("accrue", jobs.accrue)) && ok;
   } else if (cmd && jobs[cmd]) {
     ok = await record(cmd, jobs[cmd]);

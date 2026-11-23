@@ -108,7 +108,7 @@ async function buildApps(viewer: Viewer): Promise<App[]> {
 
   // Everyone with an employee record logs time; managers approve it from the Inbox.
   apps.push({
-    key: "timesheets", title: "Timesheets", href: "/projects?tab=time", icon: <IconTimer />, colour: "#b8732f",
+    key: "timesheets", title: "Timesheets", href: "/projects?tab=time", icon: <IconTimer />, colour: "#3d8fe6",
     description: "Log the hours you spend on each project, week by week.",
     count: sheetsBack || undefined, countLabel: "sent back", attention: sheetsBack > 0,
     note: sheetsBack ? `${plural(sheetsBack, "timesheet")} sent back to you`
@@ -117,7 +117,7 @@ async function buildApps(viewer: Viewer): Promise<App[]> {
 
   if (helpdesk) {
     apps.push({
-      key: "helpdesk", title: "Helpdesk", href: "/helpdesk", icon: <IconHeadset />, colour: "#1f8a70",
+      key: "helpdesk", title: "Helpdesk", href: "/helpdesk", icon: <IconHeadset />, colour: "#26a69a",
       description: "Raise a query with HR, IT, payroll or admin and track it to resolution.",
       count: tickets, countLabel: "open tickets", attention: ticketsWaiting > 0,
       note: ticketsWaiting ? `${plural(ticketsWaiting, "ticket")} waiting on your reply` : tickets ? `${plural(tickets, "open ticket")}` : "No open tickets",
@@ -135,7 +135,7 @@ async function buildApps(viewer: Viewer): Promise<App[]> {
 
   if (assets) {
     apps.push({
-      key: "assets", title: "Assets", href: "/me/assets", icon: <IconBox />, colour: "#6c4fa3",
+      key: "assets", title: "Assets", href: "/me/assets", icon: <IconBox />, colour: "#9b7ede",
       description: "Laptops and equipment issued to you, and requests for new ones.",
       count: held, countLabel: "assets with you", attention: unacknowledged > 0,
       note: unacknowledged ? `${plural(unacknowledged, "asset")} to acknowledge` : held ? `${plural(held, "asset")} with you` : "No assets assigned",
@@ -144,7 +144,7 @@ async function buildApps(viewer: Viewer): Promise<App[]> {
 
   if (training) {
     apps.push({
-      key: "training", title: "Training", href: "/training", icon: <IconPlay />, colour: "#5562a8",
+      key: "training", title: "Training", href: "/training", icon: <IconPlay />, colour: "#5c7cfa",
       description: "Courses assigned to you and programmes you can join.",
       count: courses, countLabel: "courses to complete", attention: coursesNew > 0,
       note: coursesNew ? `${plural(coursesNew, "new course")} assigned` : courses ? `${plural(courses, "course")} in progress` : "Nothing assigned right now",
@@ -153,7 +153,7 @@ async function buildApps(viewer: Viewer): Promise<App[]> {
 
   if (meetings) {
     apps.push({
-      key: "meetings", title: "Meetings", href: "/meetings", icon: <IconCalendar />, colour: "#1f7a6a",
+      key: "meetings", title: "Meetings", href: "/meetings", icon: <IconCalendar />, colour: "#36b8c9",
       description: "Your meetings, rooms, minutes and action items.",
       count: upcomingMeetings, countLabel: "upcoming meetings",
       note: nextMeeting ? `Next: ${nextMeeting.title} · ${formatDate(nextMeeting.startsAt)}` : "No upcoming meetings",
@@ -184,7 +184,7 @@ async function buildApps(viewer: Viewer): Promise<App[]> {
     note: `${exit!.status.replace(/_/g, " ").toLowerCase().replace(/^\w/, (c) => c.toUpperCase())} · last day ${formatDate(exit!.lastWorkingDay)}`,
     attention: exit!.status === "PENDING_APPROVAL",
   } : {
-    key: "exit", title: "Resign", href: "/me/exit", icon: <IconLogout />, colour: "#8a7360",
+    key: "exit", title: "Resign", href: "/me/exit", icon: <IconLogout />, colour: "#8891a3",
     description: "Submit your resignation. Your manager and HR are notified, and you can withdraw until it is accepted.",
   });
 

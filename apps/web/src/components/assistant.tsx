@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { askBossAction } from "@/app/actions/assistant";
+import { askBossAction, confirmBossAction } from "@/app/actions/assistant";
 import type { AssistantAnswer } from "@/lib/assistant";
 import { IconSparkle } from "./icons";
 
-type Turn = { q: string; a: AssistantAnswer | null; error?: string };
+type Turn = { q: string; a: AssistantAnswer | null; error?: string; outcome?: { ok: boolean; message: string } | "cancelled" | "working" };
 const OPEN_EVENT = "boss:open-assistant";
 export const openAssistant = () => window.dispatchEvent(new Event(OPEN_EVENT));
 
@@ -44,6 +44,15 @@ export function Assistant({ suggestions }: { suggestions: string[] }) {
     start(async () => {
       const res = await askBossAction(question);
       setTurns((t) => t.map((x, i) => (i === t.length - 1 ? ("error" in res ? { ...x, error: res.error } : { ...x, a: res }) : x)));
+    });
+  };
+
+  const decide = (index: number, token: string | null) => {
+    if (!token) { setTurns((t) => t.map((x, i) => (i === index ? { ...x, outcome: "cancelled" } : x))); return; }
+    setTurns((t) => t.map((x, i) => (i === index ? { ...x, outcome: "working" } : x)));
+    start(async () => {
+      const r = await confirmBossAction(token);
+      setTurns((t) => t.map((x, i) => (i === index ? { ...x, outcome: r } : x)));
     });
   };
 
@@ -85,6 +94,20 @@ export function Assistant({ suggestions }: { suggestions: string[] }) {
                       {t.a.links.map((l) => <Link key={l.href + l.label} href={l.href} onClick={() => setOpen(false)}>{l.label} →</Link>)}
                     </div>
                   ) : null}
+                  {t.a.proposal ? (
+                    <div className="ask-proposal">
+                      <div className="ask-proposal-title">{t.a.proposal.title}</div>
+                      <ul>{t.a.proposal.lines.map((l) => <li key={l}>{l}</li>)}</ul>
+                      {!t.outcome ? (
+                        <div className="row gap-2">
+                          <button type="button" className="btn sm primary" onClick={() => decide(i, t.a!.proposal!.token)} disabled={pending}>{t.a.proposal.confirm}</button>
+                          <button type="button" className="btn sm" onClick={() => decide(i, null)}>Not now</button>
+                        </div>
+                      ) : t.outcome === "working" ? <div className="ask-note">Working…</div>
+                        : t.outcome === "cancelled" ? <div className="ask-note">Not done.</div>
+                        : <div className={t.outcome.ok ? "ask-done" : "ask-error"}>{t.outcome.message}</div>}
+                    </div>
+                  ) : null}
                   {t.a.mode === "ai" ? <div className="ask-note">Worded by AI from your records</div> : null}
                 </div>
               ) : <div className="ask-a ask-typing" aria-label="Looking that up"><span /><span /><span /></div>}
@@ -93,7 +116,7 @@ export function Assistant({ suggestions }: { suggestions: string[] }) {
           <div ref={end} />
         </div>
         <form className="ask-form" onSubmit={(e) => { e.preventDefault(); send(q); }}>
-          <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ask about leave, pay, holidays, your shift…" aria-label="Your question" maxLength={300} />
+          <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ask, or say “apply casual leave tomorrow”…" aria-label="Your question" maxLength={300} />
           <button type="submit" className="btn primary" disabled={pending || !q.trim()}>Ask</button>
         </form>
       </aside>

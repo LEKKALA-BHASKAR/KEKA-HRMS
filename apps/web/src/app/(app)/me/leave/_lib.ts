@@ -42,7 +42,7 @@ export const yearLabel = (start: Date) => {
  * The categorical palette (fixed order, never cycled past eight). A type's
  * own colour wins; otherwise its position in the plan picks the slot.
  */
-const PALETTE = ["#b8732f", "#6c4fa3", "#1f8a70", "#b38a14", "#b5482a", "#5562a8", "#d0643c", "#8e4c8f"];
+const PALETTE = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#4a3aa7", "#e34948"];
 export const colourFor = (index: number, own?: string | null) =>
   own && /^#[0-9a-f]{6}$/i.test(own) ? own : PALETTE[index % PALETTE.length];
 

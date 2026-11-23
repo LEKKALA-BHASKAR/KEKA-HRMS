@@ -172,7 +172,7 @@ export default async function HolidaysPage({ searchParams }: { searchParams: Pro
             </Table>
           </Card>
           <Card title="Add or edit a day type" description="e.g. FESTIVAL, NATIONAL, COMPANY_EVENT. Shutdown and substitute days use SHUTDOWN and SUBSTITUTE.">
-            <SpecForm action={saveDayTypeAction} columns={1} fields={[{ name: "code", label: "Code", required: true }, { name: "name", label: "Name", required: true }, { name: "color", label: "Colour", placeholder: "#935a2a" }, { name: "description", label: "Description" }]} />
+            <SpecForm action={saveDayTypeAction} columns={1} fields={[{ name: "code", label: "Code", required: true }, { name: "name", label: "Name", required: true }, { name: "color", label: "Colour", placeholder: "#2547eb" }, { name: "description", label: "Description" }]} />
           </Card>
         </div>
       ) : null}

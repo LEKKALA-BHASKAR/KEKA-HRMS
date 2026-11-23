@@ -240,19 +240,19 @@ function MailIcon() {
   );
 }
 
-/** An abstract espresso-and-caramel banner: soft rings, a mesh of lines and drifting dots. Pure SVG. */
+/** An abstract blue banner: soft rings, a mesh of lines and drifting dots. Pure SVG. */
 function BannerPattern() {
   return (
     <svg className={s.pattern} viewBox="0 0 1200 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
       <defs>
         <linearGradient id="pb-base" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#2a1910" />
-          <stop offset=".55" stopColor="#3b2416" />
-          <stop offset="1" stopColor="#7a4a22" />
+          <stop offset="0" stopColor="#1556ad" />
+          <stop offset=".55" stopColor="#1a65c7" />
+          <stop offset="1" stopColor="#2f7fe0" />
         </linearGradient>
         <radialGradient id="pb-glow" cx=".82" cy=".1" r=".6">
-          <stop offset="0" stopColor="#deb07c" stopOpacity=".55" />
-          <stop offset="1" stopColor="#deb07c" stopOpacity="0" />
+          <stop offset="0" stopColor="#7fb6ff" stopOpacity=".55" />
+          <stop offset="1" stopColor="#7fb6ff" stopOpacity="0" />
         </radialGradient>
         <pattern id="pb-dots" width="18" height="18" patternUnits="userSpaceOnUse">
           <circle cx="2" cy="2" r="1.3" fill="#fff" fillOpacity=".16" />
@@ -285,7 +285,7 @@ function BannerPattern() {
         <circle cx="1140" cy="190" r="26" fillOpacity=".05" />
         <circle cx="640" cy="30" r="16" fillOpacity=".05" />
       </g>
-      <path d="M0 0 L 380 0 L 250 220 L 0 220 Z" fill="#1c100a" fillOpacity=".14" />
+      <path d="M0 0 L 380 0 L 250 220 L 0 220 Z" fill="#0f2441" fillOpacity=".14" />
     </svg>
   );
 }

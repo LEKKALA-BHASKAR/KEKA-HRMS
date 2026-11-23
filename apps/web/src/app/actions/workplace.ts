@@ -51,7 +51,7 @@ export async function acknowledgeAnnouncement(formData: FormData): Promise<void>
     update: { acknowledgedAt: new Date() },
   });
 
-  safeRevalidate("/announcements", "/", "/wall", `/announcements/${announcementId}`);
+  safeRevalidate("/announcements", "/", `/announcements/${announcementId}`);
 }
 
 /** Records a view without acknowledging, so read stats are honest. */
@@ -164,7 +164,7 @@ export async function givePraise(formData: FormData): Promise<void> {
     summary: `${isPrivate ? "Privately praised" : "Praised"} a colleague${badge ? ` — ${badge}` : ""}`,
   });
 
-  safeRevalidate("/awards", "/", "/wall", "/engage/rewards");
+  safeRevalidate("/awards", "/", "/engage/rewards");
 }
 
 export async function grantAward(formData: FormData): Promise<void> {

@@ -1,4 +1,4 @@
-import { prisma } from "@keka/db";
+import { prisma, type Prisma } from "@keka/db";
 import { bankAdvice, zipFiles, type BankPayment } from "@keka/documents";
 import { formatPeriod } from "@keka/shared";
 import { payoutState, unverifiedWarnings, type Payable } from "./payroll-pilot-math";
@@ -145,13 +145,22 @@ export async function createPaymentBatch(input: { tenantId: string; runId: strin
   const accountOf = new Map<string, (typeof accounts)[number]>();
   for (const a of accounts) if (!accountOf.has(a.employeeId)) accountOf.set(a.employeeId, a);
   const last = await prisma.paymentBatch.findFirst({ where: { runId: run.id }, orderBy: { number: "desc" } });
+  // Pay splits: each transfer is divided across the person's verified accounts (snapshot now).
+  const { allocationsFor } = await import("./pay-plus");
+  const allocations = new Map<string, unknown>();
+  for (const p of pick) {
+    const a = accountOf.get(p.employeeId);
+    const split = await allocationsFor(p.employeeId, p.amount, { bankName: a?.bankName ?? null, accountNumber: a?.accountNumber ?? null, ifsc: a?.ifsc?.toUpperCase() ?? null, verified: a?.isVerified ?? false });
+    if (split) allocations.set(`${p.employeeId}|${p.holdId ?? ""}`, split);
+  }
   const batch = await prisma.paymentBatch.create({
     data: {
       tenantId: input.tenantId, runId: run.id, number: (last?.number ?? 0) + 1, note: input.note?.trim() || (input.mode === "FAILED" ? "Re-batch of failed transfers" : null), createdBy: input.byUserId,
       items: {
         create: pick.map((p) => {
           const a = accountOf.get(p.employeeId);
-          return { employeeId: p.employeeId, salaryHoldId: p.holdId, amount: p.amount, bankName: a?.bankName ?? null, accountNumber: a?.accountNumber ?? null, ifsc: a?.ifsc?.toUpperCase() ?? null, accountVerified: a?.isVerified ?? false };
+          const split = allocations.get(`${p.employeeId}|${p.holdId ?? ""}`);
+          return { employeeId: p.employeeId, salaryHoldId: p.holdId, amount: p.amount, bankName: a?.bankName ?? null, accountNumber: a?.accountNumber ?? null, ifsc: a?.ifsc?.toUpperCase() ?? null, accountVerified: a?.isVerified ?? false, ...(split ? { allocations: split as Prisma.InputJsonValue } : {}) };
         }),
       },
     },
@@ -197,7 +206,15 @@ export async function buildBatchBankFile(batchId: string, tenantId: string): Pro
   const narration = `SALARY ${MONTHS[batch.run.month]} ${batch.run.year}`;
   const items = batch.items.filter((i) => i.status !== "FAILED");
   const name = (i: (typeof items)[number]) => i.employee.displayName ?? `${i.employee.firstName} ${i.employee.lastName}`;
-  const payments: BankPayment[] = items.map((i) => ({ name: name(i), accountNumber: i.accountNumber ?? "", ifsc: i.ifsc ?? "", amount: Number(i.amount), narration: i.salaryHoldId ? `${narration} HOLD REL` : narration, email: i.employee.workEmail }));
+  // A split transfer becomes one bank row per account, adding up to the item.
+  type Alloc = { label: string; amount: number; accountNumber: string | null; ifsc: string | null };
+  const payments: BankPayment[] = items.flatMap((i) => {
+    const base = { name: name(i), narration: i.salaryHoldId ? `${narration} HOLD REL` : narration, email: i.employee.workEmail };
+    const parts = (i.allocations as unknown as Alloc[] | null) ?? null;
+    return parts?.length
+      ? parts.map((a) => ({ ...base, accountNumber: a.accountNumber ?? "", ifsc: a.ifsc ?? "", amount: a.amount }))
+      : [{ ...base, accountNumber: i.accountNumber ?? "", ifsc: i.ifsc ?? "", amount: Number(i.amount) }];
+  });
   const r = bankAdvice(payments);
   const warnings = unverifiedWarnings(items.map((i) => ({ name: name(i), accountNumber: i.accountNumber, verified: i.accountVerified })));
   return {

@@ -45,11 +45,11 @@ export const SNAPSHOT: Array<{ key: SnapshotKey; label: string; colour: string }
   { key: "all", label: "Total Employees", colour: "var(--brand-500)" },
   { key: "ontime", label: "Early / On Time Arrivals", colour: "#4caf50" },
   { key: "late", label: "Late Arrivals", colour: "#ef5350" },
-  { key: "wfh", label: "Work From Home", colour: "#b8732f" },
+  { key: "wfh", label: "Work From Home", colour: "#4fc3d9" },
   { key: "od", label: "On Duty", colour: "#f5b83d" },
-  { key: "remote", label: "Remote Clock-In", colour: "#5562a8" },
-  { key: "notin", label: "Not In Yet", colour: "#b29d86" },
-  { key: "leave", label: "On Leave", colour: "#6c4fa3" },
+  { key: "remote", label: "Remote Clock-In", colour: "#9b7ede" },
+  { key: "notin", label: "Not In Yet", colour: "#90a4ae" },
+  { key: "leave", label: "On Leave", colour: "#7e57c2" },
   { key: "off", label: "Holiday / Weekly Off", colour: "#c9b48a" },
 ];
 
@@ -299,7 +299,7 @@ export async function LeaveSummary({ viewer }: { viewer: Viewer }) {
   );
 }
 
-const PALETTE = ["#b8732f", "#6c4fa3", "#1f8a70", "#b38a14", "#b5482a", "#5562a8", "#d0643c", "#8e4c8f"];
+const PALETTE = ["#7e57c2", "#4fc3d9", "#8bc34a", "#f5b83d", "#ef6f6f", "#c9b48a", "#5c6bc0", "#26a69a"];
 
 export async function LeaveAnalytics({ viewer }: { viewer: Viewer }) {
   const today = istToday();

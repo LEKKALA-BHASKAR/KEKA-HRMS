@@ -1,0 +1,429 @@
+// ============================================================================
+//  Staffing — for companies that place temps, contractors and permanent hires
+//  with their own clients (the Bullhorn model), built on the HRMS's clients
+//  (Projects), candidates (Hire) and audit trail.
+//  Client → contacts → job orders → submissions → placements → weekly
+//  timesheets (approved by the client contact from an emailed link) →
+//  client invoices. Placements carry pay and bill rates with a dated rate
+//  history, so a rate change applies from its effective date and every
+//  timesheet is priced at the rate in force that week. Credentials are
+//  checked against each job order's requirements, and assignments nearing
+//  their end are flagged for redeployment.
+// ============================================================================
+
+enum StaffingJobType {
+  TEMP
+  CONTRACT
+  PERMANENT
+}
+
+enum StaffingJobStatus {
+  OPEN
+  ON_HOLD
+  FILLED
+  CLOSED
+}
+
+enum StaffingRateUnit {
+  HOUR
+  DAY
+}
+
+enum StaffingSubmissionStatus {
+  SUBMITTED
+  CLIENT_REVIEW
+  INTERVIEW
+  OFFERED
+  PLACED
+  REJECTED
+  WITHDRAWN
+}
+
+enum StaffingPlacementStatus {
+  /// Created; waiting for an approver (rates and paperwork checked).
+  PENDING
+  /// Approved; starts on its start date.
+  APPROVED
+  /// Working.
+  ACTIVE
+  ENDED
+  CANCELLED
+}
+
+enum StaffingChangeStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum StaffingTimesheetStatus {
+  DRAFT
+  SUBMITTED
+  APPROVED
+  REJECTED
+  INVOICED
+}
+
+enum StaffingInvoiceStatus {
+  ISSUED
+  PAID
+  VOID
+}
+
+/// The firm's staffing defaults; one row per company.
+model StaffingSettings {
+  id       String @id @default(cuid())
+  tenantId String @unique
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  /// Employer on-costs on pay (PF, ESI, gratuity, insurance), as a % of pay.
+  defaultBurdenPct    Decimal @default(18) @db.Decimal(6, 2)
+  /// Hours in a week above which time is overtime (Factories Act: 48).
+  otAfterHours        Decimal @default(48) @db.Decimal(6, 2)
+  otPayMultiplier     Decimal @default(2) @db.Decimal(5, 2)
+  otBillMultiplier    Decimal @default(2) @db.Decimal(5, 2)
+  /// Commission as a % of gross margin, and the recruiter's share of it.
+  commissionPct       Decimal @default(10) @db.Decimal(5, 2)
+  recruiterSplitPct   Decimal @default(50) @db.Decimal(5, 2)
+  /// GST on client invoices.
+  invoiceTaxPct       Decimal @default(18) @db.Decimal(5, 2)
+  invoicePrefix       String  @default("STF")
+  /// Days before an assignment ends that it shows as "ending soon".
+  redeployWindowDays  Int     @default(42)
+  /// Days a client's timesheet-approval link stays valid.
+  approvalLinkDays    Int     @default(14)
+  /// A placement below this gross margin % needs the approver to tick "accept low margin".
+  minMarginPct        Decimal @default(10) @db.Decimal(5, 2)
+  nextJobNo           Int     @default(1)
+  nextPlacementNo     Int     @default(1)
+  nextInvoiceNo       Int     @default(1)
+  updatedAt           DateTime @updatedAt
+
+  @@map("staffing_settings")
+}
+
+/// People at a client: hiring managers, billing contacts and timesheet approvers.
+model ClientContact {
+  id       String @id @default(cuid())
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  clientId String
+  client   Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  name                String
+  title               String?
+  email               String?
+  phone               String?
+  isHiringManager     Boolean @default(false)
+  isBilling           Boolean @default(false)
+  isTimesheetApprover Boolean @default(false)
+  isActive            Boolean @default(true)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  jobOrders  StaffingJobOrder[]
+  placements StaffingPlacement[]   @relation("PlacementApprover")
+  approvals  StaffingTimesheet[]
+
+  @@index([tenantId, clientId])
+  @@index([clientId])
+  @@map("client_contacts")
+}
+
+/// A client's request to fill one or more positions.
+model StaffingJobOrder {
+  id            String @id @default(cuid())
+  tenantId      String
+  tenant        Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  /// JO-0001
+  number        String
+  clientId      String
+  client        Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  contactId     String?
+  contact       ClientContact? @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  /// The sales opportunity it was converted from, if any.
+  opportunityId String?
+  opportunity   Opportunity? @relation(fields: [opportunityId], references: [id], onDelete: SetNull)
+
+  title         String
+  description   String?
+  type          StaffingJobType   @default(TEMP)
+  status        StaffingJobStatus @default(OPEN)
+  openings      Int               @default(1)
+  city          String?
+  isRemote      Boolean           @default(false)
+  skills        String[]          @default([])
+  minExperience Decimal?          @db.Decimal(4, 1)
+  maxExperience Decimal?          @db.Decimal(4, 1)
+  rateUnit      StaffingRateUnit  @default(HOUR)
+  payRate       Decimal?          @db.Decimal(12, 2)
+  billRate      Decimal?          @db.Decimal(12, 2)
+  /// Permanent roles: the annual salary and the fee as a % of it.
+  salary        Decimal?          @db.Decimal(14, 2)
+  feePct        Decimal?          @db.Decimal(5, 2)
+  startDate     DateTime?
+  endDate       DateTime?
+  /// Credentials every temp on this order must hold (matched by name).
+  requiredCredentials String[]    @default([])
+  ownerUserId   String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  submissions StaffingSubmission[]
+  placements  StaffingPlacement[]
+
+  @@unique([tenantId, number])
+  @@index([tenantId, status])
+  @@index([clientId])
+  @@index([contactId])
+  @@index([opportunityId])
+  @@map("staffing_job_orders")
+}
+
+/// A candidate put forward to the client for a job order.
+model StaffingSubmission {
+  id            String @id @default(cuid())
+  tenantId      String
+  tenant        Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  jobOrderId    String
+  jobOrder      StaffingJobOrder @relation(fields: [jobOrderId], references: [id], onDelete: Cascade)
+  candidateId   String
+  candidate     Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+
+  status        StaffingSubmissionStatus @default(SUBMITTED)
+  /// The match score when submitted (0–100).
+  matchScore    Int?
+  note          String?
+  rejectReason  String?
+  submittedById String?
+  submittedAt   DateTime @default(now())
+  statusAt      DateTime @default(now())
+
+  placement StaffingPlacement?
+
+  @@unique([jobOrderId, candidateId])
+  @@index([tenantId, status])
+  @@index([candidateId])
+  @@map("staffing_submissions")
+}
+
+/// A candidate working for (or hired by) a client through the firm.
+model StaffingPlacement {
+  id            String @id @default(cuid())
+  tenantId      String
+  tenant        Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  /// PL-0001
+  number        String
+  jobOrderId    String
+  jobOrder      StaffingJobOrder @relation(fields: [jobOrderId], references: [id], onDelete: Cascade)
+  candidateId   String
+  candidate     Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  submissionId  String? @unique
+  submission    StaffingSubmission? @relation(fields: [submissionId], references: [id], onDelete: SetNull)
+  clientId      String
+  client        Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  type          StaffingJobType
+  status        StaffingPlacementStatus @default(PENDING)
+  startDate     DateTime
+  endDate       DateTime?
+  rateUnit      StaffingRateUnit @default(HOUR)
+  /// The current rates (mirrors the latest effective PlacementRate row).
+  payRate       Decimal  @default(0) @db.Decimal(12, 2)
+  billRate      Decimal  @default(0) @db.Decimal(12, 2)
+  burdenPct     Decimal  @default(0) @db.Decimal(6, 2)
+  /// Any other cost per unit (equipment, travel allowance…).
+  otherCost     Decimal  @default(0) @db.Decimal(12, 2)
+  otAfterHours  Decimal  @default(48) @db.Decimal(6, 2)
+  otPayMultiplier  Decimal @default(2) @db.Decimal(5, 2)
+  otBillMultiplier Decimal @default(2) @db.Decimal(5, 2)
+  /// Permanent placements.
+  salary        Decimal? @db.Decimal(14, 2)
+  feePct        Decimal? @db.Decimal(5, 2)
+  commissionPct     Decimal @default(10) @db.Decimal(5, 2)
+  recruiterSplitPct Decimal @default(50) @db.Decimal(5, 2)
+  recruiterUserId   String?
+  salesUserId       String?
+  approverContactId String?
+  approverContact   ClientContact? @relation("PlacementApprover", fields: [approverContactId], references: [id], onDelete: SetNull)
+  poNumber      String?
+  /// The temp's own link to submit hours (no login).
+  tempToken     String? @unique
+  approvedAt    DateTime?
+  approvedById  String?
+  lowMarginAccepted Boolean @default(false)
+  endedAt       DateTime?
+  endReason     String?
+  /// When the owner was told the assignment is ending (once per placement).
+  redeployAlertAt DateTime?
+  createdById   String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  rates      StaffingPlacementRate[]
+  changes    StaffingChangeRequest[]
+  timesheets StaffingTimesheet[]
+  nps        StaffingNps[]
+
+  @@unique([tenantId, number])
+  @@index([tenantId, status])
+  @@index([jobOrderId])
+  @@index([candidateId])
+  @@index([clientId])
+  @@index([approverContactId])
+  @@map("staffing_placements")
+}
+
+/// Pay and bill rates from a date onwards.
+model StaffingPlacementRate {
+  id            String @id @default(cuid())
+  tenantId      String
+  tenant        Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  placementId   String
+  placement     StaffingPlacement @relation(fields: [placementId], references: [id], onDelete: Cascade)
+  effectiveFrom DateTime
+  payRate       Decimal @db.Decimal(12, 2)
+  billRate      Decimal @db.Decimal(12, 2)
+  changeRequestId String?
+  createdAt     DateTime @default(now())
+
+  @@unique([placementId, effectiveFrom])
+  @@index([tenantId])
+  @@map("staffing_placement_rates")
+}
+
+/// A requested change to an approved placement's rates or end date, from a date.
+model StaffingChangeRequest {
+  id            String @id @default(cuid())
+  tenantId      String
+  tenant        Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  placementId   String
+  placement     StaffingPlacement @relation(fields: [placementId], references: [id], onDelete: Cascade)
+  effectiveFrom DateTime
+  newPayRate    Decimal? @db.Decimal(12, 2)
+  newBillRate   Decimal? @db.Decimal(12, 2)
+  newEndDate    DateTime?
+  reason        String
+  status        StaffingChangeStatus @default(PENDING)
+  requestedById String?
+  requestedAt   DateTime @default(now())
+  decidedById   String?
+  decidedAt     DateTime?
+  decisionNote  String?
+
+  @@index([tenantId, status])
+  @@index([placementId])
+  @@map("staffing_change_requests")
+}
+
+/// A licence, certificate or check a candidate holds.
+model CandidateCredential {
+  id           String @id @default(cuid())
+  tenantId     String
+  tenant       Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  candidateId  String
+  candidate    Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  name         String
+  number       String?
+  issuedOn     DateTime?
+  expiresOn    DateTime?
+  fileUrl      String?
+  verifiedAt   DateTime?
+  verifiedById String?
+  /// When the recruiter was told it is about to expire (once).
+  expiryAlertAt DateTime?
+  createdAt    DateTime @default(now())
+
+  @@index([tenantId, expiresOn])
+  @@index([candidateId])
+  @@map("candidate_credentials")
+}
+
+/// One week of a temp's time on a placement (Monday to Sunday).
+model StaffingTimesheet {
+  id            String @id @default(cuid())
+  tenantId      String
+  tenant        Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  placementId   String
+  placement     StaffingPlacement @relation(fields: [placementId], references: [id], onDelete: Cascade)
+  weekStart     DateTime
+  /// Seven figures, Monday first, in the placement's rate unit.
+  days          Decimal[] @db.Decimal(5, 2)
+  units         Decimal  @default(0) @db.Decimal(8, 2)
+  regularUnits  Decimal  @default(0) @db.Decimal(8, 2)
+  overtimeUnits Decimal  @default(0) @db.Decimal(8, 2)
+  /// The rates in force that week, and the money they make.
+  payRate       Decimal  @default(0) @db.Decimal(12, 2)
+  billRate      Decimal  @default(0) @db.Decimal(12, 2)
+  payAmount     Decimal  @default(0) @db.Decimal(14, 2)
+  billAmount    Decimal  @default(0) @db.Decimal(14, 2)
+  costAmount    Decimal  @default(0) @db.Decimal(14, 2)
+  spread        Decimal  @default(0) @db.Decimal(14, 2)
+  status        StaffingTimesheetStatus @default(DRAFT)
+  note          String?
+  submittedAt   DateTime?
+  /// The client approver's one-time link (no login).
+  approvalToken String?  @unique
+  tokenExpiresAt DateTime?
+  approvedAt    DateTime?
+  approvedByContactId String?
+  approvedByContact   ClientContact? @relation(fields: [approvedByContactId], references: [id], onDelete: SetNull)
+  approvedByName String?
+  rejectReason  String?
+  invoiceId     String?
+  invoice       StaffingInvoice? @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@unique([placementId, weekStart])
+  @@index([tenantId, status])
+  @@index([invoiceId])
+  @@index([approvedByContactId])
+  @@map("staffing_timesheets")
+}
+
+/// A client invoice built from approved timesheets (and permanent-placement fees).
+model StaffingInvoice {
+  id          String @id @default(cuid())
+  tenantId    String
+  tenant      Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  /// STF-0001
+  number      String
+  clientId    String
+  client      Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  poNumber    String?
+  periodFrom  DateTime
+  periodTo    DateTime
+  subtotal    Decimal @db.Decimal(14, 2)
+  taxPct      Decimal @db.Decimal(5, 2)
+  taxAmount   Decimal @db.Decimal(14, 2)
+  total       Decimal @db.Decimal(14, 2)
+  status      StaffingInvoiceStatus @default(ISSUED)
+  issuedAt    DateTime @default(now())
+  paidAt      DateTime?
+  voidedAt    DateTime?
+  createdById String?
+
+  lines      StaffingInvoiceLine[]
+  timesheets StaffingTimesheet[]
+
+  @@unique([tenantId, number])
+  @@index([tenantId, status])
+  @@index([clientId])
+  @@map("staffing_invoices")
+}
+
+model StaffingInvoiceLine {
+  id          String @id @default(cuid())
+  invoiceId   String
+  invoice     StaffingInvoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  description String
+  quantity    Decimal @db.Decimal(10, 2)
+  rate        Decimal @db.Decimal(12, 2)
+  amount      Decimal @db.Decimal(14, 2)
+  timesheetId String?
+  placementId String?
+
+  @@index([invoiceId])
+  @@map("staffing_invoice_lines")
+}

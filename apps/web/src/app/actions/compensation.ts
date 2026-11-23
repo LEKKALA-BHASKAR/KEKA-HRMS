@@ -6,7 +6,7 @@ import {
   saveCompTemplate, createCompPlan, updateCompPlanSettings, buildCompPlanItems, updateCompItem, skipCompItem, requestCompException,
   setPoolAmount, transferPoolBudget, startCompCalibration, createCalibrationSession, closeCalibrationSession, submitCompPlan, applyCompPlan,
   generateCompStatements, publishCompStatements, acknowledgeCompStatement, proposePayRange, setLocationDifferential, savePayEquityCohort,
-  requestAllowanceChange, type MeritBand,
+  requestAllowanceChange, createEquityRevisions, type MeritBand,
 } from "@keka/services";
 import { requireAuth, requireViewer, can } from "@/lib/context";
 import {
@@ -247,4 +247,14 @@ export async function allowanceChangeAction(_prev: ActionState, formData: FormDa
   const res = await requestAllowanceChange({ tenantId: viewer.tenantId, ...parsed.data, requesterUserId: viewer.user.id });
   if (res.ok) await writeAudit(viewer, { module: "PAYROLL", action: "CREATE", entityType: "AllowanceChangeRequest", entityId: emp.id, summary: `Allowance change to ₹${parsed.data.newMonthly}/month requested: ${parsed.data.reason}` });
   return res.ok ? done([...paths(), `/employees/${emp.id}`], res.message) : { ok: false, message: res.message };
+}
+
+const equityPlanSchema = z.object({ budget: zNumber({ min: 1, max: 1_000_000_000, required: true }), effectiveFrom: zRequiredDate() });
+/** Draft salary revisions that close pay gaps within a budget (approved through the normal revision flow). */
+export async function equityRevisionsAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const viewer = await requireAuth(P.SALARY_REVISE);
+  const parsed = parseForm(equityPlanSchema, formData);
+  if (parsed.state) return parsed.state;
+  const res = await createEquityRevisions({ tenantId: viewer.tenantId, budget: parsed.data.budget!, effectiveFrom: parsed.data.effectiveFrom, actorUserId: viewer.user.id });
+  return res.ok ? done(paths(), res.message) : { ok: false, message: res.message };
 }

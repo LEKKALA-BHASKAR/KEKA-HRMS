@@ -99,7 +99,7 @@ export async function buildQuickAccess(viewer: Viewer, slots: WidgetSlot[], toda
                     const days = Number.isInteger(b.available) ? String(b.available) : b.available.toFixed(1);
                     return (
                       <li key={b.id} className={d.ringItem}>
-                        <Ring value={b.available} max={b.total} size={72} stroke={5} colour="#b8732f" track="#f6e7d3">
+                        <Ring value={b.available} max={b.total} size={72} stroke={5} colour="#4fb6c8" track="#dceff3">
                           <span><span className={d.ringNum}>{days}</span><span className={d.ringUnit}>{b.available === 1 ? "Day" : "Days"}</span></span>
                         </Ring>
                         <span className={d.ringName} title={b.name}>{b.name}</span>
@@ -143,7 +143,7 @@ export async function buildQuickAccess(viewer: Viewer, slots: WidgetSlot[], toda
           <>
             {slot.color === "plain" ? <Confetti /> : null}
             <div style={{ position: "relative" }}>
-              <Head title="Holidays" link={{ href: `/wall?holidays=${today.year}`, label: "View All" }} />
+              <Head title="Holidays" link={{ href: `/?holidays=${today.year}`, label: "View All" }} />
               {holidays.length ? <HolidaySlides holidays={holidays} /> : <p className={d.wMuted} style={{ margin: 0 }}>No upcoming holidays on your calendar.</p>}
             </div>
           </>
@@ -301,9 +301,9 @@ function DeskArt() {
 /** Scattered confetti behind the white Holidays widget. */
 function Confetti() {
   const bits = [
-    [14, 12, "#e5484d"], [44, 30, "#c68642"], [78, 8, "#f5b83d"], [120, 22, "#a2549a"], [168, 10, "#2f9e44"], [210, 26, "#e5484d"],
-    [252, 6, "#c68642"], [296, 20, "#f5b83d"], [338, 12, "#a2549a"], [380, 28, "#2f9e44"], [24, 96, "#c68642"], [64, 118, "#f5b83d"],
-    [300, 104, "#e5484d"], [352, 122, "#c68642"], [396, 92, "#a2549a"], [230, 128, "#2f9e44"],
+    [14, 12, "#e5484d"], [44, 30, "#3b66f6"], [78, 8, "#f5b83d"], [120, 22, "#a2549a"], [168, 10, "#2f9e44"], [210, 26, "#e5484d"],
+    [252, 6, "#3b66f6"], [296, 20, "#f5b83d"], [338, 12, "#a2549a"], [380, 28, "#2f9e44"], [24, 96, "#3b66f6"], [64, 118, "#f5b83d"],
+    [300, 104, "#e5484d"], [352, 122, "#3b66f6"], [396, 92, "#a2549a"], [230, 128, "#2f9e44"],
   ] as const;
   return (
     <svg className={d.confetti} viewBox="0 0 420 140" preserveAspectRatio="none" aria-hidden="true">

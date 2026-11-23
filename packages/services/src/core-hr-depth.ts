@@ -312,6 +312,9 @@ async function applyTarget(target: ChangeTarget, r: Req): Promise<R> {
         prisma.employeeBankAccount.create({ data: { employeeId: emp, isPrimary: true, bankName: String(c.bankName), accountNumber: String(c.accountNumber), ifsc: String(c.ifsc).toUpperCase(), branch: (c.branch as string) ?? null, accountHolder: (c.accountHolder as string) ?? null } }),
       ]);
       await recomputeProfileCompletion(emp);
+      // Salary that bounced from the old account goes again, to the new one.
+      const { rerouteFailedPayments } = await import("./pay-plus");
+      await rerouteFailedPayments(t, emp, r.decidedBy ?? null);
       return ok();
     }
     case "DEPENDENT":

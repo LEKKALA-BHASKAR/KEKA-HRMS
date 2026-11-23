@@ -115,9 +115,9 @@ export function Bars({ data, height = 70, colour = "var(--brand-400)", rotateLab
 }
 
 const CHIP: Record<string, string> = {
-  in: "#8bc34a", out: "#ef6f6f", "not-in-yet": "#b29d86", leave: "#6c4fa3", "on-duty": "#f5b83d", wfh: "#b8732f",
-  verified: "#5cb85c", current: "#b8732f", closed: "#ef5350", open: "#5cb85c", woff: "#c9b48a", hldy: "#8bc34a",
-  cleared: "#8faa2e", withdrawn: "#b29d86", pending: "#f5b83d", "not-in-use": "#ef5350",
+  in: "#8bc34a", out: "#ef6f6f", "not-in-yet": "#a9b1bf", leave: "#8b5cf6", "on-duty": "#f5b83d", wfh: "#3b66f6",
+  verified: "#5cb85c", current: "#3b66f6", closed: "#ef5350", open: "#5cb85c", woff: "#c9b48a", hldy: "#8bc34a",
+  cleared: "#8faa2e", withdrawn: "#a9b1bf", pending: "#f5b83d", "not-in-use": "#ef5350",
 };
 
 /** The small uppercase chips: IN, OUT, NOT IN YET, VERIFIED, CURRENT, W-OFF… */

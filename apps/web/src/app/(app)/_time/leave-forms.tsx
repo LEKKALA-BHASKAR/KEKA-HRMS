@@ -259,7 +259,7 @@ export function LeaveTypeForm({ type }: { type?: LeaveTypeValues }) {
               <TextInput name="annualQuota" type="number" step="0.5" state={state} defaultValue={num(t.annualQuota)} />
             </Field>
             <Field label="Colour" name="color" state={state}>
-              <TextInput name="color" state={state} defaultValue={t.color} placeholder="#b8732f" />
+              <TextInput name="color" state={state} defaultValue={t.color} placeholder="#2563eb" />
             </Field>
           </div>
 

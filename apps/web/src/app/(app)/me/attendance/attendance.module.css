@@ -15,8 +15,8 @@
   font-size: 11px; font-weight: 600; color: var(--text-muted); border: 1px solid var(--border-strong); background: var(--surface);
 }
 .dotOff { background: var(--surface-sunken); border-color: var(--surface-sunken); color: var(--text-subtle); opacity: .75; }
-.dotLeave { border-color: #6c4fa3; color: #4f3a7a; }
-.dotToday { background: #b8732f; border-color: #b8732f; color: #fff; }
+.dotLeave { border-color: #8b5cf6; color: #4f3a7a; }
+.dotToday { background: #3b66f6; border-color: #3b66f6; color: #fff; }
 .timingsFoot { margin-top: auto; padding-top: 18px; }
 .todayLabel { font-size: 13px; color: var(--text); margin-bottom: 8px; }
 .timingsMeta { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 12px; color: var(--text-muted); }
@@ -85,9 +85,9 @@
 .msgPending { color: var(--warning); }
 .today { font-size: 10.5px; font-weight: 700; letter-spacing: .05em; color: var(--brand-700); background: var(--brand-50); border-radius: 3px; padding: 1px 5px; }
 
-.table tbody tr.rowWoff > * { background: #f8f3ea; }
-.table tbody tr.rowHldy > * { background: #f0f7e6; }
-.table tbody tr.rowLeave > * { background: #f3eef8; }
+.table tbody tr.rowWoff > * { background: var(--tint-woff, #f8f3ea); }
+.table tbody tr.rowHldy > * { background: var(--tint-hldy, #f0f7e6); }
+.table tbody tr.rowLeave > * { background: var(--tint-leave, #f3eef8); }
 
 .chip {
   display: inline-block; padding: 1px 6px; border-radius: 3px; font-size: 10px; font-weight: 700;
@@ -125,7 +125,7 @@
 .calBlank { background: var(--surface-2); }
 .calTop { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 .calNum { font-size: 13px; font-weight: 600; color: var(--text); }
-.calToday { box-shadow: inset 0 0 0 2px #b8732f; }
+.calToday { box-shadow: inset 0 0 0 2px #3b66f6; }
 .calFuture .calNum { color: var(--text-subtle); font-weight: 500; }
 .calHours { font-size: 14px; font-variant-numeric: tabular-nums; color: var(--text); }
 .calTimes { color: var(--text-muted); font-variant-numeric: tabular-nums; }

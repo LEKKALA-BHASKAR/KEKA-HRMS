@@ -1,0 +1,92 @@
+// ---------------------------------------------------------------------------
+//  LABOUR PLANNING (ADP Workforce Manager)
+//  Business volumes drive a demand forecast; the forecast and staffing rules
+//  set each shift's headcount; an auto-schedule fills it within a monthly
+//  labour budget, as a draft a manager reviews before it touches the roster.
+// ---------------------------------------------------------------------------
+
+/// A volume that drives staffing on a shift: orders picked, patients seen, footfall.
+model DemandDriver {
+  id                String   @id @default(cuid())
+  tenantId          String
+  tenant            Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  name              String
+  /// What is counted, e.g. "orders".
+  unit              String
+  /// The shift this volume is worked on.
+  shiftId           String
+  /// Null = the whole company.
+  departmentId      String?
+  /// Productivity standard: units one person handles in an hour.
+  unitsPerStaffHour Decimal  @db.Decimal(12, 2)
+  isActive          Boolean  @default(true)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  volumes DemandVolume[]
+
+  @@unique([tenantId, name])
+  @@index([tenantId])
+  @@map("demand_drivers")
+}
+
+/// One day's actual volume for a driver.
+model DemandVolume {
+  id       String       @id @default(cuid())
+  driverId String
+  driver   DemandDriver @relation(fields: [driverId], references: [id], onDelete: Cascade)
+  date     DateTime
+  volume   Decimal      @db.Decimal(14, 2)
+
+  @@unique([driverId, date])
+  @@map("demand_volumes")
+}
+
+/// A month's labour budget (wages for rostered hours) for a department, or the company when departmentId is null.
+model LabourBudget {
+  id           String   @id @default(cuid())
+  tenantId     String
+  tenant       Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  departmentId String?
+  year         Int
+  month        Int
+  amount       Decimal  @db.Decimal(18, 2)
+  updatedById  String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([tenantId, year, month])
+  @@map("labour_budgets")
+}
+
+/// A proposed roster from the auto-scheduler. Nothing is rostered until it is applied.
+model AutoScheduleRun {
+  id           String    @id @default(cuid())
+  tenantId     String
+  tenant       Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  departmentId String?
+  fromDate     DateTime
+  days         Int
+  /// DRAFT | APPLIED | DISCARDED
+  status       String    @default("DRAFT")
+  /// [{ employeeId, date, shiftId }]
+  proposal     Json
+  /// [{ date, shiftId, short, belowMinimum, reason }]
+  unfilled     Json
+  /// [{ date, shiftId, min, target, forecast }]
+  needs        Json
+  cost         Decimal   @db.Decimal(18, 2)
+  lockedCost   Decimal   @db.Decimal(18, 2)
+  budget       Decimal?  @db.Decimal(18, 2)
+  overBudget   Boolean   @default(false)
+  coveragePct  Int
+  createdById  String?
+  appliedAt    DateTime?
+  appliedById  String?
+  appliedCount Int?
+  skippedCount Int?
+  createdAt    DateTime  @default(now())
+
+  @@index([tenantId, createdAt])
+  @@map("auto_schedule_runs")
+}

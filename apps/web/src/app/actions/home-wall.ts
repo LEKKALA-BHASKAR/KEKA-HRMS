@@ -24,7 +24,7 @@ import { wallSettings, myGroup, visiblePostsWhere, isModerator, announcementDeta
  */
 
 const P = PERMISSIONS;
-const WALL_PATHS = ["/", "/wall"];
+const WALL_PATHS = ["/"];
 const POST_MAX = 3000;
 const COMMENT_MAX = 1000;
 const WISH_MAX = 500;

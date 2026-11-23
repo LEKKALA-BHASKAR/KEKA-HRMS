@@ -26,7 +26,7 @@ export function CourseForm({ skills, course, courses = [] }: {
             </Field>
             <Field label="Days to complete once assigned" name="dueInDays" state={state} hint="Leave blank for no deadline"><TextInput name="dueInDays" type="number" min={1} state={state} defaultValue={course?.dueInDays} /></Field>
             <Field label="Quiz pass mark (%)" name="passPercent" state={state}><TextInput name="passPercent" type="number" min={0} max={100} state={state} defaultValue={course?.passPercent ?? 70} /></Field>
-            <Field label="Card colour" name="coverColour" state={state}><TextInput name="coverColour" type="color" state={state} defaultValue={course?.coverColour ?? "#b8732f"} /></Field>
+            <Field label="Card colour" name="coverColour" state={state}><TextInput name="coverColour" type="color" state={state} defaultValue={course?.coverColour ?? "#3b6fe0"} /></Field>
             <Field label="Skill earned on completion" name="skillId" state={state}><SelectInput name="skillId" state={state} placeholder="None" options={skills} defaultValue={course?.skillId} /></Field>
             <Field label="…at level" name="skillLevel" state={state} hint="0 is the first level of the skill"><TextInput name="skillLevel" type="number" min={0} max={10} state={state} defaultValue={course?.skillLevel ?? 1} /></Field>
             <Field label="Prerequisite course" name="prerequisiteCourseId" state={state} hint="Must be completed before enrolling"><SelectInput name="prerequisiteCourseId" state={state} placeholder="None" options={courses.filter((c) => c.value !== course?.id)} defaultValue={course?.prerequisiteCourseId} /></Field>

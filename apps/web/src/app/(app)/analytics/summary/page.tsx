@@ -13,8 +13,8 @@ import { Panel, Bars, Donut, SectionTitle, EmptyState } from "@/components/keka"
 import { DashboardTabs } from "../_components/dashboard";
 
 const P = PERMISSIONS;
-const PALETTE = ["#b8732f", "#6c4fa3", "#1f8a70", "#b38a14", "#b5482a", "#5562a8", "#d0643c", "#8e4c8f"];
-const GENDER_COLOUR: Record<string, string> = { Female: "#6c4fa3", Male: "#b8732f", Other: "#1f8a70", Undisclosed: "#cfbba3" };
+const PALETTE = ["#3b6fe0", "#36b8c9", "#9b7ede", "#f5b83d", "#ef6f6f", "#8bc34a", "#c9b48a", "#5f6b7a"];
+const GENDER_COLOUR: Record<string, string> = { Female: "#9b7ede", Male: "#3b6fe0", Other: "#36b8c9", Undisclosed: "#c9ced6" };
 const titleCase = (s: string) => s.replace(/_/g, " ").toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
 
 /** Horizontal bars with labels and counts, for distributions. */
@@ -86,7 +86,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
   const joiners12 = series.reduce((s, p) => s + p.joiners, 0);
 
   const genderParts = tally(active, (e) => titleCase(e.gender ?? "UNDISCLOSED"))
-    .map((g) => ({ ...g, colour: GENDER_COLOUR[g.label] ?? "#cfbba3" }));
+    .map((g) => ({ ...g, colour: GENDER_COLOUR[g.label] ?? "#c9ced6" }));
   const byDept = tally(active, (e) => e.department?.name ?? "No department");
   const byLocation = tally(active, (e) => e.location?.name ?? "No location");
   const byTenure = tally(active, (e) => tenureBand(e.dateOfJoining, today), TENURE_BANDS);
@@ -214,7 +214,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
             <Panel title="Headcount trend">
               <Bars data={series.map((p) => ({ label: p.label, value: p.headcount, title: `${p.label}: ${p.headcount}` }))} height={120} rotateLabels />
             </Panel>
-            <Panel title="Joiners and leavers" subtitle="Caramel: joiners · red: leavers">
+            <Panel title="Joiners and leavers" subtitle="Blue: joiners · red: leavers">
               <div className="row gap-2" style={{ alignItems: "stretch" }}>
                 <div style={{ flex: 1 }}><Bars data={series.map((p) => ({ label: p.label, value: p.joiners, title: `${p.label}: ${p.joiners} joined` }))} height={50} /></div>
               </div>
@@ -236,9 +236,9 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
                 <Legend parts={byStatus} />
               </div>
             </Panel>
-            <Panel title="Worker type"><HBars rows={byWorker} total={active.length} colour="#b8732f" /></Panel>
+            <Panel title="Worker type"><HBars rows={byWorker} total={active.length} colour="#36b8c9" /></Panel>
             <Panel title="By department"><HBars rows={byDept} total={active.length} /></Panel>
-            <Panel title="By location"><HBars rows={byLocation} total={active.length} colour="#b8732f" /></Panel>
+            <Panel title="By location"><HBars rows={byLocation} total={active.length} colour="#9b7ede" /></Panel>
             <Panel title="Tenure"><HBars rows={byTenure} total={active.length} colour="#8bc34a" /></Panel>
             <Panel title="Age"><HBars rows={byAge} total={active.length} colour="#f5b83d" /></Panel>
             <Panel title="Gender mix by department" pad={false}>
@@ -265,7 +265,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
             <Panel title="By leave type">
               {leaveByType.length === 0 ? <div className="text-sm subtle">No approved leave yet this year.</div> : (
                 <HBars rows={leaveByType.map((l) => ({ label: ltName.get(l.leaveTypeId) ?? "—", value: Math.round(Number(l._sum.totalDays ?? 0) * 10) / 10 })).sort((a, b) => b.value - a.value)}
-                  total={leaveByType.reduce((s, l) => s + Number(l._sum.totalDays ?? 0), 0)} colour="#b8732f" />
+                  total={leaveByType.reduce((s, l) => s + Number(l._sum.totalDays ?? 0), 0)} colour="#9b7ede" />
               )}
             </Panel>
           </div>

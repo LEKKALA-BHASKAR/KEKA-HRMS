@@ -77,7 +77,7 @@
   font-weight: 600;
   white-space: nowrap;
 }
-.primaryAction { background: #fff; color: var(--brand-700); }
+.primaryAction { background: var(--surface); color: var(--brand-700); }
 .primaryAction:hover { background: var(--brand-50); }
 .secondaryAction { border: 1px solid rgba(255, 255, 255, .55); color: #fff; }
 .secondaryAction:hover { background: rgba(255, 255, 255, .12); }

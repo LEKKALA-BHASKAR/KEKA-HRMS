@@ -9,13 +9,13 @@ import type { ReactNode } from "react";
  */
 
 // BOSS HR series colours, in this fixed order (checked for colour-blind separation and 3:1 contrast on white).
-export const CHART_COLORS = ["#b8732f", "#6c4fa3", "#1f8a70", "#b38a14", "#b5482a", "#5562a8", "#d0643c", "#8e4c8f"];
-export const GENDER_COLORS: Record<string, string> = { Female: "#6c4fa3", Male: "#b8732f", "Non-binary": "#1f8a70", "Prefer not to respond": "#b29d86", "Not specified": "#b38a14" };
+export const CHART_COLORS = ["#2f62e8", "#d07a1f", "#0e8f7f", "#7a4fd6", "#c2417a", "#5f8f1f", "#1f8fc2", "#a8862a"];
+export const GENDER_COLORS: Record<string, string> = { Female: "#7a4fd6", Male: "#2f62e8", "Non-binary": "#0e8f7f", "Prefer not to respond": "#a9b1bf", "Not specified": "#a8862a" };
 
 const FONT = "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif";
-const AXIS = "#8a7360";
-const GRID = "#f1e8dc";
-const TEXT = "#4a3526";
+const AXIS = "#8891a3";
+const GRID = "#eef0f4";
+const TEXT = "#3b4252";
 
 function niceMax(v: number): number {
   if (v <= 0) return 1;
@@ -68,7 +68,7 @@ export interface BarDatum { label: string; value: number; segments?: Array<{ lab
 
 /** Vertical bars with value labels; segments stack, `series` groups, `line` adds a right axis. */
 export function BarChart({
-  rows, width = 960, height = 320, color = "#b8732f", yLabel, xLabel, legend, pct, series, seriesColors = ["#b8732f", "#6c4fa3"], line, title,
+  rows, width = 960, height = 320, color = "#3b66f6", yLabel, xLabel, legend, pct, series, seriesColors = ["#2f62e8", "#d07a1f"], line, title,
 }: {
   rows: BarDatum[]; width?: number; height?: number; color?: string; yLabel?: string; xLabel?: string; legend?: string; pct?: boolean;
   series?: Array<{ label: string; values: number[] }>; seriesColors?: string[];
@@ -80,7 +80,7 @@ export function BarChart({
     ? series.map((s, i) => ({ label: s.label, color: seriesColors[i % seriesColors.length] }))
     : segLabels.length
       ? segLabels.map((l, i) => ({ label: l, color: GENDER_COLORS[l] ?? CHART_COLORS[i % CHART_COLORS.length] }))
-      : [...(legend ? [{ label: legend, color }] : []), ...(line ? [{ label: line.label, color: "#1f8a70" }] : [])];
+      : [...(legend ? [{ label: legend, color }] : []), ...(line ? [{ label: line.label, color: "#d07a1f" }] : [])];
   const longest = Math.max(1, ...rows.map((r) => wrap(r.label, Math.max(40, (width - 120) / Math.max(1, rows.length) - 6)).length));
   const m = { top: 28, right: line ? 70 : 24, bottom: 26 + longest * 15 + (xLabel ? 22 : 0) + (legendItems.length ? 26 : 0), left: 64 };
   const pw = width - m.left - m.right, ph = height - m.top - m.bottom;
@@ -114,7 +114,7 @@ export function BarChart({
       }) : null}
       {yLabel ? <text transform={`translate(18 ${m.top + ph / 2}) rotate(-90)`} fontSize={13} textAnchor="middle" fill={AXIS}>{yLabel}</text> : null}
       {line ? <text transform={`translate(${width - 12} ${m.top + ph / 2}) rotate(90)`} fontSize={13} textAnchor="middle" fill={AXIS}>{line.axisLabel}</text> : null}
-      <line x1={m.left} x2={m.left + pw} y1={m.top + ph} y2={m.top + ph} stroke="#d9c6ae" />
+      <line x1={m.left} x2={m.left + pw} y1={m.top + ph} y2={m.top + ph} stroke="#cdd4e0" />
       {rows.map((r, i) => {
         const cx = m.left + band * i + band / 2;
         const lines = wrap(r.label, Math.max(40, band - 6));
@@ -166,8 +166,8 @@ export function BarChart({
       })}
       {line ? (
         <g>
-          <polyline fill="none" stroke="#1f8a70" strokeWidth={2} points={line.values.map((v, i) => `${m.left + band * i + band / 2},${ly(v)}`).join(" ")} />
-          {line.values.map((v, i) => <circle key={i} cx={m.left + band * i + band / 2} cy={ly(v)} r={3.5} fill="#1f8a70"><title>{`${rows[i]?.label}: ${v}%`}</title></circle>)}
+          <polyline fill="none" stroke="#d07a1f" strokeWidth={2} points={line.values.map((v, i) => `${m.left + band * i + band / 2},${ly(v)}`).join(" ")} />
+          {line.values.map((v, i) => <circle key={i} cx={m.left + band * i + band / 2} cy={ly(v)} r={3.5} fill="#d07a1f"><title>{`${rows[i]?.label}: ${v}%`}</title></circle>)}
         </g>
       ) : null}
       {xLabel ? <text x={m.left + pw / 2} y={height - (legendItems.length ? 34 : 8)} fontSize={13} textAnchor="middle" fill={AXIS}>{xLabel}</text> : null}
@@ -177,7 +177,7 @@ export function BarChart({
 }
 
 /** An area line with a labelled point per month (Keka's "Overall Attrition"). */
-export function AreaChart({ points, width = 960, height = 320, color = "#b8732f", fill = "#f6e7d3", yLabel, legend, pct }: {
+export function AreaChart({ points, width = 960, height = 320, color = "#3b66f6", fill = "#dbe6fe", yLabel, legend, pct }: {
   points: Array<{ label: string; value: number }>; width?: number; height?: number; color?: string; fill?: string; yLabel?: string; legend?: string; pct?: boolean;
 }) {
   const m = { top: 28, right: 28, bottom: 64, left: 64 };
@@ -240,7 +240,7 @@ export function DonutChart({ parts, centre, width = 640, height = 280, legendBel
   return (
     <svg viewBox={`0 0 ${width} ${height}`} width="100%" role="img" aria-label={colored.map((p) => `${p.label} ${p.value}`).join(", ")} style={{ display: "block", fontFamily: FONT }}>
       <rect width={width} height={height} fill="#fff" />
-      {total === 0 ? <circle cx={cx} cy={cy} r={(r + ir) / 2} fill="none" stroke="#f1e8dc" strokeWidth={r - ir} /> : null}
+      {total === 0 ? <circle cx={cx} cy={cy} r={(r + ir) / 2} fill="none" stroke="#eef0f4" strokeWidth={r - ir} /> : null}
       {arcs.map((a) => (
         <g key={a.p.label}>
           <path d={a.d} fill={a.p.color} stroke="#fff" strokeWidth={1}><title>{`${a.p.label}: ${a.p.value}`}</title></path>
@@ -248,7 +248,7 @@ export function DonutChart({ parts, centre, width = 640, height = 280, legendBel
         </g>
       ))}
       <circle cx={cx} cy={cy} r={ir - 2} fill="#fff" />
-      <text x={cx} y={cy + 9} fontSize={26} fontWeight={500} textAnchor="middle" fill="#2a1910">{centre ?? String(total)}</text>
+      <text x={cx} y={cy + 9} fontSize={26} fontWeight={500} textAnchor="middle" fill="#10131a">{centre ?? String(total)}</text>
       {legendBelow
         ? <Legend items={colored.map((p) => ({ label: p.label, color: p.color }))} y={height - 12} width={width} />
         : colored.map((p, i) => {
@@ -258,7 +258,7 @@ export function DonutChart({ parts, centre, width = 640, height = 280, legendBel
               <g key={p.label} transform={`translate(${legendX},${ly})`}>
                 <rect width={11} height={11} y={-10} rx={2} fill={p.color} />
                 <text x={20} y={0} fontSize={13} fill={TEXT}>{p.label}</text>
-                <text x={20} y={18} fontSize={13} fill="#2a1910" fontWeight={500}>{p.value}</text>
+                <text x={20} y={18} fontSize={13} fill="#10131a" fontWeight={500}>{p.value}</text>
               </g>
             );
           })}
@@ -267,7 +267,7 @@ export function DonutChart({ parts, centre, width = 640, height = 280, legendBel
 }
 
 /** A small trend line for KPI cards. */
-export function Sparkline({ values, width = 300, height = 64, color = "#b8732f" }: { values: number[]; width?: number; height?: number; color?: string }) {
+export function Sparkline({ values, width = 300, height = 64, color = "#3b66f6" }: { values: number[]; width?: number; height?: number; color?: string }) {
   if (values.length < 2) return <svg viewBox={`0 0 ${width} ${height}`} width="100%" aria-hidden="true" />;
   const max = Math.max(...values), min = Math.min(...values);
   const span = max - min || 1;
@@ -290,7 +290,7 @@ export function Sparkline({ values, width = 300, height = 64, color = "#b8732f" 
 }
 
 /** Horizontal bars with the value at the end, for rankings. */
-export function HBars({ rows, color = "#b8732f", format = (n: number) => String(n), max }: {
+export function HBars({ rows, color = "#3b66f6", format = (n: number) => String(n), max }: {
   rows: Array<{ label: string; value: number; note?: ReactNode }>; color?: string; format?: (n: number) => string; max?: number;
 }) {
   const top = max ?? Math.max(1, ...rows.map((r) => r.value));

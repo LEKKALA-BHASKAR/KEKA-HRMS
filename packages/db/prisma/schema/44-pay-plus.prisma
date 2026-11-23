@@ -1,0 +1,401 @@
+// ============================================================================
+//  Pay features from Gusto and ADP, built on the HRMS's payroll:
+//  - earned wage access (draw part of this month's earned net pay early,
+//    recovered by the month's payroll as a deduction);
+//  - pay splits and savings goals (net pay divided across bank accounts);
+//  - wage garnishments (court attachment and maintenance orders, within the
+//    Code of Civil Procedure's protected amount), with a remittance register;
+//  - payroll giving (monthly gifts to approved charities, matched by the
+//    employer, with an 80G register);
+//  - the "safe to pay" cash check and payroll on autopilot;
+//  - market pay benchmarks from an uploaded survey;
+//  - employment and income verification for lenders, with the employee's
+//    consent, a PIN and a viewing log.
+//  Monthly amounts reach payroll as one-off deductions (AdhocTransaction)
+//  tagged with their source, so the run, payslip and ledger need no change.
+// ============================================================================
+
+enum EwaStatus {
+  REQUESTED
+  PAID
+  REJECTED
+  CANCELLED
+}
+
+model EwaSettings {
+  id       String @id @default(cuid())
+  tenantId String @unique
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  enabled             Boolean  @default(false)
+  /// Share of earned-to-date net pay that may be drawn.
+  maxPct              Int      @default(50)
+  maxRequestsPerMonth Int      @default(2)
+  minAmount           Decimal  @default(500) @db.Decimal(12, 2)
+  /// Flat fee per draw (recovered with it); 0 for none.
+  fee                 Decimal  @default(0) @db.Decimal(12, 2)
+  /// Payroll pays out each request by hand (true) or requests are paid as made.
+  needsApproval       Boolean  @default(true)
+  /// No new requests in the last days of the month (payroll is being prepared).
+  closeDaysBeforeMonthEnd Int  @default(3)
+  updatedAt           DateTime @updatedAt
+
+  @@map("ewa_settings")
+}
+
+model EwaRequest {
+  id          String @id @default(cuid())
+  tenantId    String
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  employeeId  String
+  employee    Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  year        Int
+  month       Int
+  amount      Decimal  @db.Decimal(12, 2)
+  fee         Decimal  @default(0) @db.Decimal(12, 2)
+  status      EwaStatus @default(REQUESTED)
+  /// The quote when asked, for the record.
+  earnedAtRequest    Decimal @db.Decimal(14, 2)
+  availableAtRequest Decimal @db.Decimal(14, 2)
+  requestedAt DateTime @default(now())
+  decidedById String?
+  decidedAt   DateTime?
+  rejectReason String?
+  paidAt      DateTime?
+  paidReference String?
+  /// The deduction that recovers it in the month's payroll.
+  adhocTransactionId String?
+
+  @@index([tenantId, status])
+  @@index([employeeId, year, month])
+  @@map("ewa_requests")
+}
+
+enum PaySplitKind {
+  FIXED
+  PERCENT
+}
+
+/// Part of an employee's net pay sent to another of their bank accounts (a savings goal, rent, a SIP).
+model PaySplit {
+  id            String @id @default(cuid())
+  tenantId      String
+  tenant        Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  employeeId    String
+  employee      Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  bankAccountId String
+  bankAccount   EmployeeBankAccount @relation(fields: [bankAccountId], references: [id], onDelete: Cascade)
+  label         String
+  kind          PaySplitKind
+  value         Decimal  @db.Decimal(12, 2)
+  /// A savings goal's target; progress is what has been paid into it.
+  goalAmount    Decimal? @db.Decimal(14, 2)
+  priority      Int      @default(1)
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([tenantId])
+  @@index([employeeId])
+  @@index([bankAccountId])
+  @@map("pay_splits")
+}
+
+enum GarnishmentKind {
+  ATTACHMENT
+  MAINTENANCE
+  TAX_RECOVERY
+  OTHER
+}
+
+enum GarnishmentStatus {
+  ACTIVE
+  SUSPENDED
+  COMPLETED
+  WITHDRAWN
+}
+
+/// A court or authority order to deduct from an employee's salary and pay it over.
+model Garnishment {
+  id           String @id @default(cuid())
+  tenantId     String
+  tenant       Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  employeeId   String
+  employee     Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  kind         GarnishmentKind
+  authority    String
+  caseNumber   String
+  orderDate    DateTime
+  payeeName    String
+  payeeDetails String?
+  /// The decree amount to recover; null for open-ended (maintenance) orders.
+  totalAmount  Decimal? @db.Decimal(14, 2)
+  /// The instalment: a fixed amount, or a % of net pay.
+  monthlyAmount Decimal? @db.Decimal(12, 2)
+  percentOfNet  Decimal? @db.Decimal(5, 2)
+  priority     Int      @default(1)
+  status       GarnishmentStatus @default(ACTIVE)
+  startYear    Int
+  startMonth   Int
+  notes        String?
+  createdById  String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  deductions GarnishmentDeduction[]
+
+  @@index([tenantId, status])
+  @@index([employeeId])
+  @@map("garnishments")
+}
+
+model GarnishmentDeduction {
+  id            String @id @default(cuid())
+  tenantId      String
+  tenant        Tenant      @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  garnishmentId String
+  garnishment   Garnishment @relation(fields: [garnishmentId], references: [id], onDelete: Cascade)
+  year          Int
+  month         Int
+  amount        Decimal @db.Decimal(12, 2)
+  /// The net pay the limit was worked out on, and the limit.
+  referenceNet  Decimal @db.Decimal(14, 2)
+  attachableLimit Decimal @db.Decimal(14, 2)
+  capped        Boolean @default(false)
+  adhocTransactionId String?
+  remittedAt    DateTime?
+  remittanceRef String?
+  createdAt     DateTime @default(now())
+
+  @@unique([garnishmentId, year, month])
+  @@index([tenantId, year, month])
+  @@map("garnishment_deductions")
+}
+
+/// A charity employees may give to through payroll.
+model Charity {
+  id             String @id @default(cuid())
+  tenantId       String
+  tenant         Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  name           String
+  registrationNo String?
+  pan            String?
+  /// Gifts qualify for a deduction under section 80G.
+  has80G         Boolean @default(true)
+  isActive       Boolean @default(true)
+  createdAt      DateTime @default(now())
+
+  pledges       GivingPledge[]
+  contributions GivingContribution[]
+
+  @@unique([tenantId, name])
+  @@map("charities")
+}
+
+model GivingSettings {
+  id              String @id @default(cuid())
+  tenantId        String @unique
+  tenant          Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  enabled         Boolean @default(false)
+  /// The employer adds this % of each gift…
+  matchPct        Int     @default(0)
+  /// …up to this much per employee per month (0 = no cap).
+  matchCapMonthly Decimal @default(0) @db.Decimal(12, 2)
+  updatedAt       DateTime @updatedAt
+
+  @@map("giving_settings")
+}
+
+enum PledgeStatus {
+  ACTIVE
+  STOPPED
+}
+
+model GivingPledge {
+  id            String @id @default(cuid())
+  tenantId      String
+  tenant        Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  employeeId    String
+  employee      Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  charityId     String
+  charity       Charity  @relation(fields: [charityId], references: [id], onDelete: Cascade)
+  monthlyAmount Decimal  @db.Decimal(12, 2)
+  status        PledgeStatus @default(ACTIVE)
+  startYear     Int
+  startMonth    Int
+  stoppedAt     DateTime?
+  createdAt     DateTime @default(now())
+
+  contributions GivingContribution[]
+
+  @@index([tenantId, status])
+  @@index([employeeId])
+  @@index([charityId])
+  @@map("giving_pledges")
+}
+
+model GivingContribution {
+  id          String @id @default(cuid())
+  tenantId    String
+  tenant      Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  pledgeId    String
+  pledge      GivingPledge @relation(fields: [pledgeId], references: [id], onDelete: Cascade)
+  employeeId  String
+  charityId   String
+  charity     Charity      @relation(fields: [charityId], references: [id], onDelete: Cascade)
+  year        Int
+  month       Int
+  amount      Decimal @db.Decimal(12, 2)
+  matchAmount Decimal @default(0) @db.Decimal(12, 2)
+  adhocTransactionId String?
+  remittedAt  DateTime?
+  remittanceRef String?
+  createdAt   DateTime @default(now())
+
+  @@unique([pledgeId, year, month])
+  @@index([tenantId, year, month])
+  @@index([charityId])
+  @@map("giving_contributions")
+}
+
+/// Cash on hand and bills due, entered (or read from the ledger) for the "safe to pay" check.
+model CashPosition {
+  id            String @id @default(cuid())
+  tenantId      String
+  tenant        Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  asOf          DateTime
+  bankBalance   Decimal @db.Decimal(16, 2)
+  upcomingBills Decimal @default(0) @db.Decimal(16, 2)
+  note          String?
+  enteredById   String?
+  createdAt     DateTime @default(now())
+
+  @@index([tenantId, asOf])
+  @@map("cash_positions")
+}
+
+/// Payroll on autopilot: the month's run is prepared and, after a day's notice, finalised by itself.
+model PayrollAutopilot {
+  id          String @id @default(cuid())
+  tenantId    String @unique
+  tenant      Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  enabled     Boolean  @default(false)
+  /// Days before the pay date to submit.
+  daysBefore  Int      @default(2)
+  /// Hours of notice before submitting, during which an admin can cancel.
+  noticeHours Int      @default(24)
+  /// Finalised in this person's name (who switched it on).
+  enabledById String?
+  enabledAt   DateTime?
+  updatedAt   DateTime @updatedAt
+
+  @@map("payroll_autopilot")
+}
+
+enum AutopilotStatus {
+  SCHEDULED
+  SUBMITTED
+  CANCELLED
+  BLOCKED
+}
+
+model PayrollAutopilotRun {
+  id           String @id @default(cuid())
+  tenantId     String
+  tenant       Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  runId        String     @unique
+  run          PayrollRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+  status       AutopilotStatus
+  scheduledFor DateTime?
+  reasons      String[]   @default([])
+  submittedAt  DateTime?
+  cancelledById String?
+  cancelledAt  DateTime?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@index([tenantId, status])
+  @@map("payroll_autopilot_runs")
+}
+
+/// A market pay survey (uploaded export), with percentiles per role and city.
+model PayBenchmarkSurvey {
+  id            String @id @default(cuid())
+  tenantId      String
+  tenant        Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  name          String
+  source        String?
+  effectiveDate DateTime
+  isActive      Boolean @default(true)
+  createdById   String?
+  createdAt     DateTime @default(now())
+
+  rates PayBenchmarkRate[]
+
+  @@index([tenantId])
+  @@map("pay_benchmark_surveys")
+}
+
+model PayBenchmarkRate {
+  id       String @id @default(cuid())
+  tenantId String
+  tenant   Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  surveyId String
+  survey   PayBenchmarkSurvey @relation(fields: [surveyId], references: [id], onDelete: Cascade)
+  jobTitle String
+  city     String?
+  p25      Decimal @db.Decimal(14, 2)
+  p50      Decimal @db.Decimal(14, 2)
+  p75      Decimal @db.Decimal(14, 2)
+  p90      Decimal @db.Decimal(14, 2)
+
+  @@index([surveyId])
+  @@index([tenantId])
+  @@map("pay_benchmark_rates")
+}
+
+enum VerificationScope {
+  /// Employed or not, since when, designation.
+  EMPLOYMENT
+  /// …plus an income band.
+  INCOME_BAND
+  /// …plus the exact annual CTC and last month's net pay.
+  INCOME_EXACT
+}
+
+/// An employee's consent for a named verifier (a bank, a landlord) to confirm their employment.
+model EmploymentVerification {
+  id            String @id @default(cuid())
+  tenantId      String
+  tenant        Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  employeeId    String
+  employee      Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  verifierName  String
+  verifierEmail String?
+  purpose       String
+  scope         VerificationScope
+  token         String   @unique
+  /// The verifier also needs this PIN (shared by the employee separately).
+  pinHash       String
+  expiresAt     DateTime
+  maxViews      Int      @default(5)
+  revokedAt     DateTime?
+  createdAt     DateTime @default(now())
+
+  views EmploymentVerificationView[]
+
+  @@index([tenantId])
+  @@index([employeeId])
+  @@map("employment_verifications")
+}
+
+model EmploymentVerificationView {
+  id             String @id @default(cuid())
+  verificationId String
+  verification   EmploymentVerification @relation(fields: [verificationId], references: [id], onDelete: Cascade)
+  viewedAt       DateTime @default(now())
+  ip             String?
+  ok             Boolean  @default(true)
+
+  @@index([verificationId])
+  @@map("employment_verification_views")
+}

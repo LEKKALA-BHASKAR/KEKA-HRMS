@@ -2,6 +2,8 @@ import "server-only";
 import { prisma } from "@keka/db";
 import { PERMISSIONS } from "@keka/rbac";
 import { understand, numbersGrounded, VISIT_STATUS_LABEL, istClock, type AssistantIntent, type Understanding } from "@keka/services";
+import { parseCommand } from "@keka/services";
+import { plan } from "./assistant-actions";
 import { can, canAny, type Viewer } from "./context";
 import { aiEnabled, aiText } from "./ai";
 import { quickActions } from "./nav";
@@ -30,6 +32,8 @@ export interface AssistantAnswer {
   /** "data": from records; "guide": where to go; "ai": phrased by the model from the same facts. */
   mode: "data" | "guide" | "ai";
   intent: AssistantIntent;
+  /** A command to confirm before it runs ("apply casual leave tomorrow"). */
+  proposal?: { token: string; title: string; confirm: string; lines: string[] };
 }
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -268,6 +272,14 @@ at most three sentences; plain text, no markdown, no lists; address the employee
 /** Answer a question for this viewer. */
 export async function ask(viewer: Viewer, question: string): Promise<AssistantAnswer> {
   const q = question.trim().slice(0, 300);
+  // A request to do something becomes a proposal to confirm; nothing runs yet.
+  const ist = new Date(Date.now() + 330 * 60_000);
+  const cmd = parseCommand(q, new Date(Date.UTC(ist.getUTCFullYear(), ist.getUTCMonth(), ist.getUTCDate())));
+  if (cmd) {
+    const p = await plan(viewer, cmd);
+    const intent = cmd.kind === "APPLY_LEAVE" ? "APPLY_LEAVE" : "APPROVALS";
+    return p.kind === "proposal" ? { intent, text: p.text, facts: [], links: [], mode: "data", proposal: p.proposal } : answer(intent, p.text, [], p.links ?? [], "guide");
+  }
   const u = understand(q);
   const base = await skill(viewer, u);
   // A model only rephrases data answers, and only when every number survives.

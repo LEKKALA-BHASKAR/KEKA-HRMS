@@ -26,7 +26,7 @@ export default async function CareerSiteConfigPage() {
     prisma.careerSiteSnapshot.findMany({ where: { tenantId: t }, orderBy: { version: "desc" }, take: 20 }),
     prisma.job.findMany({ where: { tenantId: t, status: "OPEN", isPublished: true }, select: { id: true } }),
   ]);
-  const issues = accessibilityIssues({ primaryColor: site?.primaryColor ?? "#3b2416", accentColor: site?.accentColor ?? "#935a2a" }, content);
+  const issues = accessibilityIssues({ primaryColor: site?.primaryColor ?? "#1e2d8a", accentColor: site?.accentColor ?? "#2547eb" }, content);
   const links = content.flatMap((c) => extractLinks(`${c.body} ${site?.about ?? ""}`).map((url) => ({ from: c.title, url })));
   const broken = brokenCareerLinks(links, { openJobIds: new Set(openJobs.map((j) => j.id)), publishedSlugs: new Set(content.filter((c) => c.status === "PUBLISHED" && c.slug).map((c) => c.slug!)) });
   const locales = config ? hireStringList(config.locales) : ["en"];

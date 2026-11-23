@@ -265,7 +265,7 @@ function PraiseForm({ people, badges, projects, group, onCancel, onDone }: {
           value={message} onChange={(e) => setMessage(e.target.value)} maxLength={1000} />
         <HelpMeWrite text={message} setText={setMessage} kind="PRAISE" badge={badge?.name} names={names()} />
         <div className={d.badgeTile}>
-          <span className={d.badgeBox}>{badge ? <Medal color={badge.color} icon={badge.icon} size={40} /> : <Medal color="#cfbba3" icon="star" size={40} />}</span>
+          <span className={d.badgeBox}>{badge ? <Medal color={badge.color} icon={badge.icon} size={40} /> : <Medal color="#c9ced8" icon="star" size={40} />}</span>
           <button type="button" className={d.badgeLink} aria-expanded={picking} onClick={() => setPicking((x) => !x)}>{badge ? badge.name : "Select badge"}</button>
           {badge ? <button type="button" className={d.linkBtn} onClick={() => setBadge(null)}>Clear</button> : null}
           <input type="hidden" name="badgeId" value={badge?.id ?? ""} />

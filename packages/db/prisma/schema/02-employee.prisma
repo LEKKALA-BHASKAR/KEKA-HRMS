@@ -291,6 +291,13 @@ model Employee {
   geoPunchAttempts GeoPunchAttempt[]
   hostedVisits     Visit[] @relation("VisitHost")
 
+  // --- Pay plus (44-pay-plus) ---
+  ewaRequests             EwaRequest[]
+  paySplits               PaySplit[]
+  garnishments            Garnishment[]
+  givingPledges           GivingPledge[]
+  employmentVerifications EmploymentVerification[]
+
   @@unique([tenantId, employeeNumber])
   @@index([tenantId, status])
   @@index([tenantId, departmentId])
@@ -492,6 +499,8 @@ model EmployeeBankAccount {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  paySplits PaySplit[]
 
   @@index([employeeId])
   @@map("employee_bank_accounts")

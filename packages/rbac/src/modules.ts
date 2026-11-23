@@ -19,7 +19,7 @@ export interface ModuleDefinition {
 
 export type ModuleKey =
   | "payroll" | "expenses" | "assets" | "helpdesk" | "performance"
-  | "hire" | "projects" | "engage" | "learn" | "analytics" | "visitors";
+  | "hire" | "projects" | "engage" | "learn" | "analytics" | "visitors" | "staffing";
 
 export const MODULES: ModuleDefinition[] = [
   { key: "payroll", label: "Payroll & Accounting", description: "Payroll runs, statutory filings, loans, tax proofs and the general ledger.", domains: ["payroll", "accounting"] },
@@ -33,6 +33,7 @@ export const MODULES: ModuleDefinition[] = [
   { key: "learn", label: "Learn", description: "Courses and training programmes.", domains: ["learning", "training"] },
   { key: "analytics", label: "Analytics", description: "HR dashboards and attrition risk.", domains: ["analytics"] },
   { key: "visitors", label: "Visitors (VMS)", description: "Visitor invitations, front desk, lobby kiosk, watchlist, cameras and the emergency roll-call.", domains: ["visitor"] },
+  { key: "staffing", label: "Staffing", description: "For staffing firms: client contacts, job orders, submissions, placements with pay and bill rates, client-approved timesheets, invoices, credentials and redeployment.", domains: ["staffing"] },
 ];
 
 export const MODULE_KEYS = MODULES.map((m) => m.key);

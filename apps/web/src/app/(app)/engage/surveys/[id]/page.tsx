@@ -20,7 +20,7 @@ const HEAT_BG: Record<string, string> = { none: "transparent", low: "rgba(229,83
 const P = PERMISSIONS;
 const TYPE_LABEL: Record<string, string> = { RATING: "Agreement 1–5", NPS: "Likelihood 0–10", SINGLE_CHOICE: "Single choice", MULTI_CHOICE: "Multiple choice", TEXT: "Free text" };
 const KIND_LABEL: Record<string, string> = { PULSE: "Pulse survey", ENGAGEMENT: "Engagement survey", ENPS: "eNPS survey", POLL: "Poll" };
-const RATING_COLOURS = ["#e5534b", "#f0a07a", "#d9c6ae", "#7fc28a", "#3f9d5a"];
+const RATING_COLOURS = ["#e5534b", "#f0a07a", "#c9ced6", "#7fc28a", "#3f9d5a"];
 
 function npsTone(score: number) { return score >= 30 ? "pos" : score < 0 ? "neg" : undefined; }
 
@@ -207,7 +207,7 @@ export default async function SurveyPage({ params, searchParams }: { params: Pro
                     <div className="row gap-4 wrap" style={{ alignItems: "center" }}>
                       <Donut size={110} stroke={16} parts={[
                         { value: q.nps.detractors, colour: "#e5534b", label: "Detractors" },
-                        { value: q.nps.passives, colour: "#d9c6ae", label: "Passives" },
+                        { value: q.nps.passives, colour: "#c9ced6", label: "Passives" },
                         { value: q.nps.promoters, colour: "#3f9d5a", label: "Promoters" },
                       ]}>
                         <div className={`strong ${npsTone(q.nps.score) ?? ""}`}>{q.nps.score > 0 ? `+${q.nps.score}` : q.nps.score}</div><div className="text-xs subtle">eNPS</div>

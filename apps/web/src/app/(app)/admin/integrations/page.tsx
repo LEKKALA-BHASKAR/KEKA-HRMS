@@ -87,7 +87,7 @@ export default async function IntegrationsPage() {
           <Card title="Register a device"><DeviceForm locations={locations.map((l) => ({ value: l.id, label: l.name }))} /></Card>
           <Card title="Pushing punches">
             <p className="text-sm">The device bridge posts punches with a key allowed to push attendance. Employees are matched by their attendance number, or their employee number when that is blank. Direction is optional; without it a day&apos;s punches alternate in and out.</p>
-            <pre className="mono text-xs" style={{ whiteSpace: "pre-wrap", padding: 12, background: "var(--surface-2, #f5ece0)", borderRadius: 6 }}>{`curl -X POST https://${host}/api/v1/attendance/punches \\
+            <pre className="mono text-xs" style={{ whiteSpace: "pre-wrap", padding: 12, background: "var(--surface-2, #f4f4f5)", borderRadius: 6 }}>{`curl -X POST https://${host}/api/v1/attendance/punches \\
   -H "Authorization: Bearer <api key>" -H "Content-Type: application/json" \\
   -d '{"punches":[{"employeeCode":"ACM0009","timestamp":"2026-10-01T09:04:00+05:30","direction":"IN","deviceSerial":"${devices[0]?.serialNumber ?? "BLR-GATE-1"}"}]}'`}</pre>
             <p className="text-xs subtle">Up to 500 punches per request. A punch within a minute of one already recorded is counted as a duplicate, so a device can safely re-send its buffer.</p>
@@ -136,7 +136,7 @@ export default async function IntegrationsPage() {
           <Card title="Add a webhook"><CreateWebhook events={Object.entries(WEBHOOK_EVENTS).filter(([k]) => k !== "ping").map(([value, label]) => ({ value, label }))} /></Card>
           <Card title="Reading data">
             <p className="text-sm">Keys allowed to read can call these. Lists page with <span className="mono">nextCursor</span>; pass it back as <span className="mono">cursor</span> until it is null.</p>
-            <pre className="mono text-xs" style={{ whiteSpace: "pre-wrap", padding: 12, background: "var(--surface-2, #f5ece0)", borderRadius: 6 }}>{`GET https://${host}/api/v1/employees?status=ACTIVE&limit=100      (employees:read)
+            <pre className="mono text-xs" style={{ whiteSpace: "pre-wrap", padding: 12, background: "var(--surface-2, #f4f4f5)", borderRadius: 6 }}>{`GET https://${host}/api/v1/employees?status=ACTIVE&limit=100      (employees:read)
 GET https://${host}/api/v1/employees/ACM0009                       (employees:read)
 GET https://${host}/api/v1/leave/requests?from=2026-10-01&to=2026-10-31  (leave:read)
 GET https://${host}/api/v1/payroll/runs?year=2026                  (payroll:read)`}</pre>

@@ -23,12 +23,12 @@ const ICONS: Record<string, (p: { className?: string; width?: number; height?: n
   home: IconHome, user: IconUser, inbox: IconInbox, team: IconTeam, finance: IconDollarCircle, org: IconOrg,
   engage: IconEngage, people: IconUsers, hire: IconUserPlus, performance: IconTarget, projects: IconTimer,
   payroll: IconWallet, ledger: IconLedger, settings: IconSettings, time: IconAlarm, learn: IconGraduationCap, analytics: IconChart,
-  visitors: IconShield,
+  visitors: IconShield, staffing: IconUserPlus,
 };
-/** Short rail labels; the full name is the page title and the tooltip. */
+/** Rail labels. */
 const SHORT: Record<string, string> = {
-  home: "Home", me: "Me", inbox: "Inbox", team: "My Team", finances: "Finances", org: "People", engage: "Engage", learn: "Learn",
-  hire: "Hiring", performance: "Perform", projects: "Projects", time: "Time", payroll: "Payroll", visitors: "Visitors",
+  home: "Home", me: "Me", inbox: "Inbox", team: "My Team", finances: "My Finances", org: "Org", engage: "Engage", learn: "Learn",
+  hire: "Hire", performance: "Performance", projects: "Projects", time: "Time", payroll: "Payroll", visitors: "Visitors", staffing: "Staffing",
 };
 
 const pathOf = (href: string) => href.split("?")[0];
@@ -72,13 +72,13 @@ export interface CreateAction { label: string; href: string; hint: string }
 export interface NavBadgeCounts { sections: Record<string, number>; tabs: Record<string, number>; notifications: number }
 
 /**
- * The BOSS HR frame, kept simple and familiar: a rail of modules on the
- * left, the module's pages as tabs across the top (with the rest under a
- * grouped "More" when they don't fit), and a top bar with search, Ask BOSS,
- * New, the colour theme, notifications and the account. On a phone the rail
- * becomes a drawer and a bottom bar holds Home, Inbox, clock-in and Me.
- * Clicks highlight at once and pages are fetched on hover, so moving around
- * feels instant; badge counts arrive after the page, never holding it up.
+ * The BOSS HR frame, laid out like Keka: a blue top bar across the page
+ * (logo block, company, search, Ask BOSS, New, notifications, account),
+ * a navy rail of modules down the left, and the open module's pages as an
+ * UPPERCASE tab row (the rest under a grouped "More" when they don't fit).
+ * On a phone the rail becomes a drawer and a bottom bar holds Home, Inbox,
+ * clock-in and Me. Clicks highlight at once and pages are fetched on hover;
+ * badge counts arrive after the page, never holding it up.
  */
 export function AppShell({ sections, user, company, actions, creates, settingsHref, askSuggestions, theme, pushKey, children }: {
   sections: NavSection[]; user: ShellUser; company: string; actions: QuickAction[];
@@ -133,38 +133,25 @@ export function AppShell({ sections, user, company, actions, creates, settingsHr
   const tabCount = (t: NavTab) => counts?.tabs[t.href] ?? 0;
 
   return (
-    <div className={`r-shell${drawer ? " drawer-open" : ""}`}>
+    <div className={`r-shell${drawer ? " drawer-open" : ""}`} data-mode={isDarkTheme(theme) ? "dark" : "light"}>
       <a href="#main" className="b-skip">Skip to content</a>
 
-      <aside className="r-rail" aria-label="Modules">
+      <header className="r-top">
         <Link href="/" className="r-brand" aria-label="BOSS HR home" onClick={() => go("/")}>
-          <span className="r-mark" aria-hidden="true">B</span>
+          <span className="r-wordmark">BOSS<small>HR</small></span>
         </Link>
-        <nav className="r-items" ref={rail}>
-          {zones.map((list, zi) => (
-            <div key={zi} className="r-zone">
-              {list.map((s) => {
-                const Icon = ICONS[s.icon] ?? IconHome;
-                const active = here?.section.key === s.key;
-                const n = counts?.sections[s.key] ?? 0;
-                return (
-                  <Link key={s.key} href={s.href} className={`r-item${active ? " active" : ""}`} aria-current={active ? "page" : undefined}
-                    title={s.label} onClick={() => go(s.href)} onMouseEnter={() => warm(s.href)} onFocus={() => warm(s.href)}>
-                    <span className="r-icon"><Icon width={22} height={22} />{n ? <span className="r-badge">{n > 99 ? "99+" : n}</span> : null}</span>
-                    <span className="r-label">{SHORT[s.key] ?? s.label}</span>
-                  </Link>
-                );
-              })}
-            </div>
-          ))}
-        </nav>
-        {settingsHref ? (
-          <Link href={settingsHref} className={`r-item r-foot${pathname.startsWith("/admin/settings") ? " active" : ""}`} title="Settings" onClick={() => go(settingsHref)}>
-            <span className="r-icon"><IconSettings width={21} height={21} /></span>
-            <span className="r-label">Settings</span>
-          </Link>
-        ) : null}
-      </aside>
+        <button type="button" className="b-icon-btn r-menu" aria-label="Open navigation" aria-expanded={drawer} onClick={() => setDrawer(true)}><IconMenu /></button>
+        <span className="r-company" title={company}>{company}</span>
+        <SearchPalette actions={actions} pages={pagesOf(sections)} />
+        <div className="b-top-spacer" />
+        <Assistant suggestions={askSuggestions} />
+        {creates.length ? <CreateMenu creates={creates} /> : null}
+        <Link href="/inbox/notifications" className="b-icon-btn" aria-label={`Notifications${counts?.notifications ? `, ${counts.notifications} unread` : ""}`} title="Notifications">
+          <IconBell width={21} height={21} />
+          {counts?.notifications ? <span className="b-badge-dot">{counts.notifications > 99 ? "99+" : counts.notifications}</span> : null}
+        </Link>
+        <AvatarMenu user={user} theme={theme} />
+      </header>
 
       <MobileDrawer open={drawer} sections={sections} here={here} company={company} onClose={() => setDrawer(false)} onGo={go} counts={counts} />
 
@@ -403,12 +390,12 @@ function CreateMenu({ creates }: { creates: CreateAction[] }) {
   );
 }
 
-function AvatarMenu({ user }: { user: ShellUser }) {
+function AvatarMenu({ user, theme }: { user: ShellUser; theme: string | null }) {
   const { open, setOpen, ref } = usePopover();
   return (
     <div ref={ref} className="b-pop">
       <button type="button" className="b-avatar-btn" aria-label="Account menu" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
-        <Avatar name={user.name} photoUrl={user.photoUrl} size={34} />
+        <Avatar name={user.name} photoUrl={user.photoUrl} size={36} />
       </button>
       {open ? (
         <div className="b-menu" role="menu">
@@ -421,6 +408,7 @@ function AvatarMenu({ user }: { user: ShellUser }) {
             </div>
           </div>
           {user.roles.length ? <div className="row gap-1 wrap" style={{ padding: "0 14px 10px" }}>{user.roles.map((r) => <span key={r} className="badge neutral" style={{ fontSize: 10.5 }}>{r}</span>)}</div> : null}
+          <ThemePanel initial={theme} />
           <div className="b-menu-items">
             {user.employeeId ? <Link role="menuitem" href={`/directory/${user.employeeId}`} onClick={() => setOpen(false)}>View profile</Link> : null}
             {user.employeeId ? <Link role="menuitem" href="/me/preferences" onClick={() => setOpen(false)}>Preferences</Link> : null}

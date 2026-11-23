@@ -76,7 +76,7 @@ export default async function HiringDashboard({ searchParams }: { searchParams: 
             <Panel title="Pipeline funnel" subtitle={stages.length ? "Applications that reached each stage, and the share that moved on" : "No hiring flow in use"}>
               {funnel.length ? (
                 <div className="stack gap-2">
-                  <HBars rows={funnel.map((f) => ({ label: f.label, value: f.value, note: f.conversion === null ? undefined : `${f.conversion}%` }))} color="#b8732f" />
+                  <HBars rows={funnel.map((f) => ({ label: f.label, value: f.value, note: f.conversion === null ? undefined : `${f.conversion}%` }))} color="#5bc0d0" />
                 </div>
               ) : <EmptyState title="Nothing to show" />}
             </Panel>

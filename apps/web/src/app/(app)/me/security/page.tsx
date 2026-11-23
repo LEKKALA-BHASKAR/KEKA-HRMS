@@ -50,7 +50,7 @@ export default async function SecurityPage() {
         ) : enrolling && uri && secret ? (
           <div className="grid grid-2" style={{ alignItems: "start" }}>
             <div className="stack gap-2" style={{ alignItems: "center", textAlign: "center" }}>
-              <span style={{ width: 200 }} dangerouslySetInnerHTML={{ __html: qrSvg(uri, { color: "#2a1910", moduleSize: 4 }).replace("<svg ", '<svg style="width:200px;height:200px" ') }} />
+              <span style={{ width: 200 }} dangerouslySetInnerHTML={{ __html: qrSvg(uri, { color: "#10131a", moduleSize: 4 }).replace("<svg ", '<svg style="width:200px;height:200px" ') }} />
               <div className="text-xs muted">Can&apos;t scan? Enter this key in the app:</div>
               <code className="mono text-sm" style={{ wordBreak: "break-all" }}>{base32Encode(secret).replace(/(.{4})/g, "$1 ").trim()}</code>
             </div>

@@ -276,6 +276,11 @@ model Candidate {
   communications     CandidateCommunication[]
   documents          CandidateDocument[]
   referralRecord     ReferralRecord?
+  // --- Staffing (43-staffing) ---
+  staffingSubmissions StaffingSubmission[]
+  staffingPlacements  StaffingPlacement[]
+  credentials         CandidateCredential[]
+  smsMessages         SmsMessage[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

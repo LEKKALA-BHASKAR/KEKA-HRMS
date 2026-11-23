@@ -230,6 +230,41 @@ export const PERMISSIONS = {
   VISITOR_MANAGE: "visitor.visit.manage",
   /// Settings, the watchlist, devices and the kiosk.
   VISITOR_SETTINGS: "visitor.settings.manage",
+
+  // --- Staffing (placing temps and hires with clients) ---------------------
+  /// See clients' contacts, job orders, submissions and placements.
+  STAFFING_VIEW: "staffing.desk.view",
+  /// Recruit: job orders, submissions, placements, credentials and timesheets.
+  STAFFING_MANAGE: "staffing.desk.manage",
+  /// Approve placements and rate or end-date changes.
+  STAFFING_APPROVE: "staffing.placement.approve",
+  /// Margins, commissions and client invoices.
+  STAFFING_FINANCE: "staffing.finance.manage",
+  /// Staffing defaults (burden, overtime, commission, invoice numbering).
+  STAFFING_SETTINGS: "staffing.settings.manage",
+
+  // --- Pay plus (from Gusto and ADP) ----------------------------------------
+  /// Draw part of this month's earned pay early (everyone, for themselves).
+  PAY_EWA_REQUEST: "payroll.ewa.request",
+  /// Split one's own net pay across bank accounts, savings goals (everyone).
+  PAY_SPLIT_SELF: "payroll.split.self",
+  /// Give to charity through payroll (everyone).
+  PAY_GIVING_SELF: "payroll.giving.self",
+  /// Earned wage access settings, approvals and payouts.
+  PAY_EWA_MANAGE: "payroll.ewa.manage",
+  /// Court and authority orders against salaries, and their remittance.
+  PAY_GARNISHMENT_MANAGE: "payroll.garnishment.manage",
+  /// Charities, the employer match and the giving register.
+  PAY_GIVING_MANAGE: "payroll.giving.manage",
+  /// The cash check and payroll on autopilot.
+  PAY_AUTOPILOT_MANAGE: "payroll.autopilot.manage",
+  /// Market pay benchmarks: see them, and upload surveys.
+  PAY_BENCHMARK_VIEW: "payroll.benchmark.view",
+  PAY_BENCHMARK_MANAGE: "payroll.benchmark.manage",
+  /// Let a lender or landlord verify one's employment (everyone, for themselves).
+  VERIFY_EMPLOYMENT_SELF: "employee.verification.self",
+  /// Give an outside accounting firm read-only access, and take it back.
+  PARTNER_ACCESS_MANAGE: "admin.partner.manage",
 } as const;
 
 export type Permission = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
@@ -423,6 +458,34 @@ export const PERMISSION_GROUPS: Array<{
       { key: PERMISSIONS.VISITOR_VIEW, label: "View all visits and the roll-call" },
       { key: PERMISSIONS.VISITOR_MANAGE, label: "Run the front desk (check in and out, walk-ins)" },
       { key: PERMISSIONS.VISITOR_SETTINGS, label: "Manage visitor settings, watchlist and devices" },
+    ],
+  },
+  {
+    module: "payroll",
+    label: "Pay plus",
+    permissions: [
+      { key: PERMISSIONS.PAY_EWA_REQUEST, label: "Draw earned pay early (own)" },
+      { key: PERMISSIONS.PAY_SPLIT_SELF, label: "Split own pay and set savings goals" },
+      { key: PERMISSIONS.PAY_GIVING_SELF, label: "Give to charity through payroll (own)" },
+      { key: PERMISSIONS.PAY_EWA_MANAGE, label: "Manage earned wage access" },
+      { key: PERMISSIONS.PAY_GARNISHMENT_MANAGE, label: "Manage wage garnishments" },
+      { key: PERMISSIONS.PAY_GIVING_MANAGE, label: "Manage payroll giving" },
+      { key: PERMISSIONS.PAY_AUTOPILOT_MANAGE, label: "Cash check and payroll autopilot" },
+      { key: PERMISSIONS.PAY_BENCHMARK_VIEW, label: "View market pay benchmarks" },
+      { key: PERMISSIONS.PAY_BENCHMARK_MANAGE, label: "Upload market pay surveys" },
+      { key: PERMISSIONS.VERIFY_EMPLOYMENT_SELF, label: "Share own employment verification" },
+      { key: PERMISSIONS.PARTNER_ACCESS_MANAGE, label: "Grant accountant (partner) access" },
+    ],
+  },
+  {
+    module: "staffing",
+    label: "Staffing",
+    permissions: [
+      { key: PERMISSIONS.STAFFING_VIEW, label: "View job orders, submissions and placements" },
+      { key: PERMISSIONS.STAFFING_MANAGE, label: "Recruit: job orders, submissions, placements, timesheets" },
+      { key: PERMISSIONS.STAFFING_APPROVE, label: "Approve placements and rate changes" },
+      { key: PERMISSIONS.STAFFING_FINANCE, label: "Margins, commissions and client invoices" },
+      { key: PERMISSIONS.STAFFING_SETTINGS, label: "Staffing settings" },
     ],
   },
   {

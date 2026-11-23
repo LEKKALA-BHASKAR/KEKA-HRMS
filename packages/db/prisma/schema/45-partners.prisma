@@ -1,0 +1,65 @@
+// ============================================================================
+//  Accountant (partner) access — Gusto Pro for BOSS HR. An accounting firm's
+//  people sign in to their own portal (/partner) and see every client
+//  company that has granted them access, read-only and only for the scopes
+//  granted (payroll, reports, filings). Each client grants and revokes access
+//  from Settings, can set an end date, and sees every view in its audit log.
+//  Partner sessions are separate from company sessions and platform sessions.
+// ============================================================================
+
+model PartnerFirm {
+  id        String   @id @default(cuid())
+  name      String
+  createdAt DateTime @default(now())
+
+  users  PartnerUser[]
+  access PartnerClientAccess[]
+
+  @@map("partner_firms")
+}
+
+model PartnerUser {
+  id               String      @id @default(cuid())
+  firmId           String
+  firm             PartnerFirm @relation(fields: [firmId], references: [id], onDelete: Cascade)
+  email            String      @unique
+  name             String
+  /// Null until the invitation is accepted.
+  passwordHash     String?
+  inviteToken      String?     @unique
+  inviteExpiresAt  DateTime?
+  isActive         Boolean     @default(true)
+  failedLoginCount Int         @default(0)
+  lockedUntil      DateTime?
+  lastLoginAt      DateTime?
+  sessionVersion   Int         @default(0)
+  createdAt        DateTime    @default(now())
+
+  @@index([firmId])
+  @@map("partner_users")
+}
+
+enum PartnerAccessStatus {
+  ACTIVE
+  REVOKED
+}
+
+model PartnerClientAccess {
+  id          String      @id @default(cuid())
+  firmId      String
+  firm        PartnerFirm @relation(fields: [firmId], references: [id], onDelete: Cascade)
+  tenantId    String
+  tenant      Tenant      @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  /// PAYROLL, REPORTS, FILINGS
+  scopes      String[]    @default([])
+  status      PartnerAccessStatus @default(ACTIVE)
+  expiresAt   DateTime?
+  grantedById String?
+  grantedAt   DateTime    @default(now())
+  revokedAt   DateTime?
+  revokedById String?
+
+  @@unique([firmId, tenantId])
+  @@index([tenantId])
+  @@map("partner_client_access")
+}

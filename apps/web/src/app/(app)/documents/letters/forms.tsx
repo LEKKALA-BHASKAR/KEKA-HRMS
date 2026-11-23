@@ -26,7 +26,7 @@ export function GenerateLetter({ templateId, employees }: { templateId: string; 
 /** Renders letter HTML in a sandbox: no scripts, no access to the page. */
 export function LetterFrame({ html, height = 520 }: { html: string; height?: number }) {
   const doc = `<!doctype html><html><head><meta charset="utf-8"><style>body{font:15px/1.6 Georgia,serif;color:#1b1b1b;margin:28px 36px;max-width:720px}p{margin:0 0 12px}</style></head><body>${html}</body></html>`;
-  return <iframe title="Letter" sandbox="" srcDoc={doc} style={{ width: "100%", height, border: "1px solid var(--border)", borderRadius: 8, background: "#fff" }} />;
+  return <iframe title="Letter" sandbox="" srcDoc={doc} style={{ width: "100%", height, border: "1px solid var(--border)", borderRadius: 8, background: "var(--surface)" }} />;
 }
 
 export function DecideLetter({ id }: { id: string }) {
@@ -79,7 +79,7 @@ export function SignaturePad({ onChange }: { onChange: (dataUrl: string) => void
   useEffect(() => {
     const c = ref.current!;
     const ctx = c.getContext("2d")!;
-    ctx.lineWidth = 2.2; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#3b2416";
+    ctx.lineWidth = 2.2; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#14213d";
   }, []);
   const pos = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
@@ -95,7 +95,7 @@ export function SignaturePad({ onChange }: { onChange: (dataUrl: string) => void
     <div className="stack gap-1">
       <canvas
         ref={ref} width={520} height={160} aria-label="Signature pad"
-        style={{ width: "100%", maxWidth: 520, height: 160, border: "1px dashed var(--border-strong, #999)", borderRadius: 8, background: "#fff", touchAction: "none", cursor: "crosshair" }}
+        style={{ width: "100%", maxWidth: 520, height: 160, border: "1px dashed var(--border-strong, #999)", borderRadius: 8, background: "var(--surface)", touchAction: "none", cursor: "crosshair" }}
         onPointerDown={(e) => { drawing.current = true; e.currentTarget.setPointerCapture(e.pointerId); const p = pos(e); const ctx = e.currentTarget.getContext("2d")!; ctx.beginPath(); ctx.moveTo(p.x, p.y); }}
         onPointerMove={(e) => { if (!drawing.current) return; const p = pos(e); const ctx = e.currentTarget.getContext("2d")!; ctx.lineTo(p.x, p.y); ctx.stroke(); inked.current = true; }}
         onPointerUp={(e) => { drawing.current = false; if (inked.current) onChange(e.currentTarget.toDataURL("image/png")); }}

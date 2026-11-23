@@ -20,7 +20,7 @@ export const PAGE_SIZE = 25;
 export function AssetIcon({ icon, size = 22 }: { icon: string | null | undefined; size?: number }) {
   const p = { width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.5, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
   switch (icon) {
-    case "phone": return <svg {...p} style={{ color: "#8e4c8f" }}><rect x="7" y="2.5" width="10" height="19" rx="2" /><path d="M11 18.5h2" /></svg>;
+    case "phone": return <svg {...p} style={{ color: "#c86dd7" }}><rect x="7" y="2.5" width="10" height="19" rx="2" /><path d="M11 18.5h2" /></svg>;
     case "tablet": return <svg {...p}><rect x="4.5" y="2.5" width="15" height="19" rx="2" /><path d="M11 18.5h2" /></svg>;
     case "chair": return <svg {...p} style={{ color: "#c98500" }}><path d="M7 3h10v8H7z" /><path d="M5 11h14v3H5z" /><path d="M8 14v7M16 14v7M12 14v4" /></svg>;
     case "card": return <svg {...p} style={{ color: "#1baf7a" }}><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="9" cy="11" r="2" /><path d="M6 16c.6-1.5 1.7-2 3-2s2.4.5 3 2M14 10h4M14 13h3" /></svg>;
@@ -159,15 +159,15 @@ export function Segments({ items }: { items: Array<{ label: string; href: string
 export const condLabel = (c: string | null | undefined) => (c ? ASSET_CONDITION_LABEL[c as AssetConditionKey] ?? c : "—");
 
 export function AckText({ status }: { status: string }) {
-  const tone = status === "PENDING" ? "#f08c2e" : status === "ACKNOWLEDGED" ? "#5cb85c" : "#c2ad96";
+  const tone = status === "PENDING" ? "#f08c2e" : status === "ACKNOWLEDGED" ? "#5cb85c" : "#b7bcc6";
   const label = status === "PENDING" ? "Pending" : status === "ACKNOWLEDGED" ? "Acknowledged" : "Not Applicable";
   return <span className={s.dotBadge}><i style={{ background: tone }} />{label}</span>;
 }
 
 export function StatusText({ status }: { status: string }) {
-  const tone: Record<string, string> = { AVAILABLE: "#5cb85c", ASSIGNED: "var(--brand-500)", IN_REPAIR: "#f08c2e", LOST: "#ef5350", UNAVAILABLE: "#a08b76", RETIRED: "#cfbba3" };
+  const tone: Record<string, string> = { AVAILABLE: "#5cb85c", ASSIGNED: "var(--brand-500)", IN_REPAIR: "#f08c2e", LOST: "#ef5350", UNAVAILABLE: "#9aa1ad", RETIRED: "#c4c8d0" };
   const label: Record<string, string> = { AVAILABLE: "Available", ASSIGNED: "Assigned", IN_REPAIR: "In repair", LOST: "Lost", UNAVAILABLE: "Not Available", RETIRED: "Retired" };
-  return <span className={s.dotBadge}><i style={{ background: tone[status] ?? "#a08b76" }} />{label[status] ?? status}</span>;
+  return <span className={s.dotBadge}><i style={{ background: tone[status] ?? "#9aa1ad" }} />{label[status] ?? status}</span>;
 }
 
 export interface TimelineEntry { text: ReactNode; at: Date; tone?: "ok" | "grey" | "red"; note?: string | null }

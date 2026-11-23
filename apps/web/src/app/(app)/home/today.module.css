@@ -1,4 +1,4 @@
-/* Home — the viewer's day. Warm ivory page, white cards, espresso ink. */
+/* Home — the viewer's day. Cool grey page, white cards, brand blue. */
 
 .page { display: flex; flex-direction: column; gap: 22px; max-width: 1320px; }
 
@@ -8,12 +8,12 @@
   padding: 26px 28px; border-radius: 18px;
   background:
     radial-gradient(600px 220px at 100% 0%, color-mix(in srgb, var(--brand-200) 55%, transparent), transparent 70%),
-    linear-gradient(120deg, #fffaf3, var(--brand-50));
+    linear-gradient(120deg, #ffffff, var(--brand-50));
   border: 1px solid var(--brand-100);
 }
 .heroText { align-self: center; min-width: 0; }
 .date { margin: 0 0 4px; font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--brand-700); }
-.hello { margin: 0; font-size: 32px; font-weight: 650; letter-spacing: -0.025em; line-height: 1.15; color: var(--espresso-900); }
+.hello { margin: 0; font-size: 32px; font-weight: 650; letter-spacing: -0.025em; line-height: 1.15; color: var(--text); }
 .summary { margin: 10px 0 0; font-size: 15.5px; color: var(--text-muted); line-height: 1.5; }
 
 .clockCard {
@@ -89,7 +89,7 @@ a.rowTitle:hover { color: var(--brand-700); }
 }
 .tile span { display: block; font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #fff; background: var(--brand-600); padding: 2px 0; }
 .tile strong { display: block; font-size: 17px; padding: 3px 0 4px; color: var(--text); }
-.tile[data-tone="leave"] span { background: #6c4fa3; }
+.tile[data-tone="leave"] span { background: #8b5cf6; }
 
 .news { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
 .news li { display: flex; flex-direction: column; gap: 3px; font-size: 13.5px; }

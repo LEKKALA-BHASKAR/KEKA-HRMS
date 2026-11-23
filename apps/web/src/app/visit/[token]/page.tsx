@@ -49,7 +49,7 @@ export default async function PassPage({ params }: { params: Promise<{ token: st
 
       {open && !expired ? (
         <>
-          <div className={s.qr} dangerouslySetInnerHTML={{ __html: qrSvg(`${PASS_QR_PREFIX}${v.passCode}`, { color: "#2a1910", moduleSize: 5 }) }} />
+          <div className={s.qr} dangerouslySetInnerHTML={{ __html: qrSvg(`${PASS_QR_PREFIX}${v.passCode}`, { color: "#10131a", moduleSize: 5 }) }} />
           <p className={s.code} aria-label={`Pass code ${v.passCode.split("").join(" ")}`}>{formatPassCode(v.passCode)}</p>
           <p className={s.note}>Show this at reception, or scan it or type the code at the lobby kiosk.</p>
         </>

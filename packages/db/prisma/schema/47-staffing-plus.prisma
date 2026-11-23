@@ -1,0 +1,79 @@
+// ============================================================================
+//  More of the staffing desk (Bullhorn): NPS surveys after placements end,
+//  text messages to candidates with STOP/START opt-out, and credential
+//  expiry alerts. Client health is worked out from live data, so it has no
+//  table.
+// ============================================================================
+
+enum NpsRespondent {
+  TEMP
+  CLIENT
+}
+
+model StaffingNps {
+  id          String @id @default(cuid())
+  tenantId    String
+  tenant      Tenant            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  placementId String
+  placement   StaffingPlacement @relation(fields: [placementId], references: [id], onDelete: Cascade)
+  respondent  NpsRespondent
+  email       String
+  token       String   @unique
+  score       Int?
+  comment     String?
+  sentAt      DateTime @default(now())
+  answeredAt  DateTime?
+
+  @@unique([placementId, respondent])
+  @@index([tenantId, answeredAt])
+  @@map("staffing_nps")
+}
+
+enum SmsDirection {
+  OUT
+  IN
+}
+
+enum SmsStatus {
+  QUEUED
+  SENT
+  FAILED
+  /// Not sent: the number has opted out.
+  BLOCKED
+  RECEIVED
+}
+
+model SmsMessage {
+  id          String @id @default(cuid())
+  tenantId    String
+  tenant      Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  candidateId String?
+  candidate   Candidate? @relation(fields: [candidateId], references: [id], onDelete: SetNull)
+  /// +91XXXXXXXXXX
+  phone       String
+  direction   SmsDirection
+  body        String
+  status      SmsStatus
+  sentById    String?
+  providerRef String?
+  error       String?
+  createdAt   DateTime @default(now())
+  sentAt      DateTime?
+
+  @@index([tenantId, phone])
+  @@index([candidateId])
+  @@index([tenantId, status])
+  @@map("sms_messages")
+}
+
+/// A number that replied STOP. Nothing is sent to it until it replies START.
+model SmsOptOut {
+  id        String   @id @default(cuid())
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  phone     String
+  createdAt DateTime @default(now())
+
+  @@unique([tenantId, phone])
+  @@map("sms_opt_outs")
+}

@@ -49,3 +49,38 @@ BOSS HR column from this repository; "tested" means an automated check exists.*
 - **Ecosystem:** a marketplace of 100+ integrations (claimed), Slack commands, an MCP server.
 - **Scale proof:** a large installed base and published case studies.
 - **US and GCC payroll.**
+
+## Added 31 Oct 2026: features from Gusto, Bullhorn and ADP
+
+Full details: `release-notes-2026-10-31.md`.
+
+| Area | Capability | Origin | KEKA | BOSS HR | Evidence / test |
+|---|---|---|---|---|---|
+| **Staffing** | Job orders, client submissions, placements with pay/bill rates and margin | Bullhorn | ❌ | ✅ tested | `smoke-staffing` |
+| | Client approves timesheets from an email link (no login) | Bullhorn | ❌ | ✅ tested | `/timesheet-approval/[token]` |
+| | Credential checks block placement approval; expiry tracking | Bullhorn | ❌ | ✅ tested | `checkCredentials` |
+| | Dated rate-change requests; re-prices open weeks only | Bullhorn | ❌ | ✅ tested | `decideChange` |
+| | Client invoices from approved time, overtime on its own line, no double billing | Bullhorn | ❌ | ✅ tested | `createInvoice` |
+| | Redeployment alerts with the best-fitting open job orders | Bullhorn | ❌ | ✅ tested | `runStaffingDaily` |
+| | Candidate-to-job match score with reasons | Bullhorn | ◐ hiring score only | ✅ tested | `matchScore` |
+| **Pay** | Earned wage access, recovered in the month's payroll | Gusto, ADP | ❌ | ✅ tested | `smoke-pay-plus` |
+| | Pay splits and savings goals | Gusto | ❌ | ✅ tested | bank file split test |
+| | Automatic re-send of failed salary after a bank change | Gusto | ❌ | ✅ tested | `rerouteFailedPayments` |
+| | Wage garnishments within CPC s.60 limits | ADP | ❌ | ✅ tested | payslip shows the deductions |
+| | Payroll giving with employer match and 80G statement | Gusto | ❌ | ✅ tested | `givingStatement` |
+| | "Safe to pay" cash check | Gusto | ❌ | ✅ tested | `cashCheck` |
+| | Payroll on autopilot with notice and cancel | Gusto | ❌ | ✅ tested (full cycle) | `runAutopilot` |
+| | Market pay benchmarks (uploaded survey) | ADP | ❌ | ✅ tested | `/payroll/benchmarks` |
+| **Self-service** | Employment and income verification with PIN and consent | ADP | ❌ | ✅ tested | `/verify-employment/[token]` |
+| | Proactive action cards on Home | ADP | ❌ | ✅ tested | `smoke-action-cards` |
+| **Partners** | Accountant portal across client companies, scoped and audited | Gusto Pro | ❌ | ✅ tested | `smoke-partners` |
+| **Staffing (2nd batch)** | NPS from temps and clients after assignments | Bullhorn | ❌ | ✅ tested | `smoke-staffing-plus` |
+| | CV parsing into a checked candidate record, duplicate flag | Bullhorn | ◐ resume upload | ✅ tested | `parseCv` |
+| | Client relationship health score with reasons | Bullhorn Pulse | ❌ | ✅ tested | `clientHealth` |
+| | Two-way texting with STOP/START opt-out and inbound webhook | Bullhorn | ❌ | ✅ tested (provider not connected) | `/api/v1/sms/inbound` |
+| **Compliance** | Labour-law thresholds by headcount and statutory calendar | ADP | ◐ filings only | ✅ tested | `smoke-compliance-hub` |
+| **Assistant** | Ask BOSS carries out leave requests and approvals after confirmation | Gusto, ADP | ❌ | ✅ tested | `smoke-ask-actions` |
+| **Pay & analytics** | Payslip comparison between months | ADP | ❌ | ✅ tested | `smoke-payslip-compare` |
+| | Pay-equity budget plan into draft revisions | ADP | ❌ | ✅ tested | `smoke-pay-equity-plan` |
+| | Turnover cost and retention what-if | ADP | ❌ | ✅ tested | `smoke-turnover-cost` |
+| **Workforce management** | Demand forecast → headcount → auto-schedule within labour budget and labour law | ADP Workforce Manager | ◐ manual roster | ✅ tested | `smoke-labour-planner` |

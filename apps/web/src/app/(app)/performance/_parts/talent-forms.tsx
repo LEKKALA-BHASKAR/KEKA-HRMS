@@ -272,7 +272,7 @@ export function BandsForm({ cycleId, bands }: { cycleId: string; bands: Array<{ 
               <td className="num"><input className="input num" style={{ width: 80 }} name={`min:${b.id}`} type="number" step="0.01" defaultValue={b.min} aria-label="From" /></td>
               <td className="num"><input className="input num" style={{ width: 80 }} name={`max:${b.id}`} type="number" step="0.01" defaultValue={b.max} aria-label="To" /></td>
               <td className="num"><input className="input num" style={{ width: 80 }} name={`target:${b.id}`} type="number" step="0.1" defaultValue={b.target ?? ""} aria-label="Target" /></td>
-              <td><input className="input" style={{ width: 70, padding: 2 }} name={`color:${b.id}`} type="color" defaultValue={b.color ?? "#a08b76"} aria-label="Colour" /></td>
+              <td><input className="input" style={{ width: 70, padding: 2 }} name={`color:${b.id}`} type="color" defaultValue={b.color ?? "#9aa1ad"} aria-label="Colour" /></td>
             </tr>
           ))}
         </tbody>

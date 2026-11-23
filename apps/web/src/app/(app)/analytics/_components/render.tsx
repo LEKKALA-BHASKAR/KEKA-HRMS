@@ -4,9 +4,9 @@ import { RawDrawer } from "./raw-drawer";
 import { NoData } from "./dashboard";
 
 const DONUT_COLORS: Record<string, string> = {
-  Resignation: "#b8732f", Termination: "#6c4fa3", Retirement: "#1f8a70", Absconding: "#b38a14", "End of contract": "#b5482a",
-  Permanent: "#b8732f", Contract: "#6c4fa3", Intern: "#1f8a70", Consultant: "#b38a14", None: "#b29d86",
-  Voluntary: "#b8732f", Involuntary: "#6c4fa3", Other: "#b29d86",
+  Resignation: "#e8735a", Termination: "#c9ced6", Retirement: "#9b87c4", Absconding: "#f2c744", "End of contract": "#5bc0d0",
+  Permanent: "#5bc0d0", Contract: "#f2c744", Intern: "#9b87c4", Consultant: "#ef8f7d", None: "#8891a3",
+  Voluntary: "#e8735a", Involuntary: "#5b9bd5", Other: "#c9ced6",
 };
 
 /** Draw a chart from its data, in the size the card gives it. */
@@ -20,7 +20,7 @@ export function ChartView({ c, width = 960, height, color, legendBelow }: { c: C
   if (c.kind === "area") return <AreaChart points={c.rows} width={width} height={height ?? 340} yLabel={c.yLabel} legend={c.legend} pct={c.pct} />;
   return (
     <BarChart rows={c.rows} width={width} height={height ?? 340} yLabel={c.yLabel} xLabel={c.xLabel} legend={c.legend} pct={c.pct}
-      color={color ?? "#b8732f"} series={c.series} line={c.line} title={c.title} />
+      color={color ?? "#9b87c4"} series={c.series} line={c.line} title={c.title} />
   );
 }
 

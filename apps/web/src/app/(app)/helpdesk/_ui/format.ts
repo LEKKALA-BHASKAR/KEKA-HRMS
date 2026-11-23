@@ -11,7 +11,7 @@ export const PRIORITY_TEXT: Record<string, string> = { NA: "NA", LOW: "Low", MED
 export const STATUS_TONE: Record<string, "open" | "progress" | "hold" | "closed"> = {
   OPEN: "open", IN_PROGRESS: "progress", ON_HOLD: "hold", WAITING_ON_EMPLOYEE: "hold", CLOSED: "closed", RESOLVED: "closed",
 };
-export const PRIORITY_DOT: Record<string, string> = { LOW: "#b29d86", MEDIUM: "#f2b23a", HIGH: "#ef6f6f", URGENT: "#ef6f6f", NA: "transparent" };
+export const PRIORITY_DOT: Record<string, string> = { LOW: "#9aa3b2", MEDIUM: "#f2b23a", HIGH: "#ef6f6f", URGENT: "#ef6f6f", NA: "transparent" };
 
 const TZ = "Asia/Kolkata";
 
@@ -78,7 +78,7 @@ export const initials = (name: string) => name.split(/\s+/).filter(Boolean).slic
 
 /** Colour for an initials avatar, stable per name. */
 export function avatarColour(name: string): string {
-  const palette = ["#b8732f", "#6c4fa3", "#1f8a70", "#b38a14", "#b5482a", "#5562a8", "#d0643c", "#8e4c8f"];
+  const palette = ["#4fb6c9", "#7c8ce0", "#f29f67", "#5cb88a", "#d87aa8", "#8f7ad8", "#e0b84f", "#5a9bd8"];
   let h = 0;
   for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   return palette[h % palette.length];

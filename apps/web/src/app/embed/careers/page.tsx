@@ -30,15 +30,15 @@ export default async function EmbedCareersPage() {
   const dept = new Map(depts.map((d) => [d.id, d.name]));
   const loc = new Map(locs.map((l) => [l.id, l.city ?? l.name]));
   const base = companyUrl(tenant.subdomain).replace(/\/+$/, "");
-  const colour = site && isHexColor(site.primaryColor) ? site.primaryColor : "#3b2416";
+  const colour = site && isHexColor(site.primaryColor) ? site.primaryColor : "#1e2d8a";
   return (
     <div style={{ fontFamily: "system-ui, -apple-system, Segoe UI, sans-serif", padding: 8, background: "transparent" }}>
       {jobs.length === 0 ? <p>No open roles right now. Check back soon.</p> : (
         <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
           {jobs.map((j) => (
-            <li key={j.id} style={{ padding: "12px 4px", borderBottom: "1px solid #ecdfcd" }}>
+            <li key={j.id} style={{ padding: "12px 4px", borderBottom: "1px solid #e3e7ee" }}>
               <a href={`${base}/careers/${j.id}`} target="_top" style={{ color: colour, fontWeight: 600, fontSize: 16, textDecoration: "none" }}>{j.title}</a>
-              <div style={{ color: "#7d6450", fontSize: 13, marginTop: 2 }}>{[j.departmentId ? dept.get(j.departmentId) : null, j.locationId ? loc.get(j.locationId) : null, j.workMode.toLowerCase()].filter(Boolean).join(" · ")}</div>
+              <div style={{ color: "#6b7280", fontSize: 13, marginTop: 2 }}>{[j.departmentId ? dept.get(j.departmentId) : null, j.locationId ? loc.get(j.locationId) : null, j.workMode.toLowerCase()].filter(Boolean).join(" · ")}</div>
             </li>
           ))}
         </ul>

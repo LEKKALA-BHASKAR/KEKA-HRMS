@@ -61,9 +61,9 @@ export default async function HelpdeskPage({ searchParams }: { searchParams: Pro
       <div className={`${s.tiles} ${s.tiles5}`}>
         {tile("Open tickets", d.today.open, "#ef6f6f", { caption: "Unassigned", value: unassigned }, "/helpdesk/tickets")}
         {tile("Overdue", overdue, "#c94848", undefined, "/helpdesk/tickets?esc=RESOLUTION")}
-        {tile("Incoming today", d.today.incomingToday, "#b8732f", { caption: "vs yesterday", value: delta(d.today.incomingToday, d.today.incomingYesterday) ?? "—" })}
+        {tile("Incoming today", d.today.incomingToday, "#7c8ce0", { caption: "vs yesterday", value: delta(d.today.incomingToday, d.today.incomingYesterday) ?? "—" })}
         {tile("Closed today", d.today.closedToday, "#4caf7a", { caption: "vs yesterday", value: delta(d.today.closedToday, d.today.closedYesterday) ?? "—" })}
-        {tile("On hold", d.today.onHold, "#a08b76", undefined, "/helpdesk/tickets?status=ON_HOLD")}
+        {tile("On hold", d.today.onHold, "#8d97a8", undefined, "/helpdesk/tickets?status=ON_HOLD")}
       </div>
 
       <div className={s.sectionRow}>
@@ -71,10 +71,10 @@ export default async function HelpdeskPage({ searchParams }: { searchParams: Pro
         <PeriodSelect value={period} options={Object.entries(HELPDESK_PERIODS).map(([value, p]) => ({ value, label: p.label }))} />
       </div>
       <div className={`${s.tiles} ${s.tiles5}`}>
-        {tile("Incoming", d.analysis.incoming, "#b8732f")}
+        {tile("Incoming", d.analysis.incoming, "#7c8ce0")}
         {tile("Closed", d.analysis.closed, "#4caf7a")}
         {tile("Avg first response", d.analysis.firstResponse, "#f2b23a")}
-        {tile("Avg resolution", d.analysis.resolution, "#1f8a70")}
+        {tile("Avg resolution", d.analysis.resolution, "#4fb6c9")}
         {tile("Satisfaction", `${d.analysis.csat} / 5`, "#d87aa8")}
       </div>
 
@@ -90,7 +90,7 @@ export default async function HelpdeskPage({ searchParams }: { searchParams: Pro
         <div className={s.panel}>
           <div className={s.chartHead}>Open tickets by category</div>
           <div className={s.chartBody}>
-            {d.topCategories.length ? <HBars rows={d.topCategories} color="#b8732f" /> : <div className={s.noData}>No open tickets.</div>}
+            {d.topCategories.length ? <HBars rows={d.topCategories} color="#7c8ce0" /> : <div className={s.noData}>No open tickets.</div>}
           </div>
         </div>
       </div>

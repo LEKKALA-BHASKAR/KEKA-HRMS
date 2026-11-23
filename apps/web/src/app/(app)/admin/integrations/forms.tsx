@@ -12,7 +12,7 @@ export function CreateKey({ scopes }: { scopes: { value: string; label: string }
     return (
       <div className="stack gap-2">
         <div className="text-sm"><strong>{state.message}</strong></div>
-        <code className="mono" style={{ wordBreak: "break-all", padding: 8, background: "var(--surface-2, #f5ece0)", borderRadius: 6 }}>{key}</code>
+        <code className="mono" style={{ wordBreak: "break-all", padding: 8, background: "var(--surface-2, #f4f4f5)", borderRadius: 6 }}>{key}</code>
         <div className="row gap-2">
           <button type="button" className="btn sm" onClick={() => { void navigator.clipboard?.writeText(key); setCopied(true); }}>{copied ? "Copied" : "Copy key"}</button>
           <a className="btn sm ghost" href="/admin/integrations">Done</a>
@@ -84,7 +84,7 @@ export function CreateWebhook({ events }: { events: { value: string; label: stri
     return (
       <div className="stack gap-2">
         <div className="text-sm"><strong>{state.message}</strong></div>
-        <code className="mono" style={{ wordBreak: "break-all", padding: 8, background: "var(--surface-2, #f5ece0)", borderRadius: 6 }}>{secret}</code>
+        <code className="mono" style={{ wordBreak: "break-all", padding: 8, background: "var(--surface-2, #f4f4f5)", borderRadius: 6 }}>{secret}</code>
         <div className="row gap-2">
           <button type="button" className="btn sm" onClick={() => { void navigator.clipboard?.writeText(secret); setCopied(true); }}>{copied ? "Copied" : "Copy secret"}</button>
           <a className="btn sm ghost" href="/admin/integrations">Done</a>

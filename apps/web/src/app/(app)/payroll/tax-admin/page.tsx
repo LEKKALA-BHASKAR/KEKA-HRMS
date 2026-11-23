@@ -85,7 +85,7 @@ export default async function TaxAdminPage({ searchParams }: { searchParams: Pro
           <Card title="Import declarations" description="A CSV with a header row: Employee Number, Section, Category, Amount — one line per investment. A line replaces the employee's amount for that section and category.">
             <DepthForm action={importDeclarationsAction} submitLabel="Import" hidden={{ fy: String(fy) }} encType="multipart/form-data">
               <div className="field"><label className="label" htmlFor="imp-file">CSV file</label><input id="imp-file" className="input" type="file" name="file" accept=".csv,text/csv" required /></div>
-              <pre className="mono text-xs" style={{ background: "var(--surface-2, #f8f1e7)", padding: 8, borderRadius: 6, margin: 0 }}>{"Employee Number,Section,Category,Amount\nE001,80C,PPF,150000\nE001,80D,Health insurance - self,25000"}</pre>
+              <pre className="mono text-xs" style={{ background: "var(--surface-2, #f2f4f8)", padding: 8, borderRadius: 6, margin: 0 }}>{"Employee Number,Section,Category,Amount\nE001,80C,PPF,150000\nE001,80D,Health insurance - self,25000"}</pre>
             </DepthForm>
           </Card>
 

@@ -55,8 +55,8 @@ export async function seedPerformance(prisma: PrismaClient, ctx: { tenantId: str
   // --- Review cycles -------------------------------------------------------------
   const bands = [
     { name: "Outstanding", minRating: 4.5, maxRating: 5, targetPercent: 10, color: "#0f8a55", displayOrder: 0 },
-    { name: "Exceeds expectations", minRating: 3.5, maxRating: 4.5, targetPercent: 25, color: "#b8732f", displayOrder: 1 },
-    { name: "Meets expectations", minRating: 2.5, maxRating: 3.5, targetPercent: 50, color: "#a08b76", displayOrder: 2 },
+    { name: "Exceeds expectations", minRating: 3.5, maxRating: 4.5, targetPercent: 25, color: "#1266a8", displayOrder: 1 },
+    { name: "Meets expectations", minRating: 2.5, maxRating: 3.5, targetPercent: 50, color: "#8891a3", displayOrder: 2 },
     { name: "Below expectations", minRating: 1, maxRating: 2.5, targetPercent: 15, color: "#c92a2a", displayOrder: 3 },
   ];
   const reviewers = [{ type: "SELF", weight: 20 }, { type: "MANAGER", weight: 80 }];

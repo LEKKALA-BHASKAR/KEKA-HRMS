@@ -9,8 +9,8 @@ export const dynamic = "force-dynamic";
 
 function Shell({ company, children }: { company?: string; children: React.ReactNode }) {
   return (
-    <div style={{ minHeight: "100vh", background: "var(--bg, #f8f1e7)" }}>
-      <header style={{ background: "#fff", borderBottom: "1px solid var(--border, #ecdfcd)" }}>
+    <div style={{ minHeight: "100vh", background: "var(--bg, #f2f4f8)" }}>
+      <header style={{ background: "var(--surface)", borderBottom: "1px solid var(--border, #e3e7ee)" }}>
         <div style={{ maxWidth: 640, margin: "0 auto", padding: "16px" }}><span className="strong" style={{ fontSize: 18 }}>{company ? `${company} · Interview` : "Interview"}</span></div>
       </header>
       <main style={{ maxWidth: 640, margin: "0 auto", padding: "24px 16px" }}>{children}</main>

@@ -37,7 +37,7 @@ export default async function HeadcountPage({ searchParams }: { searchParams: Pr
         {charts.map((c) => (
           <ChartCard key={c.key} chartKey={c.key} title={c.title} info={c.info} exportQs={qs}
             rawHref={`/analytics/headcount?${qs}${qs ? "&" : ""}raw=${c.key}`}>
-            <ChartView c={c} width={c.kind === "donut" ? 640 : 680} height={c.kind === "donut" ? 300 : 330} color={c.key === "hc-department" ? "#b8732f" : c.key === "hc-age" ? "#b8732f" : c.key === "hc-tenure" ? "#7cc47f" : "#b8732f"} />
+            <ChartView c={c} width={c.kind === "donut" ? 640 : 680} height={c.kind === "donut" ? 300 : 330} color={c.key === "hc-department" ? "#5bc0d0" : c.key === "hc-age" ? "#f2c744" : c.key === "hc-tenure" ? "#7cc47f" : "#9b87c4"} />
           </ChartCard>
         ))}
       </div>

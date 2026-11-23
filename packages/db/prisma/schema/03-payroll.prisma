@@ -423,6 +423,8 @@ model PayrollRun {
   releasedHolds    SalaryHold[]             @relation("SalaryReleasedIn")
   paymentBatches   PaymentBatch[]
 
+  autopilot PayrollAutopilotRun?
+
   @@unique([payGroupId, year, month, type, sequence])
   @@index([tenantId, year, month])
   @@index([payGroupId, status])

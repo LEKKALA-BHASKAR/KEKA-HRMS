@@ -83,6 +83,7 @@ export default async function PayslipsPage({ searchParams }: { searchParams: Pro
     <>
       <div className={s.pageHead}>
         <h1 className={s.pageTitle}>Pay Slips</h1>
+        {slips.filter((p) => p.status === "RELEASED").length >= 2 ? <Link className="btn sm" href="/finances/pay/compare" style={{ marginLeft: "auto", marginRight: 8 }}>Compare months</Link> : null}
         {anyReleased ? (
           <details className={s.downloads}>
             <summary aria-label="Download payslips" title="Download payslips"><IconDown width={20} height={20} /></summary>

@@ -131,6 +131,7 @@ export function buildNav(viewer: Viewer, counts: NavCounts, opts: NavOptions): N
         { label: "Cases", href: "/me/cases", paths: ["/me/cases", "/me/sign", "/me/knowledge"] },
         { label: "Policies", href: "/me/policies" },
         { label: "Onboarding", href: "/me/onboarding" },
+        can(viewer, P.VERIFY_EMPLOYMENT_SELF) && { label: "Verifications", href: "/me/verifications" },
       ]),
     });
   }
@@ -175,6 +176,9 @@ export function buildNav(viewer: Viewer, counts: NavCounts, opts: NavOptions): N
         { label: "Loans", href: "/finances/loans", paths: ["/finances/loans", "/me/loans"] },
         { label: "Benefits", href: "/finances/benefits" },
         { label: "Compensation", href: "/finances/compensation" },
+        ...(can(viewer, P.PAY_EWA_REQUEST) ? [{ label: "Early Pay", href: "/finances/early-pay" }] : []),
+        ...(can(viewer, P.PAY_SPLIT_SELF) ? [{ label: "Pay Splits", href: "/finances/pay-splits" }] : []),
+        ...(can(viewer, P.PAY_GIVING_SELF) ? [{ label: "Giving", href: "/finances/giving" }] : []),
       ],
     });
   }
@@ -214,7 +218,9 @@ export function buildNav(viewer: Viewer, counts: NavCounts, opts: NavOptions): N
       canAny(viewer, [P.ER_CASE_MANAGE, P.ER_CASE_APPROVE]) && { label: "Employee Relations", href: "/relations" },
       can(viewer, P.WORKFLOW_MANAGE) && { label: "Workflows", href: "/admin/workflows" },
       can(viewer, P.SECURITY_GOVERN) && { label: "Security", href: "/admin/security" },
+      can(viewer, P.COMPLIANCE_VIEW) && { label: "Compliance Hub", href: "/compliance-hub" },
       can(viewer, P.COMPLIANCE_VIEW) && { label: "Compliance", href: "/admin/compliance" },
+      can(viewer, P.PARTNER_ACCESS_MANAGE) && { label: "Accountant Access", href: "/admin/accountants" },
       !!settingsHref && { label: "Settings", href: settingsHref, paths: ["/admin"] },
     ]),
   });
@@ -222,7 +228,6 @@ export function buildNav(viewer: Viewer, counts: NavCounts, opts: NavOptions): N
   // ---- Engage and Learn ---------------------------------------------------------
   const engage = tabs([
     can(viewer, P.ANNOUNCEMENT_VIEW) && { label: "Announcements", href: "/announcements", count: counts.acks },
-    (me || can(viewer, P.ANNOUNCEMENT_VIEW)) && { label: "Wall", href: "/wall" },
     can(viewer, P.AWARD_VIEW) && { label: "Praise & Awards", href: "/awards" },
     (me || canAny(viewer, [P.SURVEY_MANAGE, P.SURVEY_RESULTS])) && { label: "Surveys & Polls", href: "/engage/surveys", paths: ["/engage/surveys", "/engage/survey-admin"], count: counts.surveys },
     can(viewer, P.AWARD_VIEW) && { label: "Rewards", href: "/engage/rewards" },
@@ -324,6 +329,7 @@ export function buildNav(viewer: Viewer, counts: NavCounts, opts: NavOptions): N
         canAny(viewer, [P.SHIFT_MANAGE, P.HOLIDAY_MANAGE]) && { label: "Shifts & weekly offs", href: "/attendance?tab=shifts", paths: ["/time/shifts"] },
         can(viewer, P.HOLIDAY_MANAGE) && { label: "Holidays", href: "/time/holidays" },
         can(viewer, P.SHIFT_MANAGE) && { label: "Roster", href: "/attendance/roster" },
+        can(viewer, P.SHIFT_MANAGE) && { label: "Labour Planner", href: "/attendance/roster/planner" },
         (hrAttendance || can(viewer, P.PAYROLL_RUN)) && { label: "Overtime", href: "/time/overtime" },
         canAny(viewer, [P.LEAVE_MANAGE, P.ATTENDANCE_MANAGE, P.SHIFT_MANAGE]) && { label: "Settings", href: "/time/settings" },
         canAny(viewer, [P.ATTENDANCE_MANAGE, P.LEAVE_MANAGE, P.WORKFLOW_MANAGE]) && { label: "Controls", href: "/time/controls" },
@@ -348,6 +354,23 @@ export function buildNav(viewer: Viewer, counts: NavCounts, opts: NavOptions): N
     if (visitors.length) sections.push({ key: "visitors", label: "Visitors", icon: "visitors", href: visitors[0].href, tabs: visitors, admin: true });
   }
 
+  // ---- Staffing (placing temps and hires with clients) --------------------------------
+  if (on("staffing") && canAny(viewer, [P.STAFFING_VIEW, P.STAFFING_MANAGE, P.STAFFING_APPROVE, P.STAFFING_FINANCE])) {
+    const staffing = tabs([
+      { label: "Dashboard", href: "/staffing", paths: ["/staffing"] },
+      { label: "Job Orders", href: "/staffing/job-orders" },
+      { label: "Placements", href: "/staffing/placements" },
+      { label: "Timesheets", href: "/staffing/timesheets" },
+      { label: "Redeployment", href: "/staffing/redeployment" },
+      { label: "Clients & Contacts", href: "/staffing/clients" },
+      { label: "Messages", href: "/staffing/messages" },
+      can(viewer, P.STAFFING_MANAGE) && can(viewer, P.CANDIDATE_MANAGE) && { label: "Add from CV", href: "/staffing/add-from-cv" },
+      can(viewer, P.STAFFING_FINANCE) && { label: "Client Invoices", href: "/staffing/invoices" },
+      can(viewer, P.STAFFING_SETTINGS) && { label: "Settings", href: "/staffing/settings" },
+    ]);
+    sections.push({ key: "staffing", label: "Staffing", icon: "staffing", href: "/staffing", tabs: staffing, admin: true });
+  }
+
   const payroll = tabs([
     can(viewer, P.PAYROLL_VIEW) && { label: "Run Payroll", href: "/payroll/runs", paths: ["/payroll/runs", "/payroll/payslips"], count: counts.runs },
     can(viewer, P.PAY_REGISTER_VIEW) && { label: "Pay Register", href: "/payroll/register" },
@@ -370,6 +393,11 @@ export function buildNav(viewer: Viewer, counts: NavCounts, opts: NavOptions): N
     can(viewer, P.STATUTORY_MANAGE) && { label: "Compliance", href: "/payroll/compliance", paths: ["/payroll/compliance", "/payroll/statutory-bonus"] },
     canAny(viewer, [P.PAYROLL_RUN, P.PAYROLL_LOCK, P.STATUTORY_MANAGE, P.PAYROLL_SETTINGS]) && { label: "Controls", href: "/payroll/controls" },
     can(viewer, P.PAYROLL_SETTINGS) && { label: "Payroll Settings", href: "/payroll/settings" },
+    can(viewer, P.PAY_AUTOPILOT_MANAGE) && { label: "Autopilot", href: "/payroll/autopilot" },
+    can(viewer, P.PAY_EWA_MANAGE) && { label: "Early Pay", href: "/payroll/early-pay" },
+    can(viewer, P.PAY_GARNISHMENT_MANAGE) && { label: "Garnishments", href: "/payroll/garnishments" },
+    can(viewer, P.PAY_GIVING_MANAGE) && { label: "Giving", href: "/payroll/giving" },
+    can(viewer, P.PAY_BENCHMARK_VIEW) && { label: "Benchmarks", href: "/payroll/benchmarks" },
     can(viewer, P.LEDGER_VIEW) && { label: "Accounting", href: "/accounting" },
   ]);
   if (payroll.length) sections.push({ key: "payroll", label: "Payroll", icon: "payroll", href: payroll[0].href, tabs: payroll, admin: true });
@@ -402,30 +430,32 @@ const SECTION_PRESENTATION: Record<string, { label: string; zone: NavZone }> = {
   home: { label: "Home", zone: "you" },
   inbox: { label: "Inbox", zone: "you" },
   me: { label: "Me", zone: "you" },
-  team: { label: "My team", zone: "you" },
-  finances: { label: "My finances", zone: "you" },
-  org: { label: "People", zone: "company" },
+  team: { label: "My Team", zone: "you" },
+  finances: { label: "My Finances", zone: "you" },
+  org: { label: "Org", zone: "company" },
   engage: { label: "Engage", zone: "company" },
   learn: { label: "Learn", zone: "company" },
-  hire: { label: "Hiring", zone: "work" },
+  hire: { label: "Hire", zone: "work" },
   performance: { label: "Performance", zone: "work" },
   projects: { label: "Projects", zone: "work" },
-  time: { label: "Time & attendance", zone: "work" },
+  time: { label: "Time", zone: "work" },
   payroll: { label: "Payroll", zone: "work" },
   visitors: { label: "Visitors", zone: "work" },
+  staffing: { label: "Staffing", zone: "work" },
 };
 
-/** Labels that read better than a mechanical sentence-casing. */
+/** Labels that differ from the builder's (tab rows show them in capitals). */
 const TAB_LABELS: Record<string, string> = {
-  "/": "Overview",
-  "/inbox": "Needs action",
-  "/payroll/runs": "Run payroll",
-  "/performance/one-on-ones": "1:1 meetings",
+  "/inbox": "Take Action",
+  "/payroll/runs": "Run Payroll",
+  "/performance/one-on-ones": "1:1 Meetings",
   "/performance/okr": "OKRs",
-  "/performance/plans": "Improvement plans",
-  "/performance/pip-ops": "PIP operations",
-  "/hiring/refer": "Refer & apply",
-  "/me/changes": "My details",
+  "/me/changes": "My Details",
+};
+
+/** Pages that lead a module's tab row, in this order; the rest follow by heading. */
+const LEAD_TABS: Record<string, string[]> = {
+  me: ["/me/attendance", "/me/leave", "/me/performance", "/me/expenses", "/me/apps"],
 };
 
 /** The headings each workspace's pages sit under, by href prefix order. */
@@ -434,14 +464,14 @@ const TAB_GROUPS: Record<string, Array<[string, string[]]>> = {
     ["Time", ["/me/attendance", "/me/shifts", "/me/leave", "/me/work-log"]],
     ["Growth", ["/me/performance", "/me/career", "/me/insights"]],
     ["Requests", ["/me/expenses", "/me/helpdesk", "/me/requests", "/me/visitors", "/me/cases"]],
-    ["About me", ["/me/changes", "/me/policies", "/me/onboarding", "/me/apps"]],
+    ["About me", ["/me/changes", "/me/policies", "/me/onboarding", "/me/apps", "/me/verifications"]],
   ],
   org: [
     ["Overview", ["/analytics/summary", "/analytics", "/reports", "/admin/audit", "/insights"]],
     ["Workforce", ["/employees", "/directory", "/org", "/positions", "/workforce-planning", "/contingent"]],
     ["Lifecycle", ["/onboarding", "/probation", "/exits", "/lifecycle", "/admin/change-requests", "/hr-ops", "/activities"]],
     ["Operations", ["/expenses", "/documents", "/assets", "/helpdesk", "/relations"]],
-    ["Governance", ["/admin/workflows", "/admin/security", "/admin/compliance", "/admin/setup", "/admin/settings", "/admin/roles"]],
+    ["Governance", ["/admin/workflows", "/admin/security", "/compliance-hub", "/admin/compliance", "/admin/accountants", "/admin/setup", "/admin/settings", "/admin/roles"]],
   ],
   hire: [
     ["Pipeline", ["/hiring/requisitions", "/hiring/jobs", "/hiring/candidates", "/hiring/interviews", "/hiring/offers"]],
@@ -471,17 +501,12 @@ const TAB_GROUPS: Record<string, Array<[string, string[]]>> = {
     ["Setup", ["/visitors/watchlist", "/visitors/settings"]],
   ],
   payroll: [
-    ["Run", ["/payroll/runs", "/payroll/approvals", "/payroll/register", "/payroll/variance", "/payroll/budget"]],
-    ["Pay", ["/payroll/compensation", "/payroll/salary-overrides", "/payroll/bonuses", "/payroll/fbp", "/payroll/perks", "/payroll/loans", "/payroll/benefits"]],
+    ["Run", ["/payroll/runs", "/payroll/approvals", "/payroll/register", "/payroll/variance", "/payroll/budget", "/payroll/autopilot"]],
+    ["Pay", ["/payroll/compensation", "/payroll/salary-overrides", "/payroll/bonuses", "/payroll/fbp", "/payroll/perks", "/payroll/loans", "/payroll/benefits", "/payroll/early-pay", "/payroll/garnishments", "/payroll/giving", "/payroll/benchmarks"]],
     ["Tax & statutory", ["/payroll/tax-proofs", "/payroll/tax-admin", "/payroll/statutory", "/payroll/filings", "/payroll/compliance"]],
     ["Setup", ["/payroll/pay-groups", "/payroll/structures", "/payroll/controls", "/payroll/settings", "/accounting"]],
   ],
 };
-
-/** "Expenses & Travel" → "Expenses & travel"; acronyms and numbers stay as written. */
-export function sentenceCase(label: string): string {
-  return label.split(" ").map((w, i) => (i === 0 || /[0-9]/.test(w) || (w.length > 1 && w === w.toUpperCase()) || /^[A-Z]{2,}s$/.test(w) ? w : w.toLowerCase())).join(" ");
-}
 
 function decorate(section: NavSection): NavSection {
   const pres = SECTION_PRESENTATION[section.key];
@@ -490,12 +515,17 @@ function decorate(section: NavSection): NavSection {
     const href = path(t.href);
     // A heading lists hrefs (with their query, for tabs of one page) or plain paths.
     const group = (groups?.find(([, hrefs]) => hrefs.includes(t.href)) ?? groups?.find(([, hrefs]) => hrefs.includes(href)))?.[0];
-    return { ...t, label: TAB_LABELS[href] ?? sentenceCase(t.label), ...(group ? { group } : {}) };
+    return { ...t, label: TAB_LABELS[href] ?? t.label, ...(group ? { group } : {}) };
   });
   if (groups) {
     // Pages in heading order, so each heading appears once.
     const order = (t: NavTab) => (t.group ? groups.findIndex(([g]) => g === t.group) : groups.length);
     tabs.sort((a, b) => order(a) - order(b));
+  }
+  const lead = LEAD_TABS[section.key];
+  if (lead) {
+    const rank = (t: NavTab) => { const i = lead.indexOf(path(t.href)); return i < 0 ? lead.length : i; };
+    tabs.sort((a, b) => rank(a) - rank(b));
   }
   return { ...section, label: pres?.label ?? section.label, zone: pres?.zone ?? (section.admin ? "work" : "you"), tabs };
 }
@@ -542,10 +572,10 @@ export function quickActions(viewer: Viewer): Array<{ label: string; href: strin
     me && { label: "Sign documents", href: "/me/sign", keywords: "e-sign esign signature sign letter envelope" },
     me && { label: "Search the knowledge base", href: "/me/knowledge", keywords: "faq how to answer article help" },
     me && { label: "Book a shared asset", href: "/me/assets/bookings", keywords: "asset booking reserve projector loaner pool" },
-    me && { label: "Give praise", href: "/wall?compose=praise", keywords: "praise kudos appreciation" },
-    me && { label: "Create a post", href: "/wall?compose=post", keywords: "wall post share" },
-    me && { label: "Create a poll", href: "/wall?compose=poll", keywords: "wall poll vote survey" },
-    me && { label: "View holidays", href: `/wall?holidays=${new Date().getFullYear()}`, keywords: "holiday calendar" },
+    me && { label: "Give praise", href: "/?compose=praise", keywords: "praise kudos appreciation" },
+    me && { label: "Create a post", href: "/?compose=post", keywords: "wall post share" },
+    me && { label: "Create a poll", href: "/?compose=poll", keywords: "wall poll vote survey" },
+    me && { label: "View holidays", href: `/?holidays=${new Date().getFullYear()}`, keywords: "holiday calendar" },
     me && { label: "Schedule a 1:1", href: "/performance/one-on-ones?new=1", keywords: "one on one meeting manager" },
     me && { label: "My courses", href: "/learn/my-courses", keywords: "learning course training lms quiz" },
     me && { label: "Training sessions", href: "/learn/sessions", keywords: "classroom training session workshop register" },
@@ -603,7 +633,7 @@ export function createActions(viewer: Viewer): Array<{ label: string; href: stri
     me && { label: "Helpdesk ticket", href: "/me/helpdesk?new=1", hint: "Ask HR, IT or finance a question" },
     me && can(viewer, P.VISITOR_INVITE) && { label: "Invite a visitor", href: "/me/visitors", hint: "They get a pass by email; reception expects them" },
     can(viewer, P.VISITOR_MANAGE) && { label: "Walk-in visitor", href: "/visitors/new", hint: "Register someone at the front desk and check them in" },
-    me && { label: "Praise a colleague", href: "/wall?compose=praise", hint: "Say thanks where everyone can see it" },
+    me && { label: "Praise a colleague", href: "/?compose=praise", hint: "Say thanks where everyone can see it" },
     can(viewer, P.EMPLOYEE_CREATE) && { label: "Employee", href: "/employees/new", hint: "Add a new joiner and start onboarding" },
     canAny(viewer, [P.REQUISITION_MANAGE, P.REQUISITION_VIEW]) && { label: "Job requisition", href: "/hiring/requisitions?new=1", hint: "Ask for headcount to hire" },
     can(viewer, P.PAYROLL_RUN) && { label: "Payroll run", href: "/payroll/runs", hint: "Process this month's salaries" },
@@ -624,4 +654,5 @@ const MODULE_ROUTES: Array<[string, string]> = [
   ["/engage", "engage"], ["/wall", "engage"],
   ["/learn", "learn"], ["/analytics", "analytics"], ["/storyboards", "analytics"],
   ["/visitors", "visitors"], ["/me/visitors", "visitors"],
+  ["/staffing", "staffing"],
 ];

@@ -341,9 +341,9 @@ async function uploadImage(viewer: Viewer, f: FormData, key: string): Promise<{ 
 
 export async function saveCareerSiteAction(_prev: ActionState, f: FormData): Promise<ActionState> {
   const viewer = await requireAuth(P.JOB_MANAGE);
-  const primaryColor = str(f, "primaryColor", 7) || "#3b2416";
+  const primaryColor = str(f, "primaryColor", 7) || "#1e2d8a";
   const accentColor = str(f, "accentColor", 7) || "#0f8a55";
-  if (!isHexColor(primaryColor) || !isHexColor(accentColor)) return fail("Colours must be hex values like #3b2416.", f);
+  if (!isHexColor(primaryColor) || !isHexColor(accentColor)) return fail("Colours must be hex values like #1e2d8a.", f);
   const logo = await uploadImage(viewer, f, "logo");
   const banner = await uploadImage(viewer, f, "banner");
   if (logo.error || banner.error) return fail(logo.error ?? banner.error!, f);

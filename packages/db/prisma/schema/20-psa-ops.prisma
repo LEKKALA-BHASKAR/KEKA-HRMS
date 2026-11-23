@@ -139,6 +139,7 @@ model Opportunity {
   comments             OpportunityComment[]
   projectRequests      ProjectRequest[]
   resourceRequests     ResourceRequest[]
+  staffingJobOrders    StaffingJobOrder[]
   /// The project created from it (Project.opportunityId).
   project              Project?
 

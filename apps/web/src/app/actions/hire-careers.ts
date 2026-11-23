@@ -147,7 +147,7 @@ export async function restoreCareerSiteSnapshotAction(_prev: ActionState, f: For
     const s = d.site;
     const site = {
       headline: (s.headline as string | null) ?? null, about: (s.about as string | null) ?? null,
-      primaryColor: isHexColor(String(s.primaryColor ?? "")) ? String(s.primaryColor) : "#3b2416", accentColor: isHexColor(String(s.accentColor ?? "")) ? String(s.accentColor) : "#935a2a",
+      primaryColor: isHexColor(String(s.primaryColor ?? "")) ? String(s.primaryColor) : "#1e2d8a", accentColor: isHexColor(String(s.accentColor ?? "")) ? String(s.accentColor) : "#2547eb",
       logoFileId: (s.logoFileId as string | null) ?? null, bannerFileId: (s.bannerFileId as string | null) ?? null, embedEnabled: s.embedEnabled !== false, collectEeo: s.collectEeo === true,
     };
     await prisma.careerSiteSetting.upsert({ where: { tenantId: viewer.tenantId }, create: { tenantId: viewer.tenantId, ...site }, update: site });

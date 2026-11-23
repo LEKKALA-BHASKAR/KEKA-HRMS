@@ -81,8 +81,8 @@ export function SearchPalette({ actions, pages = [] }: { actions: QuickAction[];
     <>
       <button type="button" className="k-search" onClick={() => setOpen(true)} aria-label="Search people, pages and actions">
         <IconSearch width={17} height={17} />
-        <span className="k-search-text">Search people, pages, actions…</span>
-        <kbd className="k-kbd">⌘K</kbd>
+        <span className="k-search-text">Search employees or actions (Ex: Apply Leave)</span>
+        <kbd className="k-kbd">⌘ + K</kbd>
       </button>
       {open ? (
         <div className="k-palette-scrim" onMouseDown={() => setOpen(false)}>

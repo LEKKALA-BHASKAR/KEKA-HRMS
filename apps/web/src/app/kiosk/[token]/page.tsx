@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 
 function Shell({ title, subtitle, children }: { title: string; subtitle?: string; children: React.ReactNode }) {
   return (
-    <div style={{ minHeight: "100vh", background: "var(--bg, #f8f1e7)", display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
+    <div style={{ minHeight: "100vh", background: "var(--bg, #f2f4f8)", display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
       <div className="card" style={{ width: "100%", maxWidth: 440 }}>
         <div className="card-body">
           <div style={{ marginBottom: 14 }}>

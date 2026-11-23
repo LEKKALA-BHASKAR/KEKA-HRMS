@@ -47,10 +47,10 @@ export async function seedFinances(prisma: PrismaClient, ctx: { tenantId: string
       ? prisma.loanCategory.update({ where: { id: existing.id }, data })
       : prisma.loanCategory.create({ data: { tenantId: t, name, ...data, isConcessional: true, sbiBenchmarkRate: 9.15 } });
   };
-  const personal = await category("Personal Loan", { code: "PL001", description: "Personal loans for employees", icon: "wallet", color: "#b8732f" });
+  const personal = await category("Personal Loan", { code: "PL001", description: "Personal loans for employees", icon: "wallet", color: "#2563eb" });
   const emergency = await category("Emergency Advance", { code: "EA001", description: "Salary advance for medical and family emergencies", icon: "alert", color: "#dc2626" });
-  const home = await category("Home Loan", { code: "HOME", description: "Down payment or construction of a first home", icon: "home", color: "#1f8a70" });
-  const vehicle = await category("Vehicle Loan", { code: "VEH", description: "Two-wheeler or car purchase", icon: "car", color: "#6c4fa3" });
+  const home = await category("Home Loan", { code: "HOME", description: "Down payment or construction of a first home", icon: "home", color: "#0f766e" });
+  const vehicle = await category("Vehicle Loan", { code: "VEH", description: "Two-wheeler or car purchase", icon: "car", color: "#7c3aed" });
   if (policy) {
     const rule = (categoryId: string, data: { interestType: "NONE" | "FLAT" | "REDUCING"; interestRate: number; maxInstallments: number; maxAmount?: number | null; maxPercentOfSalary?: number | null }) =>
       prisma.loanPolicyRule.upsert({

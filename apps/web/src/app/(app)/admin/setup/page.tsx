@@ -309,7 +309,7 @@ async function Catalogs() {
         <SpecDisclosure label="Add a status">
           <SpecForm action={saveStatusCatalogAction} fields={[
             { name: "code", label: "Code", required: true, placeholder: "SABBATICAL" }, { name: "label", label: "Label", required: true },
-            { name: "baseStatus", label: "Sits under", kind: "select", required: true, options: base }, { name: "color", label: "Colour", kind: "color", defaultValue: "#7d6450" },
+            { name: "baseStatus", label: "Sits under", kind: "select", required: true, options: base }, { name: "color", label: "Colour", kind: "color", defaultValue: "#6b7280" },
             { name: "description", label: "Description", wide: true }, { name: "isActive", label: "Active", kind: "checkbox", defaultChecked: true },
           ]} />
         </SpecDisclosure>
@@ -387,7 +387,7 @@ async function Branding() {
   ]);
   const fields = (b?: (typeof rows)[number]): FieldSpec[] => [
     { name: "name", label: "Profile name", required: true, defaultValue: b?.name }, { name: "portalTitle", label: "Portal title", required: true, defaultValue: b?.portalTitle ?? "BOSS-HR" },
-    { name: "primaryColor", label: "Primary colour", kind: "color", defaultValue: b?.primaryColor ?? "#3b2416" }, { name: "accentColor", label: "Accent colour", kind: "color", defaultValue: b?.accentColor ?? "#0f8a5f" },
+    { name: "primaryColor", label: "Primary colour", kind: "color", defaultValue: b?.primaryColor ?? "#1e2d8a" }, { name: "accentColor", label: "Accent colour", kind: "color", defaultValue: b?.accentColor ?? "#0f8a5f" },
     { name: "logoText", label: "Logo text", defaultValue: b?.logoText }, { name: "welcomeMessage", label: "Welcome message", defaultValue: b?.welcomeMessage },
     { name: "legalEntityId", label: "For legal entity", kind: "select", options: opt(entities), defaultValue: b?.legalEntityId }, { name: "businessUnitId", label: "For business unit", kind: "select", options: opt(units), defaultValue: b?.businessUnitId },
     { name: "isDefault", label: "Company default", kind: "checkbox", defaultChecked: b?.isDefault ?? false }, { name: "isActive", label: "Active", kind: "checkbox", defaultChecked: b?.isActive ?? true },

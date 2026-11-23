@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { PERMISSIONS } from "@keka/rbac";
 import { requireAuth, can } from "@/lib/context";
+import { TurnoverCost } from "./turnover-cost";
 import { parseFilters, filterQuery, filterOptions, filterDefs, employeeWhere, windowOf, analyticsToday } from "@/lib/analytics/filters";
 import { population, attritionChart, attritionPageKpis, attritionRateTable, chartByKey, ATTRITION_VIEWS } from "@/lib/analytics/data";
 import { DashboardTabs, AnalyticsPills, ChartCard, KpiCards, rangeLabel } from "../_components/dashboard";
@@ -84,6 +85,7 @@ export default async function AttritionPage({ searchParams }: { searchParams: Pr
           ) : null}
         </div>
       </div>
+      {can(viewer, P.ATTRITION_RISK_VIEW) ? <div style={{ marginTop: 20 }}><TurnoverCost tenantId={viewer.tenantId} sp={sp} /></div> : null}
       <RawFor c={raw} sp={sp} path={PATH} qs={qs} linkPeople={can(viewer, P.EMPLOYEE_VIEW_ALL)} />
     </>
   );

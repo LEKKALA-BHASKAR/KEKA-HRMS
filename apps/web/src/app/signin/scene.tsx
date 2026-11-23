@@ -10,11 +10,11 @@ export function SunsetScene({ className }: { className?: string }) {
       <defs>
         {/* Sky */}
         <linearGradient id="ss-sky" x1="0" y1="0" x2="0" y2="600" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#2a1910" />
-          <stop offset=".22" stopColor="#5c3a20" />
-          <stop offset=".48" stopColor="#935a2a" />
-          <stop offset=".68" stopColor="#deb07c" />
-          <stop offset=".8" stopColor="#f3e1c4" />
+          <stop offset="0" stopColor="#102a63" />
+          <stop offset=".22" stopColor="#1c4fa6" />
+          <stop offset=".48" stopColor="#3f82d2" />
+          <stop offset=".68" stopColor="#8dbbe6" />
+          <stop offset=".8" stopColor="#d9dde0" />
           <stop offset=".88" stopColor="#f6c79a" />
           <stop offset=".95" stopColor="#f59358" />
           <stop offset="1" stopColor="#ee6a3a" />
@@ -62,9 +62,9 @@ export function SunsetScene({ className }: { className?: string }) {
           <rect width="1000" height="600" fill="url(#ss-massarea2)" />
         </mask>
         <linearGradient id="ss-masscolour" x1="0" y1="0" x2="0" y2="520" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#2a1910" />
-          <stop offset=".45" stopColor="#4a3526" />
-          <stop offset=".7" stopColor="#8a5a3c" />
+          <stop offset="0" stopColor="#141d4a" />
+          <stop offset=".45" stopColor="#25306a" />
+          <stop offset=".7" stopColor="#7a5d95" />
           <stop offset=".9" stopColor="#f09a8e" />
         </linearGradient>
         <linearGradient id="ss-cloudfade" x1="0" y1="0" x2="0" y2="600" gradientUnits="userSpaceOnUse">
@@ -91,9 +91,9 @@ export function SunsetScene({ className }: { className?: string }) {
           <rect width="1000" height="600" fill="url(#ss-cloudsideways)" />
         </mask>
         <linearGradient id="ss-cloudcolour" x1="0" y1="0" x2="0" y2="600" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#2a1910" />
-          <stop offset=".28" stopColor="#4a3526" />
-          <stop offset=".5" stopColor="#7a4f38" />
+          <stop offset="0" stopColor="#18245a" />
+          <stop offset=".28" stopColor="#2a3876" />
+          <stop offset=".5" stopColor="#5f5794" />
           <stop offset=".66" stopColor="#c27d9c" />
           <stop offset=".8" stopColor="#ffab88" />
         </linearGradient>
@@ -105,11 +105,11 @@ export function SunsetScene({ className }: { className?: string }) {
 
         {/* Sea */}
         <linearGradient id="ss-sea" x1="0" y1="600" x2="0" y2="1000" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#c9a98a" />
-          <stop offset=".05" stopColor="#a07658" />
-          <stop offset=".25" stopColor="#6c4a32" />
-          <stop offset=".6" stopColor="#4a3526" />
-          <stop offset="1" stopColor="#3b2416" />
+          <stop offset="0" stopColor="#a49cae" />
+          <stop offset=".05" stopColor="#6f7fa6" />
+          <stop offset=".25" stopColor="#3f5e8e" />
+          <stop offset=".6" stopColor="#2c4a78" />
+          <stop offset="1" stopColor="#223d66" />
         </linearGradient>
         <linearGradient id="ss-reflect" x1="0" y1="600" x2="0" y2="880" gradientUnits="userSpaceOnUse">
           <stop offset="0" stopColor="#fff2c2" stopOpacity="1" />
@@ -147,7 +147,7 @@ export function SunsetScene({ className }: { className?: string }) {
           <stop offset="1" stopColor="#b47e48" />
         </linearGradient>
         <linearGradient id="ss-wet" x1="0" y1="760" x2="0" y2="900" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#c9a98a" stopOpacity=".55" />
+          <stop offset="0" stopColor="#9aa6c0" stopOpacity=".55" />
           <stop offset=".6" stopColor="#c9a988" stopOpacity=".6" />
           <stop offset="1" stopColor="#d6b083" stopOpacity=".2" />
         </linearGradient>
@@ -160,8 +160,8 @@ export function SunsetScene({ className }: { className?: string }) {
         </clipPath>
 
         <radialGradient id="ss-vignette" cx="500" cy="520" r="760" gradientUnits="userSpaceOnUse">
-          <stop offset=".55" stopColor="#1c100a" stopOpacity="0" />
-          <stop offset="1" stopColor="#1c100a" stopOpacity=".42" />
+          <stop offset=".55" stopColor="#0a1428" stopOpacity="0" />
+          <stop offset="1" stopColor="#0a1428" stopOpacity=".42" />
         </radialGradient>
         <filter id="ss-soft" x="-50%" y="-50%" width="200%" height="200%">
           <feGaussianBlur stdDeviation="2.2" />
@@ -193,7 +193,7 @@ export function SunsetScene({ className }: { className?: string }) {
       <rect y="520" width="1000" height="90" fill="url(#ss-horizonglow)" />
 
       {/* Birds */}
-      <g fill="none" stroke="#2a1910" strokeWidth="1.6" strokeLinecap="round" opacity=".55">
+      <g fill="none" stroke="#1a2547" strokeWidth="1.6" strokeLinecap="round" opacity=".55">
         <path d="M372 318 q6 -6 12 0 q6 -6 12 0" />
         <path d="M404 300 q4 -4 8 0 q4 -4 8 0" />
         <path d="M352 336 q3.5 -3.5 7 0 q3.5 -3.5 7 0" />
@@ -205,13 +205,13 @@ export function SunsetScene({ className }: { className?: string }) {
 
       {/* A distant sail */}
       <g opacity=".6">
-        <path d="M262 598 l9 -22 l1 22 z" fill="#3b2416" />
-        <path d="M256 598 h22 l-3 3 h-16 z" fill="#3b2416" />
+        <path d="M262 598 l9 -22 l1 22 z" fill="#2a3456" />
+        <path d="M256 598 h22 l-3 3 h-16 z" fill="#2a3456" />
       </g>
 
       {/* Sea */}
       <rect y="600" width="1000" height="400" fill="url(#ss-sea)" />
-      <rect y="600" width="1000" height="400" fill="#fbf0e0" mask="url(#ss-shimmermask)" opacity=".28" />
+      <rect y="600" width="1000" height="400" fill="#dfe8f5" mask="url(#ss-shimmermask)" opacity=".28" />
       <ellipse cx="640" cy="640" rx="260" ry="150" fill="url(#ss-reflectwide)" />
       <path d="M630 600 L650 600 L680 780 L600 780 Z" fill="url(#ss-reflect)" opacity=".55" filter="url(#ss-wideblur)" />
       <g mask="url(#ss-reflectedge)">
@@ -222,7 +222,7 @@ export function SunsetScene({ className }: { className?: string }) {
       <rect y="599" width="1000" height="2.2" fill="#ffe2b0" opacity=".55" />
 
       {/* Swell lines */}
-      <g fill="none" stroke="#f1e2cc" strokeLinecap="round" opacity=".22">
+      <g fill="none" stroke="#c9d6ea" strokeLinecap="round" opacity=".22">
         <path d="M0 700 C 140 694 260 706 420 698 S 760 690 1000 696" strokeWidth="1.2" />
         <path d="M0 746 C 160 738 300 752 480 742 S 800 732 1000 738" strokeWidth="1.4" />
         <path d="M0 800 C 120 792 280 806 430 796 S 700 784 860 782" strokeWidth="1.6" />

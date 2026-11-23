@@ -217,7 +217,7 @@ details[open] > .groupHead .groupChevron { transform: rotate(90deg); }
 .hint { font-size: 12.5px; color: var(--text-muted); margin-top: 6px; }
 .slots { margin-top: 8px; font-size: 12.5px; display: grid; gap: 3px; }
 .agendaChoose { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 50px; text-align: center; }
-.agendaIcon { width: 74px; height: 74px; color: #8a7360; margin-bottom: 14px; }
+.agendaIcon { width: 74px; height: 74px; color: #8891a3; margin-bottom: 14px; }
 .agendaH { font-size: 17px; margin-bottom: 14px; }
 .agendaBtns { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; justify-content: center; }
 .or { display: flex; align-items: center; gap: 12px; color: var(--text-muted); font-size: 13.5px; width: min(370px, 100%); margin: 26px 0 18px; }

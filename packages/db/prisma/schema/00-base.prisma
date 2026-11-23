@@ -631,6 +631,40 @@ model Tenant {
   vmsDevices                    VmsDevice[]
   vmsEvents                     VmsEvent[]
   vmsSettings                   VmsSettings?
+  staffingSettings              StaffingSettings?
+  clientContacts                ClientContact[]
+  staffingJobOrders             StaffingJobOrder[]
+  staffingSubmissions           StaffingSubmission[]
+  staffingPlacements            StaffingPlacement[]
+  staffingPlacementRates        StaffingPlacementRate[]
+  staffingChangeRequests        StaffingChangeRequest[]
+  candidateCredentials          CandidateCredential[]
+  staffingTimesheets            StaffingTimesheet[]
+  staffingInvoices              StaffingInvoice[]
+  ewaSettings                   EwaSettings?
+  ewaRequests                   EwaRequest[]
+  paySplits                     PaySplit[]
+  garnishments                  Garnishment[]
+  garnishmentDeductions         GarnishmentDeduction[]
+  charities                     Charity[]
+  givingSettings                GivingSettings?
+  givingPledges                 GivingPledge[]
+  givingContributions           GivingContribution[]
+  cashPositions                 CashPosition[]
+  payrollAutopilot              PayrollAutopilot?
+  payrollAutopilotRuns          PayrollAutopilotRun[]
+  payBenchmarkSurveys           PayBenchmarkSurvey[]
+  payBenchmarkRates             PayBenchmarkRate[]
+  employmentVerifications       EmploymentVerification[]
+  partnerAccess                 PartnerClientAccess[]
+  complianceHubConfirmations    ComplianceHubConfirmation[]
+  complianceHubNotices          ComplianceHubNotice[]
+  staffingNps                   StaffingNps[]
+  smsMessages                   SmsMessage[]
+  smsOptOuts                    SmsOptOut[]
+  demandDrivers                 DemandDriver[]
+  labourBudgets                 LabourBudget[]
+  autoScheduleRuns              AutoScheduleRun[]
 
   pushSubscriptions             PushSubscription[]
 
@@ -923,6 +957,12 @@ enum AuditModule {
   PROJECTS
   /// Visitor management: visits, watchlist, devices and their events.
   VISITOR
+  /// Staffing: job orders, placements, client timesheets and invoices.
+  STAFFING
+  /// Earned wage access, pay splits, garnishments, giving, benchmarks, verification.
+  PAY_PLUS
+  /// Accountant (partner) access and their views.
+  PARTNER
 }
 
 enum AuditAction {

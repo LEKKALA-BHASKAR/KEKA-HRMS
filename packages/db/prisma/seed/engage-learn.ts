@@ -228,7 +228,7 @@ export async function seedEngageLearn(prisma: PrismaClient, ctx: { tenantId: str
   });
 
   const infosec = await course({
-    title: "Information Security Essentials", category: "Compliance", isMandatory: true, dueInDays: 30, colour: "#b8732f",
+    title: "Information Security Essentials", category: "Compliance", isMandatory: true, dueInDays: 30, colour: "#3b6fe0",
     skillName: "Information Security Awareness", skillLevel: 1,
     summary: "How to spot phishing, handle customer data and keep your laptop safe. Required for everyone, every year.",
     lessons: [
@@ -244,7 +244,7 @@ export async function seedEngageLearn(prisma: PrismaClient, ctx: { tenantId: str
     ],
   });
   const posh = await course({
-    title: "Prevention of Sexual Harassment (POSH)", category: "Compliance", isMandatory: true, dueInDays: 45, colour: "#6c4fa3",
+    title: "Prevention of Sexual Harassment (POSH)", category: "Compliance", isMandatory: true, dueInDays: 45, colour: "#9b7ede",
     summary: "What the POSH Act requires, what counts as harassment, and how the Internal Committee handles a complaint.",
     lessons: [
       { title: "The law and our policy", kind: "ARTICLE", minutes: 8, body: "The Sexual Harassment of Women at Workplace (Prevention, Prohibition and Redressal) Act, 2013 requires every organisation with ten or more employees to constitute an Internal Committee.\n\nOur policy applies to everyone — employees, interns, contractors and visitors — at the office, at client sites, at offsites and online." },
@@ -257,7 +257,7 @@ export async function seedEngageLearn(prisma: PrismaClient, ctx: { tenantId: str
     ],
   });
   const ts = await course({
-    title: "TypeScript Fundamentals", category: "Engineering", level: "BEGINNER", colour: "#1f8a70", skillName: "TypeScript", skillLevel: 1,
+    title: "TypeScript Fundamentals", category: "Engineering", level: "BEGINNER", colour: "#36b8c9", skillName: "TypeScript", skillLevel: 1,
     summary: "Types, interfaces, generics and narrowing — enough to be productive in our codebase.",
     lessons: [
       { title: "Types and inference", kind: "VIDEO", minutes: 12, url: "https://www.youtube.com/watch?v=ahCwqrYpIuM", body: "Watch the overview, then try the examples in the playground." },
