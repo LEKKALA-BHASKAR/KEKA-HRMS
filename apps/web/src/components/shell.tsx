@@ -9,10 +9,11 @@ import { SearchPalette, type QuickAction } from "./search-palette";
 import { Avatar } from "./avatar";
 import { Assistant } from "./assistant";
 import { Toaster } from "./toast";
-import { ThemePicker } from "./theme-picker";
 import { Pwa } from "./pwa";
 import { OfflineOwner } from "@/app/(app)/_time/offline-punches";
 import { forgetDevice } from "@/lib/push-client";
+import { ThemePanel } from "./theme-picker";
+import { isDarkTheme } from "@keka/services/src/theme-math";
 import {
   IconHome, IconUser, IconInbox, IconTeam, IconDollarCircle, IconOrg, IconEngage, IconUsers, IconUserPlus,
   IconTarget, IconTimer, IconWallet, IconLedger, IconSettings, IconBell, IconMenu, IconAlarm, IconGraduationCap, IconChart,
@@ -155,30 +156,42 @@ export function AppShell({ sections, user, company, actions, creates, settingsHr
 
       <MobileDrawer open={drawer} sections={sections} here={here} company={company} onClose={() => setDrawer(false)} onGo={go} counts={counts} />
 
-      <div className="r-main">
-        <header className="r-top">
-          <button type="button" className="b-icon-btn r-menu" aria-label="Open navigation" aria-expanded={drawer} onClick={() => setDrawer(true)}><IconMenu /></button>
-          <div className="r-title">
-            <span className="r-section">{here?.section.label ?? company}</span>
-            <span className="r-company">{company}</span>
-          </div>
-          <div className="b-top-spacer" />
-          <SearchPalette actions={actions} pages={pagesOf(sections)} />
-          <Assistant suggestions={askSuggestions} />
-          {creates.length ? <CreateMenu creates={creates} /> : null}
-          <ThemePicker initial={theme} />
-          <Link href="/inbox/notifications" className="b-icon-btn" aria-label={`Notifications${counts?.notifications ? `, ${counts.notifications} unread` : ""}`} title="Notifications">
-            <IconBell width={20} height={20} />
-            {counts?.notifications ? <span className="b-badge-dot">{counts.notifications > 99 ? "99+" : counts.notifications}</span> : null}
-          </Link>
-          <AvatarMenu user={user} />
-        </header>
-        {here && here.section.tabs.length > 1 ? (
-          <TabBar key={here.section.key} section={here.section} active={here.tab} onGo={go} warm={warm} count={tabCount} />
-        ) : null}
-        <main id="main" className="content" tabIndex={-1} aria-busy={!!pending}>
-          <OfflineOwner.Provider value={user.id}>{children}</OfflineOwner.Provider>
-        </main>
+      <div className="r-body">
+        <aside className="r-rail" aria-label="Modules">
+          <nav className="r-items" ref={rail}>
+            {zones.map((list, zi) => (
+              <div key={zi} className="r-zone">
+                {list.map((s) => {
+                  const Icon = ICONS[s.icon] ?? IconHome;
+                  const active = here?.section.key === s.key;
+                  const n = counts?.sections[s.key] ?? 0;
+                  return (
+                    <Link key={s.key} href={s.href} className={`r-item${active ? " active" : ""}`} aria-current={active ? "page" : undefined}
+                      title={s.label} onClick={() => go(s.href)} onMouseEnter={() => warm(s.href)} onFocus={() => warm(s.href)}>
+                      <span className="r-icon"><Icon width={20} height={20} />{n ? <span className="r-badge">{n > 99 ? "99+" : n}</span> : null}</span>
+                      <span className="r-label">{SHORT[s.key] ?? s.label}</span>
+                    </Link>
+                  );
+                })}
+              </div>
+            ))}
+          </nav>
+          {settingsHref ? (
+            <Link href={settingsHref} className={`r-item r-foot${pathname.startsWith("/admin/settings") ? " active" : ""}`} title="Settings" onClick={() => go(settingsHref)}>
+              <span className="r-icon"><IconSettings width={20} height={20} /></span>
+              <span className="r-label">Settings</span>
+            </Link>
+          ) : null}
+        </aside>
+
+        <div className="r-main">
+          {here && here.section.tabs.length > 1 ? (
+            <TabBar key={here.section.key} section={here.section} active={here.tab} onGo={go} warm={warm} count={tabCount} />
+          ) : null}
+          <main id="main" className="content" tabIndex={-1} aria-busy={!!pending}>
+            <OfflineOwner.Provider value={user.id}>{children}</OfflineOwner.Provider>
+          </main>
+        </div>
       </div>
 
       <nav className="b-mobilebar" aria-label="Quick">

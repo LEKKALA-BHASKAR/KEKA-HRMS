@@ -1,4 +1,4 @@
-package com.bluecloudsoftech.boss_hrms
+package com.bosshr.boss_hrms
 
 import io.flutter.embedding.android.FlutterFragmentActivity
 

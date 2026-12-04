@@ -22,8 +22,8 @@ export const RESERVED_SUBDOMAINS = new Set([
 ]);
 
 /**
- * Accepts "bluecloud", "BlueCloud", or a full host such as
- * "bluecloud.boss-hr.com" / "https://bluecloud.boss-hr.com/" and returns the
+ * Accepts "acme", "Acme", or a full host such as
+ * "acme.boss-hr.com" / "https://acme.boss-hr.com/" and returns the
  * bare subdomain, lower-cased.
  */
 export function normaliseSubdomain(input: string, baseDomain = process.env.APP_BASE_DOMAIN ?? ""): string {

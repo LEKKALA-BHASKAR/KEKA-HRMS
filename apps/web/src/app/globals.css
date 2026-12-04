@@ -858,9 +858,12 @@ table.data tr.subtotal td {
 .ask-panel {
   position: fixed; top: 0; right: 0; bottom: 0; z-index: 85; width: min(440px, 100vw);
   display: flex; flex-direction: column; background: var(--surface); border-left: 1px solid var(--border); box-shadow: var(--shadow-lg);
+  /* It is rendered inside the blue top bar: do not inherit its white text. */
+  color: var(--text);
   transform: translateX(104%); transition: transform .2s ease; visibility: hidden;
 }
 .ask-panel.open { transform: none; visibility: visible; }
+.ask-panel .b-icon-btn { color: var(--text-muted); }
 .ask-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 16px 16px 12px 20px; border-bottom: 1px solid var(--border); background: linear-gradient(120deg, var(--surface), var(--brand-50)); }
 .ask-title { display: flex; align-items: center; gap: 7px; font-weight: 700; font-size: 16px; color: var(--espresso-900); }
 .ask-title svg { color: var(--brand-600); }

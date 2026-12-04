@@ -91,7 +91,7 @@ export function SubdomainField({ baseDomain }: { baseDomain: string }) {
     <div className="field">
       <label className="label" htmlFor="subdomain">Subdomain</label>
       <div className={s.subdomainRow}>
-        <input id="subdomain" name="subdomain" className="input" required placeholder="bluecloudsoftech" autoCapitalize="none" spellCheck={false}
+        <input id="subdomain" name="subdomain" className="input" required placeholder="yourcompany" autoCapitalize="none" spellCheck={false}
           value={v} onChange={(e) => setV(e.target.value)} pattern="[A-Za-z0-9.\-:/]+" />
         <span className={s.subdomainSuffix}>.{baseDomain || "your-domain"}</span>
       </div>

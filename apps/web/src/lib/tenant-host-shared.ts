@@ -1,9 +1,9 @@
 /**
  * Which company a host name belongs to, and the address of a company.
  *
- * With APP_BASE_DOMAIN=boss-hr.com, "bluecloud.boss-hr.com" is the company
- * "bluecloud" and "boss-hr.com" itself is no company (the platform panel and
- * the generic sign-in live there). "bluecloud.localhost:3100" works in
+ * With APP_BASE_DOMAIN=boss-hr.com, "acme.boss-hr.com" is the company
+ * "acme" and "boss-hr.com" itself is no company (the platform panel and
+ * the generic sign-in live there). "acme.localhost:3100" works in
  * development. Pure functions, so both server code and tests can use them.
  */
 

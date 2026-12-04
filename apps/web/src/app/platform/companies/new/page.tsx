@@ -27,8 +27,8 @@ export default async function NewCompanyPage() {
         <ActionForm action={createCompany} submit="Create company" pendingLabel="Creating…">
           <div className={s.section}>Company</div>
           <div className={s.formGrid}>
-            <div className="field"><label className="label" htmlFor="name">Company name</label><input id="name" name="name" className="input" required placeholder="Blue Cloud Softech" /></div>
-            <div className="field"><label className="label" htmlFor="legalName">Legal name <span className="muted">(optional)</span></label><input id="legalName" name="legalName" className="input" placeholder="Blue Cloud Softech Private Limited" /></div>
+            <div className="field"><label className="label" htmlFor="name">Company name</label><input id="name" name="name" className="input" required placeholder="Acme Technologies" /></div>
+            <div className="field"><label className="label" htmlFor="legalName">Legal name <span className="muted">(optional)</span></label><input id="legalName" name="legalName" className="input" placeholder="Acme Technologies Private Limited" /></div>
             <SubdomainField baseDomain={base} />
           </div>
 
@@ -36,7 +36,7 @@ export default async function NewCompanyPage() {
           <div className={s.formGrid}>
             <div className="field"><label className="label" htmlFor="adminFirstName">First name</label><input id="adminFirstName" name="adminFirstName" className="input" required /></div>
             <div className="field"><label className="label" htmlFor="adminLastName">Last name</label><input id="adminLastName" name="adminLastName" className="input" required /></div>
-            <div className="field"><label className="label" htmlFor="adminEmail">Work email</label><input id="adminEmail" name="adminEmail" type="email" className="input" required placeholder="hr@bluecloudsoftech.com" /><div className="hint">Gets full Global Admin access and a temporary password.</div></div>
+            <div className="field"><label className="label" htmlFor="adminEmail">Work email</label><input id="adminEmail" name="adminEmail" type="email" className="input" required placeholder="hr@yourcompany.com" /><div className="hint">Gets full Global Admin access and a temporary password.</div></div>
             <div className="field"><label className="label" htmlFor="contactPhone">Phone <span className="muted">(optional)</span></label><input id="contactPhone" name="contactPhone" className="input" /></div>
           </div>
 

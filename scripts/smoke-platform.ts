@@ -8,7 +8,7 @@ import { setTestSession, setTestHeaders, testCookie, formData as fd, check, sect
 import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
-const SUBS = ["bluecloud-smoke", "greenfield-smoke"];
+const SUBS = ["brightpath-smoke", "greenfield-smoke"];
 const PLATFORM_EMAIL = "platform.smoke@boss-hr.test";
 const ACTOR = { id: null, email: "smoke test" };
 
@@ -39,7 +39,7 @@ async function main() {
 
   try {
     section("Subdomains");
-    check("A full address is reduced to its subdomain", tenants.normaliseSubdomain("https://BlueCloud-Smoke.boss-hr.com/", "boss-hr.com") === "bluecloud-smoke");
+    check("A full address is reduced to its subdomain", tenants.normaliseSubdomain("https://Brightpath-Smoke.boss-hr.com/", "boss-hr.com") === "brightpath-smoke");
     check("Reserved names are refused", !!tenants.subdomainProblem("www") && !!tenants.subdomainProblem("platform"));
     check("Bad characters are refused", !!tenants.subdomainProblem("blue_cloud") && !!tenants.subdomainProblem("-blue"));
     check("Host acme.boss-hr.com is company acme", subdomainFromHost("acme.boss-hr.com", "boss-hr.com") === "acme");
@@ -50,14 +50,14 @@ async function main() {
 
     section("Onboarding a company");
     const made = await tenants.onboardCompany({
-      name: "Blue Cloud Softech", subdomain: "https://bluecloud-smoke.boss-hr.test/", plan: "GROWTH",
+      name: "Brightpath Systems", subdomain: "https://brightpath-smoke.boss-hr.test/", plan: "GROWTH",
       modules: ["payroll", "expenses", "assets", "helpdesk", "performance", "engage", "learn", "analytics"],
-      admin: { firstName: "Asha", lastName: "Rao", email: "Asha.Rao@BlueCloud.test" },
+      admin: { firstName: "Asha", lastName: "Rao", email: "Asha.Rao@Brightpath.test" },
     }, ACTOR);
     check("The company is created", made.ok, made.ok ? "" : made.message);
     if (!made.ok) return;
-    check("…at the subdomain typed as a full address", made.subdomain === "bluecloud-smoke");
-    check("…with the admin email lower-cased", made.adminEmail === "asha.rao@bluecloud.test");
+    check("…at the subdomain typed as a full address", made.subdomain === "brightpath-smoke");
+    check("…with the admin email lower-cased", made.adminEmail === "asha.rao@brightpath.test");
     const t = await prisma.tenant.findUniqueOrThrow({ where: { id: made.tenantId } });
     check("Unticked modules are off (hire, projects)", t.disabledModules.includes("hire") && t.disabledModules.includes("projects") && !t.hasHire && !t.hasPsa);
     const roles = await prisma.role.count({ where: { tenantId: t.id } });
@@ -66,14 +66,14 @@ async function main() {
     check("The admin must change the temporary password", user.mustChangePassword);
     check("The admin holds Global Admin", user.roleAssignments.some((r) => r.role.key === "GLOBAL_ADMIN"));
     check("The admin has an employee record", !!user.employee && user.employee.status === "CONFIRMED");
-    const dup = await tenants.onboardCompany({ name: "Copy", subdomain: "bluecloud-smoke", admin: { firstName: "A", lastName: "B", email: "a@b.test" } }, ACTOR);
+    const dup = await tenants.onboardCompany({ name: "Copy", subdomain: "brightpath-smoke", admin: { firstName: "A", lastName: "B", email: "a@b.test" } }, ACTOR);
     check("A taken subdomain is refused", !dup.ok);
     const reserved = await tenants.onboardCompany({ name: "Copy", subdomain: "admin", admin: { firstName: "A", lastName: "B", email: "a@b.test" } }, ACTOR);
     check("A reserved subdomain is refused", !reserved.ok);
 
     section("Signing in to the new company");
     setTestSession(null);
-    setTestHeaders({ host: "bluecloud-smoke.boss-hr.test", "x-forwarded-for": "198.51.100.7" });
+    setTestHeaders({ host: "brightpath-smoke.boss-hr.test", "x-forwarded-for": "198.51.100.7" });
     const first = await redirectOf(() => auth.signIn({}, fd({ email: made.adminEmail, password: made.tempPassword })));
     check("The host alone picks the company; first sign-in asks for a new password", first === "/account/password?required=1", String(first));
     check("A session cookie is issued", !!testCookie("keka_session"));
@@ -87,7 +87,7 @@ async function main() {
     setTestHeaders({ host: "boss-hr.test", "x-forwarded-for": "198.51.100.9" });
     const noCode = await auth.signIn({}, fd({ email: made.adminEmail, password: made.tempPassword }));
     check("On the bare domain a company code is required", noCode.error === "Enter your company code.");
-    const viaCode = await redirectOf(() => auth.signIn({}, fd({ email: made.adminEmail, password: made.tempPassword, subdomain: "bluecloud-smoke" })));
+    const viaCode = await redirectOf(() => auth.signIn({}, fd({ email: made.adminEmail, password: made.tempPassword, subdomain: "brightpath-smoke" })));
     check("…and the company code works there", viaCode === "/account/password?required=1", String(viaCode));
 
     section("What the company admin can do");
@@ -113,14 +113,14 @@ async function main() {
     check("Suspending needs a reason", !noReason.ok);
     await tenants.setCompanyActive(t.id, false, "Invoice overdue", ACTOR);
     check("A suspended company's sessions stop working", (await viewerForUser(user.id)) === null);
-    setTestHeaders({ host: "bluecloud-smoke.boss-hr.test", "x-forwarded-for": "198.51.100.10" });
+    setTestHeaders({ host: "brightpath-smoke.boss-hr.test", "x-forwarded-for": "198.51.100.10" });
     const blocked = await auth.signIn({}, fd({ email: made.adminEmail, password: made.tempPassword }));
     check("…and nobody can sign in", !!blocked.error?.includes("suspended"));
     await tenants.setCompanyActive(t.id, true, null, ACTOR);
     check("Reactivating restores access", !!(await viewerForUser(user.id)));
 
     section("More admins and password resets");
-    const added = await tenants.addCompanyAdmin(t.id, { firstName: "Ravi", lastName: "Kumar", email: "ravi@bluecloud.test" }, ACTOR);
+    const added = await tenants.addCompanyAdmin(t.id, { firstName: "Ravi", lastName: "Kumar", email: "ravi@brightpath.test" }, ACTOR);
     check("A second Global Admin can be added", added.ok);
     check("…and is listed", (await tenants.companyAdmins(t.id)).length === 2);
     const reset = await tenants.resetCompanyUserPassword(t.id, user.id, ACTOR);
