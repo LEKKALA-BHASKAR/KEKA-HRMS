@@ -136,7 +136,7 @@ export function SignInForm({ product = "BOSS-HR", next, company = null, blocked 
                 id="signin-company"
                 name="company"
                 className={s.control}
-                placeholder="e.g. yourcompany"
+                placeholder="e.g. bosshrtech"
                 autoCapitalize="none"
                 spellCheck={false}
                 required
